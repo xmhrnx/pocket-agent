@@ -601,6 +601,7 @@
   "The agent's system prompt: its role, method and what a finished job looks like.": "Systémový prompt agenta: jeho role, postup a jak vypadá hotová práce.",
   "The best balance for most phones: reasoning, tool use and code.": "Nejlepší kompromis pro většinu telefonů: uvažování, nástroje a kód.",
   "The engine was updated to {version}. Restart Pocket Agent to use it.": "Engine byl aktualizován na verzi {version}. Chcete-li ho použít, restartujte Pocket Agent.",
+  "The file is larger than 8 MB": "Soubor je větší než 8 MB",
   "The folder is removed; its conversations stay, in the main list.": "Složka se odstraní; její konverzace zůstanou v hlavním seznamu.",
   "The frontmatter's name and description tell models what the skill is for; the rest is what they read when they use it.": "Název a popis ve frontmatteru říkají modelům, k čemu dovednost slouží; zbytek si přečtou, když ji použijí.",
   "The instance must allow the JSON output format.": "Instance musí povolovat výstupní formát JSON.",

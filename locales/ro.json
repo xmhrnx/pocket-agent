@@ -601,6 +601,7 @@
   "The agent's system prompt: its role, method and what a finished job looks like.": "Promptul de sistem al agentului: rolul, metoda și cum arată o sarcină finalizată.",
   "The best balance for most phones: reasoning, tool use and code.": "Cel mai bun echilibru pentru majoritatea telefoanelor: raționament, utilizarea instrumentelor și cod.",
   "The engine was updated to {version}. Restart Pocket Agent to use it.": "Motorul a fost actualizat la {version}. Reporniți Pocket Agent pentru a-l folosi.",
+  "The file is larger than 8 MB": "Fișierul depășește 8 MB",
   "The folder is removed; its conversations stay, in the main list.": "Dosarul este eliminat; conversațiile sale rămân în lista principală.",
   "The frontmatter's name and description tell models what the skill is for; the rest is what they read when they use it.": "Numele și descrierea din frontmatter le spun modelelor la ce folosește abilitatea; restul este ce citesc când o folosesc.",
   "The instance must allow the JSON output format.": "Instanța trebuie să permită formatul de ieșire JSON.",

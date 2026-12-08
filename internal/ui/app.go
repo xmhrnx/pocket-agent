@@ -86,6 +86,7 @@ type App struct {
 	nextTerm int
 	known    *term.KnownHosts
 	hostKeys map[string]*bool // host editors' key toggles
+	sshPub   *string          // the app's public SSH key, once read
 
 	// inspectorList is the workspace listing the inspector shows;
 	// viewed the file the file viewer shows.

@@ -1,6 +1,8 @@
 package local
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -31,5 +33,26 @@ func TestSplitValidUTF8(t *testing.T) {
 	s, rest := splitValidUTF8(append([]byte("a"), b[0]))
 	if s != "a" || len(rest) != 1 {
 		t.Fatalf("%q %v", s, rest)
+	}
+}
+
+func TestInstalledFollowsTheFolder(t *testing.T) {
+	dir := t.TempDir()
+	s := NewStore(dir)
+	if len(s.Installed()) != 0 {
+		t.Fatal("not empty")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "a.gguf"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// A file added behind the store's back changes the folder.
+	if got := s.Installed(); len(got) != 1 || got[0].File != "a.gguf" {
+		t.Fatalf("%+v", got)
+	}
+	if err := s.Delete("a.gguf"); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Installed(); len(got) != 0 {
+		t.Fatalf("after delete: %+v", got)
 	}
 }

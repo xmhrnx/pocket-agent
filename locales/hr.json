@@ -605,6 +605,7 @@
   "The agent's system prompt: its role, method and what a finished job looks like.": "Sistemski upit agenta: njegova uloga, metoda i kako izgleda dovršen posao.",
   "The best balance for most phones: reasoning, tool use and code.": "Najbolja ravnoteža za većinu telefona: razmišljanje, upotreba alata i kod.",
   "The engine was updated to {version}. Restart Pocket Agent to use it.": "Pogon je ažuriran na {version}. Ponovno pokrenite Pocket Agent da biste ga koristili.",
+  "The file is larger than 8 MB": "Datoteka je veća od 8 MB",
   "The folder is removed; its conversations stay, in the main list.": "Mapa se uklanja; njezini razgovori ostaju, na glavnom popisu.",
   "The frontmatter's name and description tell models what the skill is for; the rest is what they read when they use it.": "Naziv i opis u frontmatteru govore modelima čemu vještina služi; ostatak je ono što čitaju kad je koriste.",
   "The instance must allow the JSON output format.": "Instanca mora dopuštati izlazni format JSON.",

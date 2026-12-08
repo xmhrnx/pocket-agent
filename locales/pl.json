@@ -605,6 +605,7 @@
   "The agent's system prompt: its role, method and what a finished job looks like.": "Prompt systemowy agenta: jego rola, metoda i to, jak wygląda ukończone zadanie.",
   "The best balance for most phones: reasoning, tool use and code.": "Najlepszy balans dla większości telefonów: rozumowanie, narzędzia i kod.",
   "The engine was updated to {version}. Restart Pocket Agent to use it.": "Silnik zaktualizowano do wersji {version}. Uruchom ponownie Pocket Agent, aby go używać.",
+  "The file is larger than 8 MB": "Plik jest większy niż 8 MB",
   "The folder is removed; its conversations stay, in the main list.": "Folder zostanie usunięty; jego rozmowy pozostaną na liście głównej.",
   "The frontmatter's name and description tell models what the skill is for; the rest is what they read when they use it.": "Nazwa i opis we frontmatterze mówią modelom, do czego służy umiejętność; reszta to treść, którą czytają, gdy jej używają.",
   "The instance must allow the JSON output format.": "Instancja musi zezwalać na format wyjściowy JSON.",

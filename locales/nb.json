@@ -597,6 +597,7 @@
   "The agent's system prompt: its role, method and what a finished job looks like.": "Agentens systemprompt: rollen, metoden og hvordan en fullført jobb ser ut.",
   "The best balance for most phones: reasoning, tool use and code.": "Den beste balansen for de fleste telefoner: resonnering, verktøybruk og kode.",
   "The engine was updated to {version}. Restart Pocket Agent to use it.": "Motoren er oppdatert til {version}. Start Pocket Agent på nytt for å bruke den.",
+  "The file is larger than 8 MB": "Filen er større enn 8 MB",
   "The folder is removed; its conversations stay, in the main list.": "Mappen fjernes; samtalene i den blir værende i hovedlisten.",
   "The frontmatter's name and description tell models what the skill is for; the rest is what they read when they use it.": "Navnet og beskrivelsen i frontmatter forteller modeller hva ferdigheten er til; resten er det de leser når de bruker den.",
   "The instance must allow the JSON output format.": "Instansen må tillate utdataformatet JSON.",

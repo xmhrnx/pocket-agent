@@ -74,7 +74,7 @@ func (a *App) sshKeyCard() widgets.El {
 				priv, _, err := term.NewKey("pocket-agent")
 				if err == nil {
 					err = a.st.SetSecret(store.SSHKeyName, priv)
-					sshPub.st = nil
+					a.sshPub = nil
 				}
 				if err != nil {
 					a.toast(giode.ToastError, err.Error())

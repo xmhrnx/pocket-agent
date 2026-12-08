@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/tools"
 )
 
 // toolMeta returns the icon and a human description of a tool call.
@@ -24,45 +25,45 @@ func (a *App) toolMeta(t *store.ToolRun) (icon, title string) {
 		return running
 	}
 	switch t.Name {
-	case "web_search":
+	case tools.ToolWebSearch:
 		return "globe", verb(tr("Searching “{query}”", "query", s("query")), tr("Searched “{query}”", "query", s("query")))
-	case "fetch_url":
+	case tools.ToolFetchURL:
 		host := s("url")
 		if u, err := url.Parse(host); err == nil && u.Host != "" {
 			host = strings.TrimPrefix(u.Host, "www.")
 		}
 		return "link", verb(tr("Reading {source}", "source", host), tr("Read {source}", "source", host))
-	case "calculator":
+	case tools.ToolCalculator:
 		return "calculator", verb(tr("Calculating {expression}", "expression", s("expression")), tr("Calculated {expression}", "expression", s("expression")))
-	case "current_datetime":
+	case tools.ToolCurrentDatetime:
 		return "clock", verb(tr("Checking the time"), tr("Checked the time"))
-	case "ssh_run":
+	case tools.ToolSSHRun:
 		return "terminal", verb(tr("Running {command} on {host}", "command", "`"+s("command")+"`", "host", s("host")), tr("Ran {command} on {host}", "command", "`"+s("command")+"`", "host", s("host")))
-	case "shell_run":
+	case tools.ToolShellRun:
 		return "square-terminal", verb(tr("Running {command}", "command", "`"+s("command")+"`"), tr("Ran {command}", "command", "`"+s("command")+"`"))
-	case "run_javascript":
+	case tools.ToolRunJavaScript:
 		return "square-terminal", verb(tr("Running code"), tr("Ran code"))
-	case "read_attachment":
+	case tools.ToolReadAttachment:
 		return "paperclip", verb(tr("Reading {source}", "source", s("name")), tr("Read {source}", "source", s("name")))
-	case "list_files":
+	case tools.ToolListFiles:
 		return "folder", verb(tr("Listing workspace files"), tr("Listed workspace files"))
-	case "read_file":
+	case tools.ToolReadFile:
 		return "file-text", verb(tr("Reading {source}", "source", s("path")), tr("Read {source}", "source", s("path")))
-	case "write_file":
+	case tools.ToolWriteFile:
 		return "pen-line", verb(tr("Writing {file}", "file", s("path")), tr("Wrote {file}", "file", s("path")))
-	case "edit_file":
+	case tools.ToolEditFile:
 		return "pencil", verb(tr("Editing {file}", "file", s("path")), tr("Edited {file}", "file", s("path")))
-	case "delete_file":
+	case tools.ToolDeleteFile:
 		return "trash-2", verb(tr("Deleting {file}", "file", s("path")), tr("Deleted {file}", "file", s("path")))
-	case "update_plan":
+	case tools.ToolUpdatePlan:
 		return "list-checks", tr("Updated the plan")
-	case "remember":
+	case tools.ToolRemember:
 		return "brain", verb(tr("Saving to memory"), tr("Saved to memory"))
-	case "forget":
+	case tools.ToolForget:
 		return "brain", verb(tr("Forgetting"), tr("Removed from memory"))
-	case "use_skill":
+	case tools.ToolUseSkill:
 		return "book-open", verb(tr("Loading the {skill} skill", "skill", s("name")), tr("Loaded the {skill} skill", "skill", s("name")))
-	case "read_skill_file":
+	case tools.ToolReadSkillFile:
 		return "book-open", verb(tr("Reading {source}", "source", s("name")+"/"+s("path")), tr("Read {source}", "source", s("name")+"/"+s("path")))
 	}
 	title = t.Name

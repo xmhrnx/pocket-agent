@@ -102,6 +102,11 @@ linters:
     - zerologlint # zerolog usage — only for zerolog users
 
   exclusions:
+    rules:
+      - path: _test\.go
+        linters: [goconst] # fixtures repeat on purpose
+      - path: internal/local/catalog\.go
+        linters: [goconst] # the model catalog is data
     paths:
       - vendor$
       - third_party
@@ -122,6 +127,13 @@ linters:
     goconst:
       min-len: 3
       min-occurrences: 4
+      # Colors, theme tokens, icon names and JSON-schema keys are data, not
+      # shared values.
+      ignore-string-values:
+        - '^#[0-9a-fA-F]{6,8}$'
+        - '^(transparent|theme\..*)$'
+        - '^[a-z]+(-[a-z0-9]+)+$'
+        - '^(path|name|type|object|string|array|integer|number|boolean|bot|telescope|image|code|search|server|plug)$'
     gosec:
       excludes:
         - G304 # reading files at variable paths is the app's job (workspace, attachments, models); paths from models are confined where read

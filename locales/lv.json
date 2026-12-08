@@ -601,6 +601,7 @@
   "The agent's system prompt: its role, method and what a finished job looks like.": "Aģenta sistēmas uzvedne: tā loma, metode un tas, kā izskatās pabeigts darbs.",
   "The best balance for most phones: reasoning, tool use and code.": "Labākais līdzsvars lielākajai daļai tālruņu: spriešana, rīku izmantošana un kods.",
   "The engine was updated to {version}. Restart Pocket Agent to use it.": "Dzinējs ir atjaunināts uz versiju {version}. Restartējiet Pocket Agent, lai to izmantotu.",
+  "The file is larger than 8 MB": "Fails ir lielāks par 8 MB",
   "The folder is removed; its conversations stay, in the main list.": "Mape tiek noņemta; tās sarunas paliek galvenajā sarakstā.",
   "The frontmatter's name and description tell models what the skill is for; the rest is what they read when they use it.": "Frontmatter nosaukums un apraksts pasaka modeļiem, kam prasme paredzēta; pārējo tie lasa, kad to izmanto.",
   "The instance must allow the JSON output format.": "Instancē jābūt atļautam JSON izvades formātam.",

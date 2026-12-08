@@ -10,11 +10,11 @@ import (
 func (a *App) toolSet(c *store.Conversation, ag *store.Agent) *tools.Set {
 	set := tools.NewSet()
 	add := func(name string) {
-		if name == "shell_run" && !term.LocalShell {
+		if name == tools.ToolShellRun && !term.LocalShell {
 			return // iOS can't run programs
 		}
 		if t, ok := tools.Builtin(name); ok {
-			if (name == "remember" || name == "forget") && !a.settings.MemoryEnabled {
+			if (name == tools.ToolRemember || name == tools.ToolForget) && !a.settings.MemoryEnabled {
 				return
 			}
 			set.Add(t)
@@ -46,8 +46,8 @@ func (a *App) toolSet(c *store.Conversation, ag *store.Agent) *tools.Set {
 			add(n)
 		}
 		if c.WebSearch {
-			add("web_search")
-			add("fetch_url")
+			add(tools.ToolWebSearch)
+			add(tools.ToolFetchURL)
 		}
 		for _, srv := range a.settings.MCPServers {
 			if srv.Enabled {

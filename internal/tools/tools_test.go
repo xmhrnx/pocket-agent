@@ -98,3 +98,11 @@ func TestRequiredFromDecodedSchema(t *testing.T) {
 		t.Fatalf("missing key not reported: %v", err)
 	}
 }
+
+func TestFetchRefusesLocalAddresses(t *testing.T) {
+	for _, u := range []string{"http://127.0.0.1/", "http://localhost:8080/x", "http://192.168.1.1/", "http://169.254.169.254/latest/meta-data/", "http://[::1]/", "http://100.64.0.1/"} {
+		if _, err := Fetch(context.Background(), u); err == nil || !strings.Contains(err.Error(), "local network") {
+			t.Errorf("%s: %v", u, err)
+		}
+	}
+}

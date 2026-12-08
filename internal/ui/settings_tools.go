@@ -14,7 +14,7 @@ func (a *App) toolsBody() widgets.El {
 	groups := map[string][]*tools.Tool{}
 	var order []string
 	for _, t := range tools.Builtins() {
-		if t.Name == "web_search" || t.Name == "fetch_url" || t.Name == "update_plan" {
+		if t.Name == tools.ToolWebSearch || t.Name == tools.ToolFetchURL || t.Name == tools.ToolUpdatePlan {
 			continue // web is the composer's toggle; plans are agent-only
 		}
 		if _, ok := groups[t.Group]; !ok {
@@ -48,7 +48,7 @@ func (a *App) toolsBody() widgets.El {
 		}
 	}
 	for _, t := range approvalTools {
-		apRows = append(apRows, widgets.ListRow("ap/"+t.Name, t.Icon, theme.T.Warning, t.Title, ifStr(a.settings.AutoApprove[t.Name], tr("Runs without asking"), tr("Asks before running")), widgets.Toggle("ap/t/"+t.Name, !a.settings.AutoApprove[t.Name], func(v bool) {
+		apRows = append(apRows, widgets.ListRow("ap/"+t.Name, t.Icon, theme.T.Warning, tr(t.Title), ifStr(a.settings.AutoApprove[t.Name], tr("Runs without asking"), tr("Asks before running")), widgets.Toggle("ap/t/"+t.Name, !a.settings.AutoApprove[t.Name], func(v bool) {
 			if v {
 				delete(a.settings.AutoApprove, t.Name)
 			} else {

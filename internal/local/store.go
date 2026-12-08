@@ -59,6 +59,11 @@ type Store struct {
 	mu        sync.Mutex
 	manifest  map[string]Installed
 	downloads map[string]*Download
+	// installed caches Installed until the folder or the manifest
+	// changes: the UI asks for it every frame.
+	installed     []Installed
+	installedTime time.Time
+	installedOK   bool
 }
 
 // NewStore opens the models directory dir.
@@ -81,12 +86,24 @@ func (s *Store) changed() {
 }
 
 func (s *Store) saveLocked() {
+	s.installedOK = false
 	b, _ := json.MarshalIndent(s.manifest, "", "  ")
 	_ = os.WriteFile(filepath.Join(s.dir, "manifest.json"), b, 0o600)
 }
 
 // Installed lists the GGUF files present, newest first.
 func (s *Store) Installed() []Installed {
+	var mod time.Time
+	if fi, err := os.Stat(s.dir); err == nil {
+		mod = fi.ModTime()
+	}
+	s.mu.Lock()
+	if s.installedOK && mod.Equal(s.installedTime) {
+		out := s.installed
+		s.mu.Unlock()
+		return out
+	}
+	s.mu.Unlock()
 	entries, _ := os.ReadDir(s.dir)
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -110,6 +127,7 @@ func (s *Store) Installed() []Installed {
 		out = append(out, m)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Added.After(out[j].Added) })
+	s.installed, s.installedTime, s.installedOK = out, mod, true
 	return out
 }
 

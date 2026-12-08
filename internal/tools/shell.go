@@ -11,7 +11,7 @@ const commandTimeout = 2 * time.Minute
 
 func sshTool() *Tool {
 	return &Tool{
-		Name:     "ssh_run",
+		Name:     ToolSSHRun,
 		Title:    "Run over SSH",
 		Icon:     "terminal",
 		Group:    "Terminal",
@@ -37,7 +37,7 @@ func sshTool() *Tool {
 
 func shellTool() *Tool {
 	return &Tool{
-		Name:     "shell_run",
+		Name:     ToolShellRun,
 		Title:    "Run in the device shell",
 		Icon:     "square-terminal",
 		Group:    "Terminal",

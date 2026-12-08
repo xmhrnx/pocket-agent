@@ -597,6 +597,7 @@
   "The agent's system prompt: its role, method and what a finished job looks like.": "Η προτροπή συστήματος του πράκτορα: ο ρόλος του, η μέθοδός του και πώς μοιάζει μια ολοκληρωμένη δουλειά.",
   "The best balance for most phones: reasoning, tool use and code.": "Η καλύτερη ισορροπία για τα περισσότερα τηλέφωνα: συλλογιστική, χρήση εργαλείων και κώδικας.",
   "The engine was updated to {version}. Restart Pocket Agent to use it.": "Η μηχανή ενημερώθηκε στην έκδοση {version}. Επανεκκινήστε το Pocket Agent για να τη χρησιμοποιήσετε.",
+  "The file is larger than 8 MB": "Το αρχείο είναι μεγαλύτερο από 8 MB",
   "The folder is removed; its conversations stay, in the main list.": "Ο φάκελος καταργείται· οι συνομιλίες του παραμένουν στην κύρια λίστα.",
   "The frontmatter's name and description tell models what the skill is for; the rest is what they read when they use it.": "Το όνομα και η περιγραφή του frontmatter λένε στα μοντέλα σε τι χρησιμεύει η δεξιότητα· τα υπόλοιπα είναι όσα διαβάζουν όταν τη χρησιμοποιούν.",
   "The instance must allow the JSON output format.": "Η παρουσία πρέπει να επιτρέπει τη μορφή εξόδου JSON.",

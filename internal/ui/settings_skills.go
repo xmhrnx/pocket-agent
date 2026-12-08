@@ -83,7 +83,7 @@ func (a *App) installSkillFile() {
 		data, err := io.ReadAll(io.LimitReader(f, maxSkillFile+1))
 		_ = f.Close() // read-only
 		if err == nil && len(data) > maxSkillFile {
-			err = errors.New("the file is larger than 8 MB")
+			err = errors.New(tr("The file is larger than 8 MB"))
 		}
 		var s *skills.Skill
 		if err == nil {

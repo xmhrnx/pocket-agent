@@ -23,7 +23,7 @@ func (a *App) enabledSkills() []*skills.Skill {
 // skillIndex is what the system prompt lists: the enabled skills, when
 // the model can call use_skill to load them.
 func (a *App) skillIndex(set *tools.Set, canCall bool) [][2]string {
-	if _, ok := set.Get("use_skill"); !ok || !canCall {
+	if _, ok := set.Get(tools.ToolUseSkill); !ok || !canCall {
 		return nil
 	}
 	var out [][2]string

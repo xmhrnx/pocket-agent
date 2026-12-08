@@ -15,6 +15,9 @@ import (
 	"github.com/dop251/goja"
 )
 
+// groupWorkspace buckets the workspace file tools in settings.
+const groupWorkspace = "Workspace"
+
 // Builtins returns every built-in tool, in display order.
 func Builtins() []*Tool {
 	return []*Tool{
@@ -49,7 +52,7 @@ func Builtin(name string) (*Tool, bool) {
 
 func calculatorTool() *Tool {
 	return &Tool{
-		Name:  "calculator",
+		Name:  ToolCalculator,
 		Title: "Calculator",
 		Icon:  "calculator",
 		Group: "Compute",
@@ -72,7 +75,7 @@ func calculatorTool() *Tool {
 
 func dateTimeTool() *Tool {
 	return &Tool{
-		Name:        "current_datetime",
+		Name:        ToolCurrentDatetime,
 		Title:       "Date & time",
 		Icon:        "clock",
 		Group:       "Compute",
@@ -99,7 +102,7 @@ func dateTimeTool() *Tool {
 
 func javascriptTool() *Tool {
 	return &Tool{
-		Name:     "run_javascript",
+		Name:     ToolRunJavaScript,
 		Title:    "Run code",
 		Icon:     "square-terminal",
 		Group:    "Compute",
@@ -249,10 +252,10 @@ func writeWorkspaceFile(env *Env, p string, data []byte) error {
 
 func listFilesTool() *Tool {
 	return &Tool{
-		Name:        "list_files",
+		Name:        ToolListFiles,
 		Title:       "List files",
 		Icon:        "folder",
-		Group:       "Workspace",
+		Group:       groupWorkspace,
 		Description: "List the files in the agent workspace (recursively), with sizes.",
 		Schema:      object(map[string]any{"path": str("Optional sub-directory, default the workspace root.")}),
 		Run: func(_ context.Context, env *Env, raw json.RawMessage) Result {
@@ -293,10 +296,10 @@ func listFilesTool() *Tool {
 
 func readFileTool() *Tool {
 	return &Tool{
-		Name:        "read_file",
+		Name:        ToolReadFile,
 		Title:       "Read file",
 		Icon:        "file-text",
-		Group:       "Workspace",
+		Group:       groupWorkspace,
 		Description: "Read a text file from the agent workspace. Long files are paged with offset (in characters).",
 		Schema:      object(map[string]any{"path": str("Path relative to the workspace."), "offset": integer("Character offset to start at.")}, "path"),
 		Run: func(_ context.Context, env *Env, raw json.RawMessage) Result {
@@ -320,10 +323,10 @@ func readFileTool() *Tool {
 
 func writeFileTool() *Tool {
 	return &Tool{
-		Name:        "write_file",
+		Name:        ToolWriteFile,
 		Title:       "Write file",
 		Icon:        "pen-line",
-		Group:       "Workspace",
+		Group:       groupWorkspace,
 		Description: "Create or overwrite a file in the agent workspace - reports, code, data, notes. The user can open, share and save workspace files.",
 		Schema:      object(map[string]any{"path": str("Path relative to the workspace, e.g. report.md or src/main.py."), "content": str("The full file content.")}, "path", "content"),
 		Run: func(_ context.Context, env *Env, raw json.RawMessage) Result {
@@ -342,10 +345,10 @@ func writeFileTool() *Tool {
 
 func editFileTool() *Tool {
 	return &Tool{
-		Name:        "edit_file",
+		Name:        ToolEditFile,
 		Title:       "Edit file",
 		Icon:        "pencil",
-		Group:       "Workspace",
+		Group:       groupWorkspace,
 		Description: "Replace an exact snippet in a workspace file. old_text must occur exactly once.",
 		Schema: object(map[string]any{
 			"path":     str("Path relative to the workspace."),
@@ -381,10 +384,10 @@ func editFileTool() *Tool {
 
 func deleteFileTool() *Tool {
 	return &Tool{
-		Name:        "delete_file",
+		Name:        ToolDeleteFile,
 		Title:       "Delete file",
 		Icon:        "trash-2",
-		Group:       "Workspace",
+		Group:       groupWorkspace,
 		Approval:    true,
 		Description: "Delete a file or directory from the agent workspace.",
 		Schema:      object(map[string]any{"path": str("Path relative to the workspace.")}, "path"),
@@ -409,7 +412,7 @@ func deleteFileTool() *Tool {
 
 func planTool() *Tool {
 	return &Tool{
-		Name:  "update_plan",
+		Name:  ToolUpdatePlan,
 		Title: "Plan",
 		Icon:  "list-checks",
 		Group: "Agent",
@@ -448,7 +451,7 @@ func planTool() *Tool {
 
 func rememberTool() *Tool {
 	return &Tool{
-		Name:  "remember",
+		Name:  ToolRemember,
 		Title: "Remember",
 		Icon:  "brain",
 		Group: "Memory",
@@ -473,7 +476,7 @@ func rememberTool() *Tool {
 
 func forgetTool() *Tool {
 	return &Tool{
-		Name:        "forget",
+		Name:        ToolForget,
 		Title:       "Forget",
 		Icon:        "brain",
 		Group:       "Memory",
@@ -497,7 +500,7 @@ func forgetTool() *Tool {
 
 func readAttachmentTool() *Tool {
 	return &Tool{
-		Name:        "read_attachment",
+		Name:        ToolReadAttachment,
 		Title:       "Read attachment",
 		Icon:        "paperclip",
 		Group:       "Files",

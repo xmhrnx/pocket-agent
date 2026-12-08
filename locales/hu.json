@@ -597,6 +597,7 @@
   "The agent's system prompt: its role, method and what a finished job looks like.": "Az ügynök rendszerpromptja: a szerepe, a módszere és az, hogy milyen a kész munka.",
   "The best balance for most phones: reasoning, tool use and code.": "A legjobb egyensúly a legtöbb telefonhoz: gondolkodás, eszközhasználat és kód.",
   "The engine was updated to {version}. Restart Pocket Agent to use it.": "A motor frissült a(z) {version} verzióra. A használatához indítsd újra a Pocket Agentet.",
+  "The file is larger than 8 MB": "A fájl nagyobb 8 MB-nál",
   "The folder is removed; its conversations stay, in the main list.": "A mappa törlődik; a beszélgetései megmaradnak a fő listában.",
   "The frontmatter's name and description tell models what the skill is for; the rest is what they read when they use it.": "A frontmatter neve és leírása megmondja a modelleknek, mire való a készség; a többit akkor olvassák el, amikor használják.",
   "The instance must allow the JSON output format.": "A példánynak engedélyeznie kell a JSON kimeneti formátumot.",

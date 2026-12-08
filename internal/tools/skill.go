@@ -12,7 +12,7 @@ func SkillTools() []*Tool {
 
 func useSkillTool() *Tool {
 	return &Tool{
-		Name:  "use_skill",
+		Name:  ToolUseSkill,
 		Title: "Use skill",
 		Icon:  "book-open",
 		Group: "Skills",
@@ -38,7 +38,7 @@ func useSkillTool() *Tool {
 
 func readSkillFileTool() *Tool {
 	return &Tool{
-		Name:        "read_skill_file",
+		Name:        ToolReadSkillFile,
 		Title:       "Read skill file",
 		Icon:        "file-text",
 		Group:       "Skills",

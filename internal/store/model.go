@@ -277,7 +277,7 @@ func (m *Message) Sources() []tools.Source {
 		}
 	}
 	for _, bl := range m.Blocks {
-		if bl.Tool != nil && bl.Tool.Name == "fetch_url" {
+		if bl.Tool != nil && bl.Tool.Name == tools.ToolFetchURL {
 			for _, s := range bl.Tool.Sources {
 				add(s)
 			}
@@ -410,7 +410,7 @@ func DefaultSettings() *Settings {
 		Theme:         ThemeDark,
 		Accent:        "indigo",
 		Search:        tools.SearchConfig{Engine: tools.SearchDuckDuckGo},
-		ChatTools:     []string{"calculator", "current_datetime", "run_javascript", "read_attachment", "remember", "forget"},
+		ChatTools:     []string{tools.ToolCalculator, tools.ToolCurrentDatetime, tools.ToolRunJavaScript, tools.ToolReadAttachment, tools.ToolRemember, tools.ToolForget},
 		AutoApprove:   map[string]bool{},
 		Version:       settingsVersion,
 		Compression:   Compression{Enabled: true, CloudLimit: DefaultCloudLimit},

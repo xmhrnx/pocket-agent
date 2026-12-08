@@ -597,6 +597,7 @@
   "The agent's system prompt: its role, method and what a finished job looks like.": "Agentin järjestelmäkehote: sen rooli, menetelmä ja millainen on valmis työ.",
   "The best balance for most phones: reasoning, tool use and code.": "Paras tasapaino useimmille puhelimille: päättely, työkalujen käyttö ja koodi.",
   "The engine was updated to {version}. Restart Pocket Agent to use it.": "Moottori päivitettiin versioon {version}. Käynnistä Pocket Agent uudelleen ottaaksesi sen käyttöön.",
+  "The file is larger than 8 MB": "Tiedosto on yli 8 Mt",
   "The folder is removed; its conversations stay, in the main list.": "Kansio poistetaan; sen keskustelut jäävät pääluetteloon.",
   "The frontmatter's name and description tell models what the skill is for; the rest is what they read when they use it.": "Frontmatterin nimi ja kuvaus kertovat malleille, mihin taito on tarkoitettu; loput on sitä, mitä ne lukevat käyttäessään sitä.",
   "The instance must allow the JSON output format.": "Instanssin on sallittava JSON-tulostemuoto.",

@@ -42,27 +42,21 @@ func (a *App) knownHosts() *term.KnownHosts {
 // sshKey returns the app's SSH private key, nil until one was made.
 func (a *App) sshKey() []byte { return a.st.Secret(store.SSHKeyName) }
 
-// sshPub caches the authorized_keys line for the app's key: the
-// Terminal page shows it every frame, and the secure store is slow to
-// read. st is the store it was read from, nil until read. UI goroutine
-// only.
-var sshPub struct {
-	st   *store.Store
-	line string
-}
-
-// sshPublicKey is the authorized_keys line for the app's key, "" if none.
+// sshPublicKey is the authorized_keys line for the app's key, "" if
+// none. It's cached: the Terminal page shows it every frame, and the
+// secure store is slow to read.
 func (a *App) sshPublicKey() string {
-	if sshPub.st == a.st {
-		return sshPub.line
+	if a.sshPub != nil {
+		return *a.sshPub
 	}
-	sshPub.st, sshPub.line = a.st, ""
+	line := ""
 	if k := a.sshKey(); len(k) > 0 {
 		if pub, err := term.PublicKey(k, "pocket-agent"); err == nil {
-			sshPub.line = pub
+			line = pub
 		}
 	}
-	return sshPub.line
+	a.sshPub = &line
+	return line
 }
 
 // termHost is how to reach a saved host.
@@ -219,7 +213,7 @@ func (a *App) shellFor(workspace string) appShell {
 // sshHostIndex lists the saved hosts for the system prompt, when the
 // turn can use ssh_run.
 func (a *App) sshHostIndex(set *tools.Set) [][2]string {
-	if !hasTool(set, "ssh_run") {
+	if !hasTool(set, tools.ToolSSHRun) {
 		return nil
 	}
 	var out [][2]string

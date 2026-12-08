@@ -2,6 +2,7 @@ package ui
 
 import (
 	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/tools"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 	"github.com/xmhrnx/giode/v2"
 )
@@ -10,7 +11,7 @@ import (
 func (a *App) toolGroup(c *store.Conversation, m *store.Message, runs []*store.ToolRun) widgets.El {
 	var rows []widgets.El
 	for _, t := range runs {
-		if t.Name == "update_plan" && t.Status == store.ToolDone {
+		if t.Name == tools.ToolUpdatePlan && t.Status == store.ToolDone {
 			continue // the plan card shows it
 		}
 		rows = append(rows, a.toolRow(c, m, t))

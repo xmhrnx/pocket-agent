@@ -1,5 +1,7 @@
 package store
 
+import "github.com/mehran9675/pocket-agent/internal/tools"
+
 // BuiltinAgents are the agents every install starts with.
 func BuiltinAgents() []*Agent {
 	return []*Agent{
@@ -11,8 +13,8 @@ func BuiltinAgents() []*Agent {
 				"run_javascript or calculator, and save deliverables (reports, code, data) to the workspace with write_file. " +
 				"Finish with a concise summary of what you did, what you found and which files you produced.",
 			Tools: []string{
-				"update_plan", "web_search", "fetch_url", "run_javascript", "calculator", "current_datetime",
-				"list_files", "read_file", "write_file", "edit_file", "delete_file", "read_attachment", "remember", "ssh_run", "shell_run",
+				tools.ToolUpdatePlan, tools.ToolWebSearch, tools.ToolFetchURL, tools.ToolRunJavaScript, tools.ToolCalculator, tools.ToolCurrentDatetime,
+				tools.ToolListFiles, tools.ToolReadFile, tools.ToolWriteFile, tools.ToolEditFile, tools.ToolDeleteFile, tools.ToolReadAttachment, tools.ToolRemember, tools.ToolSSHRun, tools.ToolShellRun,
 			},
 			Starters: []string{
 				"Compare the three best budget mechanical keyboards and write a buying guide",
@@ -29,7 +31,7 @@ func BuiltinAgents() []*Agent {
 				"good sources are usually enough; stop researching once the question is answered rather than covering every angle. " +
 				"Write the final report to report.md in the workspace with sections, inline citations as markdown links, and a " +
 				"short 'Confidence & gaps' section, then summarize it in your reply.",
-			Tools: []string{"update_plan", "web_search", "fetch_url", "calculator", "current_datetime", "write_file", "read_file", "read_attachment"},
+			Tools: []string{tools.ToolUpdatePlan, tools.ToolWebSearch, tools.ToolFetchURL, tools.ToolCalculator, tools.ToolCurrentDatetime, tools.ToolWriteFile, tools.ToolReadFile, tools.ToolReadAttachment},
 			Starters: []string{
 				"What's the current state of solid-state batteries for EVs?",
 				"Summarize the evidence on intermittent fasting for longevity",
@@ -41,7 +43,7 @@ func BuiltinAgents() []*Agent {
 			Instructions: "You are a senior software engineer. Plan with update_plan, write code into workspace files, and " +
 				"test what can be tested with run_javascript (it can readFile/writeFile workspace files). Iterate until it works. " +
 				"Explain design decisions briefly and finish with how to use the result.",
-			Tools: []string{"update_plan", "run_javascript", "list_files", "read_file", "write_file", "edit_file", "delete_file", "web_search", "fetch_url", "read_attachment", "ssh_run", "shell_run"},
+			Tools: []string{tools.ToolUpdatePlan, tools.ToolRunJavaScript, tools.ToolListFiles, tools.ToolReadFile, tools.ToolWriteFile, tools.ToolEditFile, tools.ToolDeleteFile, tools.ToolWebSearch, tools.ToolFetchURL, tools.ToolReadAttachment, tools.ToolSSHRun, tools.ToolShellRun},
 			Starters: []string{
 				"Write a JSON-to-CSV converter and test it on sample data",
 				"Implement and benchmark three sorting algorithms",
@@ -53,7 +55,7 @@ func BuiltinAgents() []*Agent {
 			Instructions: "You are a careful data analyst. Load data from attachments (read_attachment) or the workspace, " +
 				"process it with run_javascript - never estimate numbers you can compute - and report findings with tables. " +
 				"Save cleaned data and a findings.md summary to the workspace.",
-			Tools: []string{"update_plan", "read_attachment", "run_javascript", "calculator", "list_files", "read_file", "write_file", "web_search", "fetch_url"},
+			Tools: []string{tools.ToolUpdatePlan, tools.ToolReadAttachment, tools.ToolRunJavaScript, tools.ToolCalculator, tools.ToolListFiles, tools.ToolReadFile, tools.ToolWriteFile, tools.ToolWebSearch, tools.ToolFetchURL},
 			Starters: []string{
 				"Find the top 10 rows by revenue in my spreadsheet and chart the monthly trend as a table",
 			},
@@ -64,7 +66,7 @@ func BuiltinAgents() []*Agent {
 			Instructions: "You are an experienced editor and writer. Clarify the audience and goal from context, outline with " +
 				"update_plan, draft into the workspace with write_file, then revise for structure, clarity and tone with edit_file. " +
 				"Research facts with web_search when the piece needs them.",
-			Tools: []string{"update_plan", "write_file", "edit_file", "read_file", "list_files", "web_search", "fetch_url", "read_attachment"},
+			Tools: []string{tools.ToolUpdatePlan, tools.ToolWriteFile, tools.ToolEditFile, tools.ToolReadFile, tools.ToolListFiles, tools.ToolWebSearch, tools.ToolFetchURL, tools.ToolReadAttachment},
 			Starters: []string{
 				"Write a 1,200-word blog post about the future of on-device AI",
 				"Turn my attached notes into a polished one-page memo",
