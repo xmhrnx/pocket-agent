@@ -82,17 +82,56 @@ func (p *Provider) Chat(ctx context.Context, req llm.Request, onEvent func(llm.E
 		gen.MaxTokens = max(window-p.Engine.CountTokens(prompt), 64)
 	}
 	col := &collector{onEvent: onEvent, tools: len(req.Tools) > 0}
+	if strings.HasSuffix(strings.TrimSpace(prompt), "<think>") {
+		// The template opened the thinking block itself (DeepSeek-R1 and
+		// others): what the model writes first is its thinking.
+		col.think.Feed("<think>")
+	}
+	maxThought := thinkingBudget(req.Thinking)
+	thought := 0
 	stats, err := p.Engine.Generate(ctx, prompt, gen, func(piece string) bool {
 		col.feed(piece)
+		if col.think.InThink() {
+			thought++
+			if maxThought > 0 && thought >= maxThought {
+				return false
+			}
+		}
 		return true
 	})
+	input, output := stats.PromptTokens, stats.GeneratedTokens
+	if err == nil && maxThought > 0 && col.think.InThink() && thought >= maxThought {
+		// Out of thinking budget: close the block and let it answer.
+		const end = "\n</think>\n\n"
+		col.feed(end)
+		gen.MaxTokens = max(gen.MaxTokens-output, 64)
+		stats, err = p.Engine.Generate(ctx, prompt+col.raw.String(), gen, func(piece string) bool {
+			col.feed(piece)
+			return true
+		})
+		output += stats.GeneratedTokens
+	}
 	if err != nil && ctx.Err() == nil {
 		return nil, err
 	}
 	resp := col.finish()
-	resp.Usage = llm.Usage{InputTokens: stats.PromptTokens, OutputTokens: stats.GeneratedTokens}
+	resp.Usage = llm.Usage{InputTokens: input, OutputTokens: output}
 	// A canceled reply is returned with the context's error.
 	return resp, err
+}
+
+// thinkingBudget is how many tokens an on-device model may think for
+// at level t; 0 means no limit. llama.cpp has no effort setting, so the
+// thinking is cut off and the model made to answer instead.
+func thinkingBudget(t llm.Thinking) int {
+	switch t {
+	case llm.ThinkingLow:
+		return 256
+	case llm.ThinkingMedium:
+		return 1024
+	default:
+		return 0
+	}
 }
 
 // prompt formats msgs. With thinking off it uses the convention of
@@ -188,8 +227,10 @@ type collector struct {
 	onEvent func(llm.Event)
 	tools   bool
 	think   llm.ThinkSplitter
-	text    strings.Builder
-	reason  strings.Builder
+	// raw is everything the model wrote, tags included.
+	raw    strings.Builder
+	text   strings.Builder
+	reason strings.Builder
 	// held is reply text not yet shown because it may start a tool call.
 	held string
 }
@@ -201,6 +242,7 @@ func (c *collector) emit(kind llm.EventKind, s string) {
 }
 
 func (c *collector) feed(piece string) {
+	c.raw.WriteString(piece)
 	t, r := c.think.Feed(piece)
 	c.reason.WriteString(r)
 	c.emit(llm.EventReasoning, r)

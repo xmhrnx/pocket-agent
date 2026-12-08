@@ -64,6 +64,9 @@ func (s *ThinkSplitter) Feed(chunk string) (text, reasoning string) {
 	return out, r.String()
 }
 
+// InThink reports whether the text so far ends inside a thinking block.
+func (s *ThinkSplitter) InThink() bool { return s.inThink }
+
 // Flush returns whatever partial-tag text was held back.
 func (s *ThinkSplitter) Flush() (text, reasoning string) {
 	p := s.pending

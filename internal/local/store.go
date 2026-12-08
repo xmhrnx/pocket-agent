@@ -64,6 +64,9 @@ type Store struct {
 	installed     []Installed
 	installedTime time.Time
 	installedOK   bool
+	// thinks caches, by file name and size, whether a model's chat
+	// template has a thinking block.
+	thinks map[string]bool
 }
 
 // NewStore opens the models directory dir.
@@ -124,11 +127,31 @@ func (s *Store) Installed() []Installed {
 				m.Name, m.Context, m.Reasoning, m.Repo = c.Name, c.Context, c.Reasoning, c.Repo
 			}
 		}
+		if !m.Reasoning {
+			m.Reasoning = s.thinksLocked(m.File, m.Size)
+		}
 		out = append(out, m)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Added.After(out[j].Added) })
 	s.installed, s.installedTime, s.installedOK = out, mod, true
 	return out
+}
+
+// thinksLocked reports whether the model in file, size bytes, can think:
+// its chat template has a thinking block. Models outside the catalog
+// say so only there.
+func (s *Store) thinksLocked(file string, size int64) bool {
+	key := fmt.Sprintf("%s/%d", file, size)
+	if v, ok := s.thinks[key]; ok {
+		return v
+	}
+	tmpl, err := chatTemplate(filepath.Join(s.dir, file))
+	v := err == nil && templateThinks(tmpl)
+	if s.thinks == nil {
+		s.thinks = map[string]bool{}
+	}
+	s.thinks[key] = v
+	return v
 }
 
 // IsInstalled reports whether file is on disk.
