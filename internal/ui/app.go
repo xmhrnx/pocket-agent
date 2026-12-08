@@ -14,6 +14,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/xmhrnx/giode/v2/system/notification"
+
 	"github.com/xmhrnx/giode/v2/system/device"
 
 	"github.com/mehran9675/pocket-agent/internal/term"
@@ -195,6 +197,10 @@ func New(win *giode.App, st *store.Store) *App {
 		SwipeToOpen(runtime.GOOS == "ios")
 	a.ensureDefaultModel()
 	a.connectMCP()
+	// Before the window runs: a response may be what started the app.
+	_ = notification.Listen(win, func(r notification.Response) {
+		win.Post(func() { a.notificationResponse(r) })
+	})
 	return a
 }
 

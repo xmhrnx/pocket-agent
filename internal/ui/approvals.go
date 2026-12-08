@@ -2,6 +2,7 @@ package ui
 
 import (
 	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/xmhrnx/giode/v2/system/notification"
 )
 
 // answerApproval resolves a pending tool approval.
@@ -21,4 +22,5 @@ func (a *App) answerApproval(c *store.Conversation, callID, toolName string, all
 	if ch != nil {
 		ch <- allow
 	}
+	go func() { _ = notification.Remove("approve/" + c.ID + "/" + callID) }()
 }

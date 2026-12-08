@@ -147,10 +147,11 @@ func (o *observer) approve(ctx context.Context, call llm.ToolCall) bool {
 	o.rs.approvals[call.ID] = ch
 	o.rs.mu.Unlock()
 	o.post(func() {
-		if t := o.findTool(call.ID); t != nil {
+		t := o.findTool(call.ID)
+		if t != nil {
 			t.Status = store.ToolPending
 		}
-		o.a.approvalNeeded()
+		o.a.approvalNeeded(o.c, t)
 	})
 	select {
 	case ok := <-ch:

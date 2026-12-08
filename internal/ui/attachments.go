@@ -5,6 +5,10 @@ import (
 	"errors"
 	"io"
 	"os"
+	"strings"
+	"time"
+
+	"github.com/xmhrnx/giode/v2/media/ocr"
 
 	"github.com/xmhrnx/giode/v2/system/files"
 
@@ -42,6 +46,16 @@ func (a *App) importAttachment(name string, data []byte) (store.Attachment, erro
 	case docs.KindImage:
 		if err := os.WriteFile(a.st.AttachmentPath(att.ID), res.Data, 0o600); err != nil {
 			return att, err
+		}
+		// The text in the picture, read on the device, for models that
+		// can't view images.
+		if ocr.Supported() {
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			r, err := ocr.RecognizeData(ctx, res.Data, ocr.Options{})
+			cancel()
+			if err == nil && strings.TrimSpace(r.Text) != "" {
+				_ = os.WriteFile(a.st.AttachmentTextPath(att.ID), []byte(r.Text), 0o600)
+			}
 		}
 		att.Size = int64(len(res.Data))
 	default:

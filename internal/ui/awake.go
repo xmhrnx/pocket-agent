@@ -62,15 +62,60 @@ func (a *App) runEnded(c *store.Conversation, msg *store.Message, ref store.Mode
 	if title == "" {
 		title = tr("Reply ready")
 	}
-	go func() { _ = notification.Notify(a.win, title, body) }()
+	// Tapping it opens the conversation; Reply answers from the
+	// notification.
+	go func() {
+		_, _ = notification.Show(notification.Notification{
+			ID: "reply/" + c.ID, Title: title, Body: body, Thread: c.ID,
+			Data:    map[string]string{"conv": c.ID},
+			Actions: []notification.Action{{ID: "reply", Title: tr("Reply"), Reply: true, Placeholder: tr("Message"), Foreground: true}},
+		})
+	}()
 }
 
-// approvalNeeded nudges the user when a tool waits for permission.
-func (a *App) approvalNeeded() {
+// approvalNeeded nudges the user when a tool waits for permission. In
+// the background the notification's buttons answer it, so an agent can
+// go on without the app being opened.
+func (a *App) approvalNeeded(c *store.Conversation, t *store.ToolRun) {
 	haptic.Play(haptic.Warning)
-	if a.inBackground.Load() {
-		go func() {
-			_ = notification.Notify(a.win, tr("Approval needed"), tr("An agent is waiting for your permission to run a tool."))
-		}()
+	if !a.inBackground.Load() || t == nil {
+		return
+	}
+	_, what := a.toolMeta(t)
+	go func() {
+		_, _ = notification.Show(notification.Notification{
+			ID: "approve/" + c.ID + "/" + t.CallID, Title: tr("Approval needed"), Body: what, Thread: c.ID,
+			Data: map[string]string{"conv": c.ID, "call": t.CallID, "tool": t.Name},
+			Actions: []notification.Action{
+				{ID: "allow", Title: tr("Allow once")},
+				{ID: "deny", Title: tr("Deny"), Destructive: true},
+			},
+		})
+	}()
+}
+
+// notificationResponse acts on what the user did with a notification:
+// a tap opens its conversation, Reply sends a message there, and Allow
+// or Deny answers a tool waiting for approval. UI goroutine.
+func (a *App) notificationResponse(r notification.Response) {
+	var c *store.Conversation
+	for _, x := range a.convs {
+		if x.ID == r.Data["conv"] {
+			c = x
+		}
+	}
+	if c == nil {
+		return
+	}
+	switch r.Action {
+	case "allow", "deny":
+		a.answerApproval(c, r.Data["call"], r.Data["tool"], r.Action == "allow", false)
+	case "reply":
+		a.openConversation(c)
+		if strings.TrimSpace(r.Reply) != "" {
+			a.send(r.Reply, nil)
+		}
+	default:
+		a.openConversation(c)
 	}
 }

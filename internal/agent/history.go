@@ -36,6 +36,10 @@ func userMessage(st *store.Store, m *store.Message, vision bool) llm.Message {
 		switch a.Kind {
 		case "image":
 			if !vision {
+				if text, err := os.ReadFile(st.AttachmentTextPath(a.ID)); err == nil && len(text) > 0 {
+					fmt.Fprintf(&docs, "<attachment name=%q kind=\"image\">\n[The model can't view images; this is the text recognized in it.]\n%s\n</attachment>\n", a.Name, text)
+					continue
+				}
 				fmt.Fprintf(&docs, "[Image %q attached; the current model can't view images.]\n", a.Name)
 				continue
 			}
