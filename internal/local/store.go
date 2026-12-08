@@ -1,6 +1,7 @@
 package local
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -62,7 +63,7 @@ type Store struct {
 
 // NewStore opens the models directory dir.
 func NewStore(dir string) *Store {
-	_ = os.MkdirAll(dir, 0o755)
+	_ = os.MkdirAll(dir, 0o700)
 	s := &Store{dir: dir, manifest: map[string]Installed{}, downloads: map[string]*Download{}}
 	if b, err := os.ReadFile(filepath.Join(dir, "manifest.json")); err == nil {
 		_ = json.Unmarshal(b, &s.manifest)
@@ -81,7 +82,7 @@ func (s *Store) changed() {
 
 func (s *Store) saveLocked() {
 	b, _ := json.MarshalIndent(s.manifest, "", "  ")
-	_ = os.WriteFile(filepath.Join(s.dir, "manifest.json"), b, 0o644)
+	_ = os.WriteFile(filepath.Join(s.dir, "manifest.json"), b, 0o600)
 }
 
 // Installed lists the GGUF files present, newest first.
@@ -96,7 +97,11 @@ func (s *Store) Installed() []Installed {
 		}
 		m, ok := s.manifest[e.Name()]
 		if !ok {
-			info, _ := e.Info()
+			info, err := e.Info()
+			if err != nil {
+				// Removed since the directory was read.
+				continue
+			}
 			m = Installed{File: e.Name(), Name: prettyName(e.Name()), Size: info.Size(), Added: info.ModTime()}
 			if c, ok := CatalogByFile(e.Name()); ok {
 				m.Name, m.Context, m.Reasoning, m.Repo = c.Name, c.Context, c.Reasoning, c.Repo
@@ -114,6 +119,12 @@ func (s *Store) IsInstalled(file string) bool {
 	return err == nil
 }
 
+// validName reports whether name is a plain file or directory name
+// that stays inside the directory it is joined to.
+func validName(name string) bool {
+	return name != "" && name != "." && name != ".." && !strings.ContainsAny(name, `/\`)
+}
+
 // prettyName turns "Qwen3-1.7B-Q4_K_M.gguf" into "Qwen3 1.7B Q4_K_M".
 func prettyName(file string) string {
 	n := strings.TrimSuffix(file, filepath.Ext(file))
@@ -123,7 +134,7 @@ func prettyName(file string) string {
 
 // Delete removes an installed model.
 func (s *Store) Delete(file string) error {
-	if strings.ContainsAny(file, `/\`) {
+	if !validName(file) {
 		return errors.New("bad file name")
 	}
 	err := os.Remove(filepath.Join(s.dir, file))
@@ -170,14 +181,16 @@ func (s *Store) Import(name string, r io.Reader) (Installed, error) {
 	head := make([]byte, 4)
 	n, _ := io.ReadFull(r, head)
 	if n < 4 || string(head) != "GGUF" {
-		f.Close()
-		os.Remove(tmp)
+		_ = f.Close()
+		_ = os.Remove(tmp)
 		return Installed{}, errors.New("that file isn't a GGUF model")
 	}
-	size, err := io.Copy(f, io.MultiReader(strings.NewReader(string(head)), r))
-	f.Close()
+	size, err := io.Copy(f, io.MultiReader(bytes.NewReader(head), r))
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
 	if err != nil {
-		os.Remove(tmp)
+		_ = os.Remove(tmp)
 		return Installed{}, err
 	}
 	if err := os.Rename(tmp, filepath.Join(s.dir, name)); err != nil {
@@ -209,15 +222,16 @@ func (s *Store) Start(meta Installed, rawURL string) {
 	go func() {
 		err := s.download(ctx, d, rawURL)
 		s.mu.Lock()
-		if err == nil {
+		switch {
+		case err == nil:
 			meta.Size = d.Total
 			meta.Added = time.Now()
 			s.manifest[meta.File] = meta
 			s.saveLocked()
 			delete(s.downloads, meta.File)
-		} else if errors.Is(err, context.Canceled) {
+		case errors.Is(err, context.Canceled):
 			delete(s.downloads, meta.File)
-		} else {
+		default:
 			d.Err = err
 		}
 		s.mu.Unlock()
@@ -234,6 +248,9 @@ func (s *Store) Dismiss(file string) {
 }
 
 func (s *Store) download(ctx context.Context, d *Download, rawURL string) error {
+	if !validName(d.File) {
+		return fmt.Errorf("bad file name %q", d.File)
+	}
 	part := filepath.Join(s.dir, d.File+".part")
 	var have int64
 	if info, err := os.Stat(part); err == nil {
@@ -253,7 +270,7 @@ func (s *Store) download(ctx context.Context, d *Download, rawURL string) error 
 		}
 		return errors.New("couldn't connect to Hugging Face - check your internet connection and try again")
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	flags := os.O_CREATE | os.O_WRONLY
 	switch resp.StatusCode {
 	case http.StatusPartialContent:
@@ -274,7 +291,7 @@ func (s *Store) download(ctx context.Context, d *Download, rawURL string) error 
 		d.Total = have + resp.ContentLength
 		s.mu.Unlock()
 	}
-	f, err := os.OpenFile(part, flags, 0o644)
+	f, err := os.OpenFile(part, flags, 0o600)
 	if err != nil {
 		return err
 	}
@@ -285,7 +302,7 @@ func (s *Store) download(ctx context.Context, d *Download, rawURL string) error 
 		n, rerr := resp.Body.Read(buf)
 		if n > 0 {
 			if _, werr := f.Write(buf[:n]); werr != nil {
-				f.Close()
+				_ = f.Close()
 				return fmt.Errorf("couldn't save the model (is the device full?): %w", werr)
 			}
 			done += int64(n)
@@ -293,7 +310,10 @@ func (s *Store) download(ctx context.Context, d *Download, rawURL string) error 
 		if now := time.Now(); now.Sub(last) > 400*time.Millisecond || rerr != nil {
 			s.mu.Lock()
 			d.Done = done
-			inst := float64(done-lastDone) / now.Sub(last).Seconds()
+			inst := 0.0
+			if secs := now.Sub(last).Seconds(); secs > 0 {
+				inst = float64(done-lastDone) / secs
+			}
 			if d.Speed == 0 {
 				d.Speed = inst
 			} else {
@@ -307,7 +327,7 @@ func (s *Store) download(ctx context.Context, d *Download, rawURL string) error 
 			break
 		}
 		if rerr != nil {
-			f.Close()
+			_ = f.Close()
 			return rerr
 		}
 	}
@@ -333,12 +353,15 @@ type HFFile struct {
 // SearchHF finds GGUF repos on Hugging Face.
 func SearchHF(ctx context.Context, query string) ([]HFModel, error) {
 	u := "https://huggingface.co/api/models?filter=gguf&sort=downloads&direction=-1&limit=25&search=" + url.QueryEscape(query)
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, err
+	}
 	resp, err := dlClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("Hugging Face search failed: HTTP %d", resp.StatusCode) //nolint:staticcheck // ST1005: starts with a name
 	}
@@ -349,12 +372,15 @@ func SearchHF(ctx context.Context, query string) ([]HFModel, error) {
 // RepoFiles lists the GGUF files of a repo, smallest first.
 func RepoFiles(ctx context.Context, repo string) ([]HFFile, error) {
 	u := "https://huggingface.co/api/models/" + repo + "/tree/main?recursive=true"
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, err
+	}
 	resp, err := dlClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("couldn't list %s: HTTP %d", repo, resp.StatusCode)
 	}

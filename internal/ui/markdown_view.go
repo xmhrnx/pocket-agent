@@ -23,11 +23,7 @@ import (
 // to make it selectable. Long text is rendered in separately memoized
 // chunks (see chunkSize).
 func (a *App) markdownDoc(key, text, dir string) widgets.El {
-	scale := a.settings.FontScale
-	if scale == 0 {
-		scale = 1
-	}
-	size := float32(theme.SizeBody * scale)
+	size := a.textSize()
 	chunks := splitMarkdown(text, chunkSize)
 	if len(chunks) == 1 {
 		return a.markdownIn(key, text, size, dir)
@@ -42,7 +38,7 @@ func (a *App) markdownDoc(key, text, dir string) widgets.El {
 
 // markdownIn renders Markdown whose relative image paths are files in
 // dir, a conversation's workspace ("" for none).
-func (a *App) markdownIn(key, text string, size float32, dir string) widgets.El {
+func (a *App) markdownIn(_, text string, size float32, dir string) widgets.El {
 	return giode.Markdown(text, giode.MarkdownOptions{
 		LoadImage:      func(src string) (image.Image, error) { return loadMarkdownImage(src, dir) },
 		Styles:         widgets.St{FontSize: unit.Sp(size), LineHeight: pr.LineHeight(size * 1.5), Color: theme.T.Text},

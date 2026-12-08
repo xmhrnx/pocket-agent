@@ -7,7 +7,7 @@ import (
 )
 
 // onboarding guides a first launch to a model.
-func (v *chatView) onboarding(compact bool) widgets.El {
+func (v *chatView) onboarding(_ bool) widgets.El {
 	a := v.a
 	option := func(key, icon, color, title, body, cta string, onClick func()) widgets.El {
 		return widgets.Tap(key, title, func(s giode.PressState) widgets.El {

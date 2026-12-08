@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"time"
 
@@ -35,7 +36,7 @@ func (a *App) refreshModels(p *store.ProviderConfig) {
 				a.providerStatus[p.ID] = tr(agent.FriendlyError(err))
 				return
 			}
-			models = filterChatModels(p.Preset, models)
+			models = filterChatModels(models)
 			p.Models = models
 			a.providerStatus[p.ID] = trn("Connected · {n} models", len(models))
 			a.providerOK[p.ID] = true
@@ -48,18 +49,15 @@ func (a *App) refreshModels(p *store.ProviderConfig) {
 	}()
 }
 
+// nonChatModels are words in the IDs of models that don't chat.
+var nonChatModels = []string{"embed", "whisper", "tts", "dall-e", "moderation", "audio", "realtime", "transcribe", "image", "rerank", "guard", "davinci", "babbage", "search"}
+
 // filterChatModels drops embedding, audio and image models.
-func filterChatModels(preset string, ms []llm.ModelInfo) []llm.ModelInfo {
+func filterChatModels(ms []llm.ModelInfo) []llm.ModelInfo {
 	var out []llm.ModelInfo
 	for _, m := range ms {
 		id := strings.ToLower(m.ID)
-		skip := false
-		for _, bad := range []string{"embed", "whisper", "tts", "dall-e", "moderation", "audio", "realtime", "transcribe", "image", "rerank", "guard", "davinci", "babbage", "search"} {
-			if strings.Contains(id, bad) {
-				skip = true
-			}
-		}
-		if !skip {
+		if !slices.ContainsFunc(nonChatModels, func(bad string) bool { return strings.Contains(id, bad) }) {
 			out = append(out, m)
 		}
 	}

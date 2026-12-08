@@ -6,12 +6,19 @@ import (
 	"strings"
 )
 
+// The kinds of media a reply can show.
+const (
+	mediaImage = "image"
+	mediaVideo = "video"
+	mediaAudio = "audio"
+)
+
 // mediaPart is a piece of a reply: Markdown text, or an image, video or
 // audio file that stood on a line of its own.
 type mediaPart struct {
 	text string
-	// kind is "", "image", "video" or "audio"; src and alt describe the
-	// media.
+	// kind is "" or a media kind (mediaImage, mediaVideo, mediaAudio);
+	// src and alt describe the media.
 	kind, src, alt string
 }
 
@@ -29,11 +36,11 @@ func mediaKind(src string) string {
 	}
 	switch strings.ToLower(path.Ext(p)) {
 	case ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp":
-		return "image"
+		return mediaImage
 	case ".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".3gp":
-		return "video"
+		return mediaVideo
 	case ".mp3", ".m4a", ".aac", ".wav", ".ogg", ".oga", ".opus", ".flac":
-		return "audio"
+		return mediaAudio
 	}
 	return ""
 }
@@ -73,9 +80,9 @@ func splitMedia(s string) []mediaPart {
 		for _, m := range mediaItem.FindAllStringSubmatch(t, -1) {
 			kind := mediaKind(m[3])
 			if m[1] == "!" && kind == "" {
-				kind = "image"
+				kind = mediaImage
 			}
-			if kind == "" || (m[1] != "!" && kind == "image") && !strings.HasPrefix(m[3], "http") {
+			if kind == "" || (m[1] != "!" && kind == mediaImage) && !strings.HasPrefix(m[3], "http") {
 				media = nil // an ordinary link: the line stays text
 				break
 			}

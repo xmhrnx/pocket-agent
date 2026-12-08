@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"mime"
@@ -119,8 +118,6 @@ func safeFileName(s string) string {
 	}
 	return s
 }
-
-func contextBG() context.Context { return context.Background() }
 
 func fmtDuration(d time.Duration) string {
 	switch {

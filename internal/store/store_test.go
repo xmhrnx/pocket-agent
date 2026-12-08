@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/mehran9675/pocket-agent/internal/llm"
+	"github.com/mehran9675/pocket-agent/internal/tools"
 )
 
 func TestConversationRoundTrip(t *testing.T) {
@@ -62,16 +63,21 @@ func TestKeysInSecrets(t *testing.T) {
 	st := s.LoadSettings()
 	st.Providers = append(st.Providers, &ProviderConfig{ID: "p1", APIKey: "sk-123"})
 	st.Search.APIKey = "brave"
+	st.MCPServers = []tools.MCPServer{{ID: "m1", Headers: map[string]string{"Authorization": "Bearer mcp-tok"}}}
 	s.SaveSettings(st)
 	s.Flush()
+	if st.MCPServers[0].Headers["Authorization"] != "Bearer mcp-tok" {
+		t.Fatal("saving blanked the caller's settings")
+	}
 	raw, _ := os.ReadFile(filepath.Join(dir, "settings.json"))
-	if strings.Contains(string(raw), "sk-123") || strings.Contains(string(raw), "brave") {
+	if strings.Contains(string(raw), "sk-123") || strings.Contains(string(raw), "brave") || strings.Contains(string(raw), "mcp-tok") {
 		t.Fatalf("key written to file: %s", raw)
 	}
 	s2, _ := Open(dir)
 	s2.UseSecrets(sec)
 	st2 := s2.LoadSettings()
-	if st2.Providers[len(st2.Providers)-1].APIKey != "sk-123" || st2.Search.APIKey != "brave" {
+	if st2.Providers[len(st2.Providers)-1].APIKey != "sk-123" || st2.Search.APIKey != "brave" ||
+		st2.MCPServers[0].Headers["Authorization"] != "Bearer mcp-tok" {
 		t.Fatal("keys not restored")
 	}
 }
@@ -115,4 +121,38 @@ func TestUpgradeDropsOldReplyLimit(t *testing.T) {
 	if s.Local.MaxTokens != 2048 {
 		t.Fatal(s.Local.MaxTokens)
 	}
+}
+
+// lockedOut passes the probe but refuses to store the keys.
+type lockedOut struct{ memSecrets }
+
+func (l lockedOut) Set(name string, v []byte) error {
+	if name == secretsName {
+		return os.ErrPermission
+	}
+	return l.memSecrets.Set(name, v)
+}
+
+// TestSaveSettingsWhileFlushing races saves against flushes with a
+// failing vault; a flush between taking the keys and queueing the file
+// used to call Done on the idle group once too often.
+func TestSaveSettingsWhileFlushing(t *testing.T) {
+	s, _ := Open(t.TempDir())
+	if !s.UseSecrets(lockedOut{memSecrets{}}) {
+		t.Fatal("probe failed")
+	}
+	st := s.LoadSettings()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for range 200 {
+			s.flushPending()
+		}
+	}()
+	for range 200 {
+		s.SaveSettings(st)
+		s.SaveAgents(nil)
+	}
+	<-done
+	s.Flush()
 }

@@ -3,8 +3,8 @@ package ui
 import (
 	"fmt"
 	"image"
-	_ "image/jpeg"
-	_ "image/png"
+	_ "image/jpeg" // decoders for attachment thumbnails
+	_ "image/png"  // decoders for attachment thumbnails
 	"os"
 	"strings"
 
@@ -30,13 +30,16 @@ type pendingAttachment struct {
 }
 
 type composer struct {
-	// dictation stops the running speech recognition, nil when idle.
-	dictation func()
-	a         *App
-	in        *input.Input
-	pending   []*pendingAttachment
-	nextID    int
-	thumbs    map[string]image.Image
+	// dictation stops the running speech recognition, nil when idle;
+	// dictationRun counts recognitions so a stopped one's late results
+	// are told apart.
+	dictation    func()
+	dictationRun int
+	a            *App
+	in           *input.Input
+	pending      []*pendingAttachment
+	nextID       int
+	thumbs       map[string]image.Image
 	// full shows the message being written full screen.
 	full bool
 	// floating is set while the composer is laid out over a
@@ -133,13 +136,12 @@ func (c *composer) load(text string, atts []store.Attachment) {
 	c.in.Focus()
 }
 
+// addPending shows a file being imported; resolvePending completes it.
+// UI goroutine.
 func (c *composer) addPending(name string) *pendingAttachment {
-	p := &pendingAttachment{name: name}
-	c.a.Post(func() {
-		c.nextID++
-		p.id = c.nextID
-		c.pending = append(c.pending, p)
-	})
+	c.nextID++
+	p := &pendingAttachment{id: c.nextID, name: name}
+	c.pending = append(c.pending, p)
 	return p
 }
 
@@ -201,7 +203,7 @@ func (c *composer) thumb(att store.Attachment) image.Image {
 		if full, _, err := image.Decode(f); err == nil {
 			img = docs.Thumbnail(full, 160)
 		}
-		f.Close()
+		_ = f.Close()
 	}
 	c.thumbs[att.ID] = img
 	return img
@@ -226,27 +228,7 @@ func (c *composer) view(compact bool) widgets.El {
 		atts = append(atts, a.attachmentChip(fmt.Sprintf("pend/%d", p.id), att, !p.done, func() { c.remove(p) }))
 	}
 
-	placeholder := tr("Message Pocket Agent")
-	switch mode {
-	case store.ModeAgent:
-		if ag := a.agentByID(agentID); ag != nil {
-			placeholder = tr("Give {name} a task", "name", agentName(ag))
-		}
-	case store.ModeResearch:
-		placeholder = tr("What should I research?")
-	}
-
-	// Mode chip
-	modeLabel, modeIcon := tr("Chat"), "message-square"
-	switch mode {
-	case store.ModeAgent:
-		modeLabel, modeIcon = tr("Agent"), "bot"
-		if ag := a.agentByID(agentID); ag != nil {
-			modeLabel, modeIcon = agentName(ag), ag.Icon
-		}
-	case store.ModeResearch:
-		modeLabel, modeIcon = ifStr(compact, tr("Research"), tr("Deep research")), "telescope"
-	}
+	placeholder, modeLabel, modeIcon := a.modeText(mode, agentID, compact)
 	tools := []widgets.El{
 		widgets.Chip("composer/mode", modeLabel, modeIcon, mode != store.ModeChat, a.openModeSheet),
 	}
@@ -274,7 +256,7 @@ func (c *composer) view(compact bool) widgets.El {
 	}
 	var action widgets.El
 	if running {
-		action = widgets.Tap("composer/stop", tr("Stop"), func(s giode.PressState) widgets.El {
+		action = widgets.Tap("composer/stop", tr("Stop"), func(giode.PressState) widgets.El {
 			return giode.Box(widgets.St{Width: 36, Height: 36, BorderRadius: 18, Background: theme.T.Text, Align: giode.AlignCenter, Justify: giode.JustifyCenter},
 				giode.Box(widgets.St{Width: 12, Height: 12, BorderRadius: 3, Background: theme.T.Bg}))
 		}, func() { a.stop(conv) })
@@ -351,4 +333,19 @@ func (c *composer) view(compact bool) widgets.El {
 	return widgets.Col(widgets.St{Width: -1},
 		giode.Box(widgets.St{Width: -1, Height: 28, BackgroundGradient: giode.Linear(180, theme.T.Bg+"00", theme.T.Bg)}),
 		giode.Box(widgets.St{Width: -1, Background: theme.T.Bg}, body))
+}
+
+// modeText is the composer's placeholder and mode chip for mode.
+func (a *App) modeText(mode store.Mode, agentID string, compact bool) (placeholder, label, icon string) {
+	switch mode {
+	case store.ModeAgent:
+		if ag := a.agentByID(agentID); ag != nil {
+			return tr("Give {name} a task", "name", agentName(ag)), agentName(ag), ag.Icon
+		}
+		return tr("Message Pocket Agent"), tr("Agent"), "bot"
+	case store.ModeResearch:
+		return tr("What should I research?"), ifStr(compact, tr("Research"), tr("Deep research")), "telescope"
+	default:
+		return tr("Message Pocket Agent"), tr("Chat"), "message-square"
+	}
 }

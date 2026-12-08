@@ -39,6 +39,11 @@ func (a *App) openModelSheet() {
 	}
 }
 
+// modelRowFunc builds a picker row for a model.
+type modelRowFunc func(ref store.ModelRef, name, sub string, badges ...widgets.El) widgets.El
+
+// modelList is the model sheet's body: on-device models, then each
+// enabled provider's, filtered by query.
 func (a *App) modelList(query string) widgets.El {
 	q := strings.ToLower(strings.TrimSpace(query))
 	cur := a.currentModel()
@@ -69,7 +74,6 @@ func (a *App) modelList(query string) widgets.El {
 				append([]widgets.El{widgets.Col(widgets.St{Gap: 2, FlexGrow: 1}, texts...)}, right...)...)
 		}, func() { pick(ref) })
 	}
-	match := func(s ...string) bool { return matchesAny(q, s...) }
 	if a.pickerProvider != "" {
 		if p := a.settings.Provider(a.pickerProvider); p != nil {
 			return a.providerModels(p, q, kids, modelRow)
@@ -77,104 +81,11 @@ func (a *App) modelList(query string) widgets.El {
 		a.pickerProvider = ""
 	}
 
-	// On-device
-	var localRows []widgets.El
-	if a.engine.Available() {
-		for _, m := range a.models.Installed() {
-			if !match(m.Name, m.File) {
-				continue
-			}
-			var bs []widgets.El
-			if m.Reasoning {
-				bs = append(bs, widgets.Badge(tr("Thinking"), theme.T.Text2, theme.T.Surface2))
-			}
-			localRows = append(localRows, modelRow(store.ModelRef{Provider: store.LocalProviderID, Model: m.File}, m.Name, tr("{size} · private, offline", "size", tools.HumanBytes(m.Size)), bs...))
-		}
-	}
-	if len(localRows) > 0 || q == "" {
-		kids = append(kids, providerHeader("cpu", "#34d399", tr("On this device"), ""))
-		if len(localRows) == 0 {
-			sub := tr("Download a model to chat offline")
-			if !a.engine.Available() {
-				sub = tr("Not available on this device")
-				if a.runtime.Status().Supported {
-					sub = tr("Install the engine and a model")
-				}
-			}
-			localRows = append(localRows, widgets.ListRow("models/getlocal", "download", "#34d399", tr("Get an on-device model"), sub, nil, func() {
-				a.closeSheet()
-				a.navigate("library")
-			}))
-		}
-		kids = append(kids, widgets.Col(widgets.St{Gap: 2, Width: -1}, localRows...))
-	}
-
+	kids = append(kids, a.localModelSection(q, modelRow)...)
 	for _, p := range a.settings.Providers {
-		if !p.Enabled {
-			continue
+		if p.Enabled {
+			kids = append(kids, a.providerSection(p, q, cur, modelRow)...)
 		}
-
-		pre, _ := llm.PresetByID(p.Preset)
-		models := p.Models
-		if len(models) == 0 {
-			models = pre.Models
-		}
-		var rows []widgets.El
-		pinned := map[string]bool{}
-		for _, id := range p.Pinned {
-			pinned[id] = true
-		}
-		// Pinned first, then the rest; long lists are capped unless searching.
-		ordered := make([]llm.ModelInfo, 0, len(models))
-		for _, m := range models {
-			if pinned[m.ID] {
-				ordered = append(ordered, m)
-			}
-		}
-		for _, m := range models {
-			if !pinned[m.ID] {
-				ordered = append(ordered, m)
-			}
-		}
-		shown := 0
-		for _, m := range ordered {
-			name := m.Name
-			if name == "" {
-				name = m.ID
-			}
-			if !match(name, m.ID, p.Name) {
-				continue
-			}
-			if q == "" && shown >= pickerPreview && !pinned[m.ID] && cur.Model != m.ID {
-				continue
-			}
-			shown++
-			sub := modelSubtitle(m, name)
-			var bs []widgets.El
-			if pinned[m.ID] {
-				bs = append(bs, widgets.Icon("star", 14, theme.T.Warning))
-			}
-			rows = append(rows, modelRow(store.ModelRef{Provider: p.ID, Model: m.ID}, name, sub, bs...))
-		}
-		if len(rows) == 0 && q != "" {
-			continue
-		}
-		status := ""
-		if a.refresh[p.ID] {
-			status = tr("Loading…")
-		}
-		// The rest of a long list is on the provider's own page.
-		if len(models) > len(rows) {
-			id := p.ID
-			rows = append(rows, widgets.ListRow("models/all/"+id, "list-checks", theme.T.Muted, trn("See all {n} models", len(models)), "", nil, func() {
-				a.pickerProvider = id
-			}))
-		}
-		kids = append(kids, providerHeader(providerIcon(p.Preset), providerColor(p.Preset), p.Name, status))
-		if len(rows) == 0 {
-			rows = append(rows, giode.Box(widgets.St{Padding: giode.SymmetricInset(12, 8)}, widgets.Text(tr("No models yet - check the provider's settings."), theme.SizeFootnote, theme.T.Muted)))
-		}
-		kids = append(kids, widgets.Col(widgets.St{Gap: 2, Width: -1}, rows...))
 	}
 	if len(a.settings.Providers) == 0 {
 		kids = append(kids, widgets.Gap(0, 8), widgets.Card(widgets.St{},
@@ -186,6 +97,98 @@ func (a *App) modelList(query string) widgets.El {
 			})))
 	}
 	return widgets.Col(widgets.St{Gap: 6, Width: -1}, kids...)
+}
+
+// localModelSection lists the installed on-device models matching q,
+// or offers to get one when there are none and no search.
+func (a *App) localModelSection(q string, row modelRowFunc) []widgets.El {
+	var rows []widgets.El
+	if a.engine.Available() {
+		for _, m := range a.models.Installed() {
+			if !matchesAny(q, m.Name, m.File) {
+				continue
+			}
+			var bs []widgets.El
+			if m.Reasoning {
+				bs = append(bs, widgets.Badge(tr("Thinking"), theme.T.Text2, theme.T.Surface2))
+			}
+			rows = append(rows, row(store.ModelRef{Provider: store.LocalProviderID, Model: m.File}, m.Name, tr("{size} · private, offline", "size", tools.HumanBytes(m.Size)), bs...))
+		}
+	}
+	if len(rows) == 0 && q != "" {
+		return nil
+	}
+	if len(rows) == 0 {
+		sub := tr("Download a model to chat offline")
+		if !a.engine.Available() {
+			sub = tr("Not available on this device")
+			if a.runtime.Status().Supported {
+				sub = tr("Install the engine and a model")
+			}
+		}
+		rows = append(rows, widgets.ListRow("models/getlocal", "download", "#34d399", tr("Get an on-device model"), sub, nil, func() {
+			a.closeSheet()
+			a.navigate("library")
+		}))
+	}
+	return []widgets.El{
+		providerHeader("cpu", "#34d399", tr("On this device"), ""),
+		widgets.Col(widgets.St{Gap: 2, Width: -1}, rows...),
+	}
+}
+
+// providerSection lists p's models matching q, favorites first; without
+// a search, long lists are cut short with a link to the rest.
+func (a *App) providerSection(p *store.ProviderConfig, q string, cur store.ModelRef, row modelRowFunc) []widgets.El {
+	pre, _ := llm.PresetByID(p.Preset)
+	models := p.Models
+	if len(models) == 0 {
+		models = pre.Models
+	}
+	pinned := map[string]bool{}
+	for _, id := range p.Pinned {
+		pinned[id] = true
+	}
+	ordered := append([]llm.ModelInfo(nil), models...)
+	sort.SliceStable(ordered, func(i, j int) bool { return pinned[ordered[i].ID] && !pinned[ordered[j].ID] })
+	var rows []widgets.El
+	shown := 0
+	for _, m := range ordered {
+		name := firstNonEmpty(m.Name, m.ID)
+		if !matchesAny(q, name, m.ID, p.Name) {
+			continue
+		}
+		if q == "" && shown >= pickerPreview && !pinned[m.ID] && cur.Model != m.ID {
+			continue
+		}
+		shown++
+		var bs []widgets.El
+		if pinned[m.ID] {
+			bs = append(bs, widgets.Icon("star", 14, theme.T.Warning))
+		}
+		rows = append(rows, row(store.ModelRef{Provider: p.ID, Model: m.ID}, name, modelSubtitle(m, name), bs...))
+	}
+	if len(rows) == 0 && q != "" {
+		return nil
+	}
+	status := ""
+	if a.refresh[p.ID] {
+		status = tr("Loading…")
+	}
+	// The rest of a long list is on the provider's own page.
+	if len(models) > len(rows) {
+		id := p.ID
+		rows = append(rows, widgets.ListRow("models/all/"+id, "list-checks", theme.T.Muted, trn("See all {n} models", len(models)), "", nil, func() {
+			a.pickerProvider = id
+		}))
+	}
+	if len(rows) == 0 {
+		rows = append(rows, giode.Box(widgets.St{Padding: giode.SymmetricInset(12, 8)}, widgets.Text(tr("No models yet - check the provider's settings."), theme.SizeFootnote, theme.T.Muted)))
+	}
+	return []widgets.El{
+		providerHeader(providerIcon(p.Preset), providerColor(p.Preset), p.Name, status),
+		widgets.Col(widgets.St{Gap: 2, Width: -1}, rows...),
+	}
 }
 
 // pickerPreview is how many of a provider's models the picker lists
@@ -222,7 +225,7 @@ func modelSubtitle(m llm.ModelInfo, name string) string {
 
 // providerModels is the picker's page for one provider: every model,
 // searchable, favorites first.
-func (a *App) providerModels(p *store.ProviderConfig, q string, kids []widgets.El, row func(store.ModelRef, string, string, ...widgets.El) widgets.El) widgets.El {
+func (a *App) providerModels(p *store.ProviderConfig, q string, kids []widgets.El, row modelRowFunc) widgets.El {
 	pre, _ := llm.PresetByID(p.Preset)
 	models := p.Models
 	if len(models) == 0 {

@@ -9,6 +9,8 @@ import (
 	"github.com/xmhrnx/giode/v2"
 )
 
+// researchCard shows a deep research's progress: its phase, searches
+// and sources.
 func (a *App) researchCard(m *store.Message) widgets.El {
 	r := m.Research
 	key := m.ID + "/research"
@@ -49,7 +51,7 @@ func (a *App) researchCard(m *store.Message) widgets.El {
 		elapsed = time.Since(r.Started)
 	}
 	summary := trn("{n} sources", len(r.Sources)) + " · " + trn("{n} notes", r.Notes) + " · " + fmtDuration(elapsed.Round(time.Second))
-	head := widgets.Tap(key, tr("Research progress"), func(s giode.PressState) widgets.El {
+	head := widgets.Tap(key, tr("Research progress"), func(giode.PressState) widgets.El {
 		var lead widgets.El = giode.Spinner(widgets.St{Width: 18, Height: 18, Color: "#38bdf8"})
 		if finished {
 			lead = widgets.IconTile("telescope", "#38bdf8", 30)
@@ -71,35 +73,41 @@ func (a *App) researchCard(m *store.Message) widgets.El {
 		if r.Goal != "" {
 			kids = append(kids, widgets.Text(r.Goal, theme.SizeFootnote, theme.T.Text2))
 		}
-		var qs []widgets.El
-		for _, q := range r.Queries {
-			var icon widgets.El
-			switch q.Status {
-			case "done":
-				icon = widgets.Icon("check", 14, theme.T.Success)
-			case "failed":
-				icon = widgets.Icon("circle-x", 14, theme.T.Danger)
-			case "pending":
-				icon = widgets.Icon("circle", 14, theme.T.Faint)
-			default:
-				if finished {
-					icon = widgets.Icon("circle", 14, theme.T.Faint)
-				} else {
-					icon = giode.Spinner(widgets.St{Width: 13, Height: 13, Color: "#38bdf8"})
-				}
-			}
-			detail := ""
-			if q.Found > 0 {
-				detail = trn("{n} read", q.Read)
-			}
-			qs = append(qs, widgets.Row(widgets.St{Gap: 10, Width: -1},
-				icon,
-				giode.Box(widgets.St{FlexGrow: 1}, widgets.Line(q.Query, theme.SizeFootnote, theme.T.Text2)),
-				widgets.Text(detail, theme.SizeCaption, theme.T.Faint)))
-		}
-		if len(qs) > 0 {
+		if qs := researchQueries(r, finished); len(qs) > 0 {
 			kids = append(kids, widgets.Col(widgets.St{Gap: 7, Width: -1, Padding: giode.Inset{Top: 2}}, qs...))
 		}
 	}
 	return widgets.Card(widgets.St{Gap: 12, BorderColor: theme.Tint("#38bdf8", 0.25)}, kids...)
+}
+
+// researchQueries are the rows for the research's searches, each with
+// its state.
+func researchQueries(r *store.Research, finished bool) []widgets.El {
+	var qs []widgets.El
+	for _, q := range r.Queries {
+		var icon widgets.El
+		switch q.Status {
+		case "done":
+			icon = widgets.Icon("check", 14, theme.T.Success)
+		case "failed":
+			icon = widgets.Icon("circle-x", 14, theme.T.Danger)
+		case "pending":
+			icon = widgets.Icon("circle", 14, theme.T.Faint)
+		default:
+			if finished {
+				icon = widgets.Icon("circle", 14, theme.T.Faint)
+			} else {
+				icon = giode.Spinner(widgets.St{Width: 13, Height: 13, Color: "#38bdf8"})
+			}
+		}
+		detail := ""
+		if q.Found > 0 {
+			detail = trn("{n} read", q.Read)
+		}
+		qs = append(qs, widgets.Row(widgets.St{Gap: 10, Width: -1},
+			icon,
+			giode.Box(widgets.St{FlexGrow: 1}, widgets.Line(q.Query, theme.SizeFootnote, theme.T.Text2)),
+			widgets.Text(detail, theme.SizeCaption, theme.T.Faint)))
+	}
+	return qs
 }

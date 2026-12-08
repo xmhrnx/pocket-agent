@@ -79,8 +79,9 @@ func (r *Research) spec() depthSpec {
 		return depthSpec{questions: 4, rounds: 1, minRounds: 1, pages: 3, followups: 0, targetSources: 8}
 	case store.DepthDeep:
 		return depthSpec{questions: 8, rounds: 5, minRounds: 3, pages: 5, followups: 6, targetSources: 40}
+	default:
+		return depthSpec{questions: 6, rounds: 3, minRounds: 2, pages: 4, followups: 4, targetSources: 20}
 	}
-	return depthSpec{questions: 6, rounds: 3, minRounds: 2, pages: 4, followups: 4, targetSources: 20}
 }
 
 func (r *Research) update(fn func(*store.Research)) {
@@ -103,7 +104,7 @@ func (r *Research) complete(ctx context.Context, system, prompt string, maxToken
 	r.mu.Lock()
 	r.usage = r.usage.Add(resp.Usage)
 	r.mu.Unlock()
-	if resp.StopReason == "refusal" {
+	if resp.StopReason == llm.StopRefusal {
 		return "", ErrRefused
 	}
 	return resp.Text, nil
@@ -410,7 +411,7 @@ Use only the notes; say so where the evidence is thin.`, r.Question, goal, srcs.
 	r.mu.Lock()
 	r.usage = r.usage.Add(resp.Usage)
 	r.mu.Unlock()
-	if resp.StopReason == "refusal" {
+	if resp.StopReason == llm.StopRefusal {
 		return ErrRefused
 	}
 	return nil

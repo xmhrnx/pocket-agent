@@ -62,19 +62,29 @@ func (a *App) skillsBody() widgets.El {
 	return widgets.Col(widgets.St{Gap: 16, Width: -1}, kids...)
 }
 
+// maxSkillFile is the largest skill file installed from the device.
+const maxSkillFile = 8 << 20
+
+// installSkillFile installs a skill from a file the user picks.
 func (a *App) installSkillFile() {
 	go func() {
-		files, err := files.Pick(context.Background(), a.win, files.PickOptions{})
-		if errors.Is(err, giode.ErrCanceled) || len(files) == 0 {
+		picked, err := files.Pick(context.Background(), a.win, files.PickOptions{})
+		if errors.Is(err, giode.ErrCanceled) {
 			return
 		}
 		if err != nil {
 			a.toast(giode.ToastError, err.Error())
 			return
 		}
-		f := files[0]
-		data, err := io.ReadAll(io.LimitReader(f, 8<<20+1))
-		f.Close()
+		if len(picked) == 0 {
+			return
+		}
+		f := picked[0]
+		data, err := io.ReadAll(io.LimitReader(f, maxSkillFile+1))
+		_ = f.Close() // read-only
+		if err == nil && len(data) > maxSkillFile {
+			err = errors.New("the file is larger than 8 MB")
+		}
 		var s *skills.Skill
 		if err == nil {
 			s, err = a.skills.Install(f.Name, data)

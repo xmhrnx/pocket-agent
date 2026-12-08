@@ -31,6 +31,7 @@ func (s *sidebarView) convRow(c *store.Conversation) widgets.El {
 			}
 		case store.ModeResearch:
 			icon, color = "telescope", "#38bdf8"
+		case store.ModeChat:
 		}
 		var trail widgets.El
 		switch {

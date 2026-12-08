@@ -23,6 +23,7 @@ func (stubEngine) CountTokens(s string) int { return len(s) / 4 }
 func (stubEngine) ApplyTemplate([]TemplateMessage, bool) (string, error) {
 	return "", ErrUnavailable
 }
+
 func (stubEngine) Generate(context.Context, string, GenParams, func(string) bool) (Stats, error) {
 	return Stats{}, ErrUnavailable
 }

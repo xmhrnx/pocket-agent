@@ -102,6 +102,9 @@ type Runtime struct {
 	latest  *ManifestFile
 	st      RuntimeStatus
 	cancel  context.CancelFunc
+	// installing is set while Install runs, which spans the manifest
+	// check before Downloading is set.
+	installing bool
 }
 
 // NewRuntime opens the engine directory dir. manifestURL "" uses
@@ -117,7 +120,9 @@ func NewRuntime(dir, manifestURL string) *Runtime {
 	r.st.Builtin = builtinEngine
 	r.st.Supported = builtinEngine || downloadable()
 	if b, err := os.ReadFile(filepath.Join(dir, "current.json")); err == nil && json.Unmarshal(b, &r.current) == nil {
-		if _, err := os.Stat(filepath.Join(dir, r.current.Version, r.current.File)); err == nil {
+		if !validName(r.current.Version) || !validName(r.current.File) {
+			r.current = installedEngine{}
+		} else if _, err := os.Stat(filepath.Join(dir, r.current.Version, r.current.File)); err == nil {
 			r.st.Installed = r.current.Version
 		} else {
 			r.current = installedEngine{}
@@ -246,7 +251,7 @@ func (r *Runtime) fetch(ctx context.Context) (*ManifestFile, string, error) {
 	if err != nil {
 		return nil, "", errors.New("couldn't check for the engine - check your internet connection")
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return nil, "", fmt.Errorf("couldn't check for the engine: HTTP %d", resp.StatusCode)
 	}
@@ -256,6 +261,10 @@ func (r *Runtime) fetch(ctx context.Context) (*ManifestFile, string, error) {
 	}
 	if m.ABI != engineABI {
 		return nil, "", errors.New("the latest engine needs a newer version of Pocket Agent - update the app")
+	}
+	// The version names the directory the engine is installed in.
+	if !validName(m.Version) {
+		return nil, "", fmt.Errorf("the engine list names an invalid version %q", m.Version)
 	}
 	f := pickBuild(m.Files, runtime.GOOS, runtime.GOARCH, cpuVariants())
 	if f == nil {
@@ -285,14 +294,20 @@ func pickBuild(files []ManifestFile, goos, goarch string, variants []string) *Ma
 // verifies its checksum and makes it the installed engine.
 func (r *Runtime) Install(ctx context.Context) error {
 	r.mu.Lock()
-	if r.st.Downloading {
+	if r.installing {
 		r.mu.Unlock()
 		return nil
 	}
+	r.installing = true
 	ctx, cancel := context.WithCancel(ctx)
 	r.cancel = cancel
 	r.mu.Unlock()
-	defer cancel()
+	defer func() {
+		cancel()
+		r.mu.Lock()
+		r.installing = false
+		r.mu.Unlock()
+	}()
 
 	if r.Status().Latest == "" {
 		if err := r.Check(ctx); err != nil {
@@ -348,7 +363,7 @@ func (r *Runtime) CheckAndUpdate(ctx context.Context) {
 }
 
 func (r *Runtime) download(ctx context.Context, f *ManifestFile, version string) error {
-	if err := os.MkdirAll(r.dir, 0o755); err != nil {
+	if err := os.MkdirAll(r.dir, 0o700); err != nil {
 		return err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.URL, nil)
@@ -362,7 +377,7 @@ func (r *Runtime) download(ctx context.Context, f *ManifestFile, version string)
 		}
 		return errors.New("couldn't download the engine - check your internet connection and try again")
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("engine download failed: HTTP %d", resp.StatusCode)
 	}
@@ -370,7 +385,8 @@ func (r *Runtime) download(ctx context.Context, f *ManifestFile, version string)
 	if err != nil {
 		return err
 	}
-	defer os.Remove(tmp.Name())
+	// Removes the partial file; after the rename there is none.
+	defer func() { _ = os.Remove(tmp.Name()) }()
 	h := sha256.New()
 	var done int64
 	last := time.Now()
@@ -379,7 +395,7 @@ func (r *Runtime) download(ctx context.Context, f *ManifestFile, version string)
 		n, rerr := resp.Body.Read(buf)
 		if n > 0 {
 			if _, werr := tmp.Write(buf[:n]); werr != nil {
-				tmp.Close()
+				_ = tmp.Close()
 				return fmt.Errorf("couldn't save the engine (is the device full?): %w", werr)
 			}
 			h.Write(buf[:n])
@@ -393,7 +409,7 @@ func (r *Runtime) download(ctx context.Context, f *ManifestFile, version string)
 			break
 		}
 		if rerr != nil {
-			tmp.Close()
+			_ = tmp.Close()
 			return rerr
 		}
 	}
@@ -408,21 +424,21 @@ func (r *Runtime) download(ctx context.Context, f *ManifestFile, version string)
 	}
 
 	vdir := filepath.Join(r.dir, version)
-	if err := os.MkdirAll(vdir, 0o755); err != nil {
+	if err := os.MkdirAll(vdir, 0o700); err != nil {
 		return err
 	}
 	lib := filepath.Join(vdir, libraryName())
-	_ = os.Chmod(lib, 0o644)
+	_ = os.Chmod(lib, 0o600)
 	if err := os.Rename(tmp.Name(), lib); err != nil {
 		return err
 	}
 	// Loaded code must not be writable (Android 14 enforces it).
-	if err := os.Chmod(lib, 0o555); err != nil {
+	if err := os.Chmod(lib, 0o500); err != nil { //nolint:gosec // G302: loaded code needs read and execute, and must not be writable
 		return err
 	}
 	cur := installedEngine{Version: version, File: libraryName(), SHA256: f.SHA256}
 	b, _ := json.MarshalIndent(cur, "", "  ")
-	if err := os.WriteFile(filepath.Join(r.dir, "current.json.tmp"), b, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(r.dir, "current.json.tmp"), b, 0o600); err != nil {
 		return err
 	}
 	if err := os.Rename(filepath.Join(r.dir, "current.json.tmp"), filepath.Join(r.dir, "current.json")); err != nil {

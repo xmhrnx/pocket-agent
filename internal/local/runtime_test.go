@@ -35,19 +35,23 @@ func TestPickBuild(t *testing.T) {
 
 // engineServer publishes lib as version v of the engine.
 func engineServer(t *testing.T, lib []byte, version *string, corrupt bool) *httptest.Server {
+	t.Helper()
 	mux := http.NewServeMux()
 	var srv *httptest.Server
-	mux.HandleFunc("/engine-manifest.json", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/engine-manifest.json", func(w http.ResponseWriter, _ *http.Request) {
 		sum := sha256.Sum256(lib)
 		if corrupt {
 			sum[0] ^= 1
 		}
-		json.NewEncoder(w).Encode(Manifest{Version: *version, ABI: engineABI, Files: []ManifestFile{{
+		err := json.NewEncoder(w).Encode(Manifest{Version: *version, ABI: engineABI, Files: []ManifestFile{{
 			OS: runtime.GOOS, Arch: runtime.GOARCH, Variant: cpuVariants()[0],
 			URL: srv.URL + "/lib", SHA256: hex.EncodeToString(sum[:]), Size: int64(len(lib)),
 		}}})
+		if err != nil {
+			t.Errorf("writing the manifest: %v", err)
+		}
 	})
-	mux.HandleFunc("/lib", func(w http.ResponseWriter, r *http.Request) { w.Write(lib) })
+	mux.HandleFunc("/lib", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(lib) })
 	srv = httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return srv

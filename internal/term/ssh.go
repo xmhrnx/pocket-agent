@@ -1,3 +1,5 @@
+// Package term connects terminals: interactive SSH sessions, one-off
+// commands over SSH, and the device's own shell.
 package term
 
 import (
@@ -63,7 +65,7 @@ var ErrHostKeyChanged = errors.New("the host's key changed since you last connec
 // callback checks host keys against the file, asking trust about new
 // ones; with trust nil, new hosts are refused.
 func (k *KnownHosts) callback(trust TrustFunc) ssh.HostKeyCallback {
-	return func(hostname string, remote net.Addr, key ssh.PublicKey) error {
+	return func(hostname string, _ net.Addr, key ssh.PublicKey) error {
 		entry := key.Type() + " " + ssh.FingerprintSHA256(key)
 		k.mu.Lock()
 		known, ok := k.lookup(hostname)
@@ -84,9 +86,11 @@ func (k *KnownHosts) callback(trust TrustFunc) ssh.HostKeyCallback {
 		if err != nil {
 			return err
 		}
-		defer f.Close()
-		_, err = fmt.Fprintf(f, "%s %s\n", hostname, entry)
-		return err
+		if _, err := fmt.Fprintf(f, "%s %s\n", hostname, entry); err != nil {
+			_ = f.Close()
+			return err
+		}
+		return f.Close()
 	}
 }
 
@@ -156,9 +160,16 @@ func dial(ctx context.Context, h Host, cb ssh.HostKeyCallback) (*ssh.Client, err
 	if err != nil {
 		return nil, err
 	}
+	// The handshake has no deadline of its own (it may wait on trust
+	// asking the user), so cancelling ctx ends it.
+	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stop()
 	c, chans, reqs, err := ssh.NewClientConn(conn, h.Address(), cfg)
 	if err != nil {
-		conn.Close()
+		_ = conn.Close()
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
 		return nil, err
 	}
 	return ssh.NewClient(c, chans, reqs), nil
@@ -180,28 +191,28 @@ func DialSSH(ctx context.Context, h Host, known *KnownHosts, trust TrustFunc, co
 	}
 	sess, err := client.NewSession()
 	if err != nil {
-		client.Close()
+		_ = client.Close()
 		return nil, err
 	}
 	modes := ssh.TerminalModes{ssh.ECHO: 1, ssh.TTY_OP_ISPEED: 115200, ssh.TTY_OP_OSPEED: 115200}
 	if err := sess.RequestPty("xterm-256color", rows, cols, modes); err != nil {
-		client.Close()
+		_ = client.Close()
 		return nil, err
 	}
 	stdin, err := sess.StdinPipe()
 	if err != nil {
-		client.Close()
+		_ = client.Close()
 		return nil, err
 	}
 	pr, pw := io.Pipe()
 	sess.Stdout, sess.Stderr = pw, pw
 	if err := sess.Shell(); err != nil {
-		client.Close()
+		_ = client.Close()
 		return nil, err
 	}
 	go func() {
 		err := sess.Wait()
-		client.Close()
+		_ = client.Close()
 		if err == nil {
 			err = io.EOF
 		}
@@ -228,14 +239,14 @@ func RunSSH(ctx context.Context, h Host, known *KnownHosts, command string) (str
 	if err != nil {
 		return "", err
 	}
-	defer client.Close()
-	stop := context.AfterFunc(ctx, func() { client.Close() })
+	defer func() { _ = client.Close() }()
+	stop := context.AfterFunc(ctx, func() { _ = client.Close() })
 	defer stop()
 	sess, err := client.NewSession()
 	if err != nil {
 		return "", err
 	}
-	defer sess.Close()
+	defer func() { _ = sess.Close() }()
 	out, err := sess.CombinedOutput(command)
 	return clip(out), exitErr(err)
 }

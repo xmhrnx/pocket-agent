@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -123,7 +124,7 @@ func (p *Anthropic) Chat(ctx context.Context, req Request, onEvent func(Event)) 
 		maxTokens = 32000
 	}
 	params := anthropic.MessageNewParams{
-		Model:     anthropic.Model(req.Model),
+		Model:     req.Model,
 		MaxTokens: maxTokens,
 		Messages:  anthropicMessages(req.Messages),
 	}
@@ -149,18 +150,7 @@ func (p *Anthropic) Chat(ctx context.Context, req Request, onEvent func(Event)) 
 		params.Tools = append(params.Tools, anthropic.ToolUnionParam{OfTool: &tool})
 	}
 	if adaptiveThinking(req.Model) {
-		if req.Thinking == ThinkingOff {
-			params.Thinking = anthropic.ThinkingConfigParamUnion{OfDisabled: &anthropic.ThinkingConfigDisabledParam{}}
-		} else {
-			display := anthropic.ThinkingConfigAdaptiveDisplayOmitted
-			if req.Reasoning {
-				display = anthropic.ThinkingConfigAdaptiveDisplaySummarized
-			}
-			params.Thinking = anthropic.ThinkingConfigParamUnion{OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{Display: display}}
-			if req.Thinking != ThinkingAuto {
-				params.OutputConfig = anthropic.OutputConfigParam{Effort: anthropic.OutputConfigEffort(req.Thinking)}
-			}
-		}
+		setAnthropicThinking(&params, req)
 	}
 	var opts []option.RequestOption
 	if refusalFallback(req.Model) {
@@ -171,13 +161,13 @@ func (p *Anthropic) Chat(ctx context.Context, req Request, onEvent func(Event)) 
 
 	client := p.client()
 	stream := client.Messages.NewStreaming(ctx, params, opts...)
-	defer stream.Close()
+	defer func() { _ = stream.Close() }()
 	col := newCollector(onEvent)
 	msg := anthropic.Message{}
 	for stream.Next() {
 		ev := stream.Current()
 		if err := msg.Accumulate(ev); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("reading the Anthropic stream: %w", err)
 		}
 		if d, ok := ev.AsAny().(anthropic.ContentBlockDeltaEvent); ok {
 			switch delta := d.Delta.AsAny().(type) {
@@ -202,25 +192,38 @@ func (p *Anthropic) Chat(ctx context.Context, req Request, onEvent func(Event)) 
 	col.resp.Usage = Usage{InputTokens: int(in), OutputTokens: int(msg.Usage.OutputTokens)}
 	switch msg.StopReason {
 	case anthropic.StopReasonToolUse:
-		col.resp.StopReason = "tool_calls"
+		col.resp.StopReason = StopToolCalls
 	case anthropic.StopReasonMaxTokens:
-		col.resp.StopReason = "length"
+		col.resp.StopReason = StopLength
 	case anthropic.StopReasonRefusal:
-		col.resp.StopReason = "refusal"
+		col.resp.StopReason = StopRefusal
 	default:
-		col.resp.StopReason = "stop"
+		col.resp.StopReason = StopEnd
 	}
 	col.resp.Native = msg.ToParam()
 	return col.finish(), nil
 }
 
+// setAnthropicThinking sets adaptive thinking and its effort from req.
+func setAnthropicThinking(params *anthropic.MessageNewParams, req Request) {
+	if req.Thinking == ThinkingOff {
+		params.Thinking = anthropic.ThinkingConfigParamUnion{OfDisabled: &anthropic.ThinkingConfigDisabledParam{}}
+		return
+	}
+	display := anthropic.ThinkingConfigAdaptiveDisplayOmitted
+	if req.Reasoning {
+		display = anthropic.ThinkingConfigAdaptiveDisplaySummarized
+	}
+	params.Thinking = anthropic.ThinkingConfigParamUnion{OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{Display: display}}
+	if req.Thinking != ThinkingAuto {
+		params.OutputConfig = anthropic.OutputConfigParam{Effort: anthropic.OutputConfigEffort(req.Thinking)}
+	}
+}
+
+// anthropicError turns the SDK's API errors into *APIError.
 func anthropicError(err error) error {
 	var apiErr *anthropic.Error
-	ae := &anthropic.Error{}
-	if errors.As(err, &ae) {
-		apiErr = ae
-	}
-	if apiErr == nil {
+	if !errors.As(err, &apiErr) {
 		return err
 	}
 	msg := extractErrorMessage([]byte(apiErr.RawJSON()))

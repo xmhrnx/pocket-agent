@@ -21,7 +21,10 @@ func (a *App) openRepo(repo string) {
 			a.Post(func() {
 				if err != nil {
 					a.toast(giode.ToastError, err.Error())
-					a.closeSheet()
+					// Close the sheet only if it still shows this repo.
+					if s := a.sheet; a.sheetOpen && s != nil && s.key == "repo" && s.title == repo {
+						a.closeSheet()
+					}
 					return
 				}
 				a.hfFiles[repo] = files

@@ -27,7 +27,9 @@ func newSidebar(a *App) *sidebarView {
 	return s
 }
 
-func (s *sidebarView) view(inDrawer bool) widgets.El {
+// view is the sidebar: new chat, search, the main places and the
+// conversation list.
+func (s *sidebarView) view(_ bool) widgets.El {
 	a := s.a
 	top := widgets.Row(widgets.St{Width: -1, Padding: giode.Inset{Left: 16, Right: 8, Top: 12, Bottom: 8}, Gap: 10},
 		widgets.LogoMark(30),

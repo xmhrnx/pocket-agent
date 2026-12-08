@@ -21,6 +21,7 @@ import (
 // SearchEngine names a web search backend.
 type SearchEngine string
 
+// The search engines; DuckDuckGo needs no key and is the default.
 const (
 	SearchDuckDuckGo SearchEngine = "duckduckgo"
 	SearchBrave      SearchEngine = "brave"
@@ -73,7 +74,7 @@ func doJSON(req *http.Request, out any) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode/100 != 2 {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
 		return fmt.Errorf("search failed: HTTP %d %s", resp.StatusCode, strings.TrimSpace(string(body)))
@@ -169,7 +170,7 @@ func searchDuckDuckGo(ctx context.Context, q string, n int) ([]Source, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode/100 != 2 {
 		return nil, fmt.Errorf("search failed: HTTP %d", resp.StatusCode)
 	}
@@ -188,14 +189,7 @@ func searchDuckDuckGo(ctx context.Context, q string, n int) ([]Source, error) {
 			class := attrOf(nd, "class")
 			switch {
 			case nd.DataAtom == atom.A && strings.Contains(class, "result__a"):
-				href := attrOf(nd, "href")
-				if u, err := url.Parse(href); err == nil {
-					if real := u.Query().Get("uddg"); real != "" {
-						href = real
-					} else if strings.HasPrefix(href, "//") {
-						href = "https:" + href
-					}
-				}
+				href := ddgTarget(attrOf(nd, "href"))
 				if strings.Contains(href, "duckduckgo.com/y.js") {
 					// sponsored
 					cur = nil
@@ -218,6 +212,21 @@ func searchDuckDuckGo(ctx context.Context, q string, n int) ([]Source, error) {
 		return nil, errors.New("no results (DuckDuckGo may be rate limiting - try again, or pick another engine in Settings)")
 	}
 	return res, nil
+}
+
+// ddgTarget unwraps a result link from DuckDuckGo's redirect.
+func ddgTarget(href string) string {
+	u, err := url.Parse(href)
+	if err != nil {
+		return href
+	}
+	if target := u.Query().Get("uddg"); target != "" {
+		return target
+	}
+	if strings.HasPrefix(href, "//") {
+		return "https:" + href
+	}
+	return href
 }
 
 func attrOf(n *html.Node, key string) string {
@@ -278,7 +287,7 @@ func Fetch(ctx context.Context, rawURL string) (*Page, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode/100 != 2 {
 		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
@@ -333,7 +342,11 @@ func webSearchTool() *Tool {
 			if n <= 0 || n > 10 {
 				n = 6
 			}
-			res, err := Search(ctx, env.Search, a.Query, n)
+			var cfg SearchConfig
+			if env != nil {
+				cfg = env.Search
+			}
+			res, err := Search(ctx, cfg, a.Query, n)
 			if err != nil {
 				return Errorf("search failed: %v", err)
 			}
@@ -357,7 +370,7 @@ func fetchTool() *Tool {
 			"url":    str("The http(s) URL to read."),
 			"offset": integer("Character offset to start from, for continuing a long page (default 0)."),
 		}, "url"),
-		Run: func(ctx context.Context, env *Env, raw json.RawMessage) Result {
+		Run: func(ctx context.Context, _ *Env, raw json.RawMessage) Result {
 			var a struct {
 				URL    string `json:"url"`
 				Offset int    `json:"offset"`

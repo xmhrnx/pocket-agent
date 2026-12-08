@@ -44,7 +44,7 @@ type Store struct {
 // Open opens (creating) the data directory.
 func Open(dir string) (*Store, error) {
 	for _, sub := range []string{"conversations", "attachments", "workspaces", "models"} {
-		if err := os.MkdirAll(filepath.Join(dir, sub), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Join(dir, sub), 0o700); err != nil {
 			return nil, err
 		}
 	}
@@ -63,7 +63,7 @@ func (s *Store) ModelsDir() string { return filepath.Join(s.dir, "models") }
 // Workspace returns (creating) a conversation's agent workspace.
 func (s *Store) Workspace(convID string) string {
 	d := filepath.Join(s.dir, "workspaces", convID)
-	_ = os.MkdirAll(d, 0o755)
+	_ = os.MkdirAll(d, 0o700)
 	return d
 }
 
@@ -98,11 +98,20 @@ func (s *Store) queue(path string, v any) {
 		return
 	}
 	s.pendMu.Lock()
+	s.queueLocked(path, data)
+	s.pendMu.Unlock()
+	s.kickWriter()
+}
+
+// queueLocked holds data to write to path; pendMu must be held.
+func (s *Store) queueLocked(path string, data []byte) {
 	if _, ok := s.pending[path]; !ok {
 		s.idle.Add(1)
 	}
 	s.pending[path] = data
-	s.pendMu.Unlock()
+}
+
+func (s *Store) kickWriter() {
 	select {
 	case s.kick <- struct{}{}:
 	default:
@@ -126,7 +135,9 @@ func (s *Store) flushPending() {
 	keys, full := s.keys, s.settingsFull
 	s.keys, s.settingsFull = nil, nil
 	s.pendMu.Unlock()
-	if keys != nil && !s.vault.write(keys) {
+	// SaveSettings queues settings.json with the keys, so the fallback
+	// replaces a pending write rather than adding one.
+	if _, ok := batch[s.settingsPath()]; ok && keys != nil && !s.vault.write(keys) {
 		batch[s.settingsPath()] = full
 	}
 	for path, data := range batch {
@@ -172,10 +183,17 @@ func (s *Store) SaveSettings(st *Settings) {
 	if err != nil {
 		return
 	}
+	stripped, err := json.Marshal(withoutKeys(st))
+	if err != nil {
+		return
+	}
+	// The keys and the file go in one step: a flush in between would
+	// take the keys without the file.
 	s.pendMu.Lock()
 	s.keys, s.settingsFull = keysOf(st), full
+	s.queueLocked(s.settingsPath(), stripped)
 	s.pendMu.Unlock()
-	s.queue(s.settingsPath(), withoutKeys(st))
+	s.kickWriter()
 }
 
 // LoadAgents reads custom agents merged after the built-in ones.
@@ -258,7 +276,7 @@ func (s *Store) DeleteAll() {
 	s.Flush()
 	for _, sub := range []string{"conversations", "attachments", "workspaces"} {
 		_ = os.RemoveAll(filepath.Join(s.dir, sub))
-		_ = os.MkdirAll(filepath.Join(s.dir, sub), 0o755)
+		_ = os.MkdirAll(filepath.Join(s.dir, sub), 0o700)
 	}
 }
 

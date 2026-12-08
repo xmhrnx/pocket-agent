@@ -22,7 +22,7 @@ func TestOpenAIStreamWithToolCalls(t *testing.T) {
 			t.Errorf("missing auth header")
 		}
 		w.Header().Set("Content-Type", "text/event-stream")
-		w.Write([]byte(sse(
+		_, _ = w.Write([]byte(sse(
 			`{"choices":[{"delta":{"content":"<thi"}}]}`,
 			`{"choices":[{"delta":{"content":"nk>pondering</think>\n\nHel"}}]}`,
 			`{"choices":[{"delta":{"content":"lo"}}]}`,
@@ -35,12 +35,15 @@ func TestOpenAIStreamWithToolCalls(t *testing.T) {
 	defer srv.Close()
 	p := &OpenAI{Name: "test", BaseURL: srv.URL, APIKey: "k"}
 	var text, reason strings.Builder
+	calls := 0
 	resp, err := p.Chat(context.Background(), Request{Model: "m", Messages: []Message{{Role: RoleUser, Parts: []Part{TextPart("hi")}}}}, func(e Event) {
 		switch e.Kind {
 		case EventText:
 			text.WriteString(e.Text)
 		case EventReasoning:
 			reason.WriteString(e.Text)
+		case EventToolCall:
+			calls++
 		}
 	})
 	if err != nil {
@@ -52,18 +55,18 @@ func TestOpenAIStreamWithToolCalls(t *testing.T) {
 	if reason.String() != "pondering" {
 		t.Errorf("reasoning = %q", reason.String())
 	}
-	if len(resp.ToolCalls) != 1 || resp.ToolCalls[0].Name != "calc" || string(resp.ToolCalls[0].Args) != `{"x":1}` {
-		t.Errorf("tool calls = %+v", resp.ToolCalls)
+	if calls != 1 || len(resp.ToolCalls) != 1 || resp.ToolCalls[0].Name != "calc" || string(resp.ToolCalls[0].Args) != `{"x":1}` {
+		t.Errorf("tool calls = %+v (%d events)", resp.ToolCalls, calls)
 	}
-	if resp.Usage.InputTokens != 7 || resp.StopReason != "tool_calls" {
+	if resp.Usage.InputTokens != 7 || resp.StopReason != StopToolCalls {
 		t.Errorf("usage/stop = %+v %s", resp.Usage, resp.StopReason)
 	}
 }
 
 func TestOpenAIError(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(`{"error":{"message":"bad key"}}`))
+		_, _ = w.Write([]byte(`{"error":{"message":"bad key"}}`))
 	}))
 	defer srv.Close()
 	p := &OpenAI{Name: "X", BaseURL: srv.URL, APIKey: "k"}
@@ -78,7 +81,7 @@ func TestGeminiStream(t *testing.T) {
 		if !strings.Contains(r.URL.Path, "gemini-x:streamGenerateContent") {
 			t.Errorf("path %s", r.URL.Path)
 		}
-		w.Write([]byte(sse(
+		_, _ = w.Write([]byte(sse(
 			`{"candidates":[{"content":{"role":"model","parts":[{"text":"hmm","thought":true}]}}]}`,
 			`{"candidates":[{"content":{"role":"model","parts":[{"text":"Hi "},{"text":"there"}]}}]}`,
 			`{"candidates":[{"content":{"role":"model","parts":[{"functionCall":{"name":"f","args":{"a":1}},"thoughtSignature":"sig"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":4,"candidatesTokenCount":2}}`,
@@ -90,11 +93,11 @@ func TestGeminiStream(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resp.Text != "Hi there" || resp.Reasoning != "hmm" || len(resp.ToolCalls) != 1 || resp.StopReason != "tool_calls" {
+	if resp.Text != "Hi there" || resp.Reasoning != "hmm" || len(resp.ToolCalls) != 1 || resp.StopReason != StopToolCalls {
 		t.Errorf("resp = %+v", resp)
 	}
-	native := resp.Native.([]gmPart)
-	if len(native) != 3 || native[2].ThoughtSignature != "sig" {
+	native, ok := resp.Native.([]gmPart)
+	if !ok || len(native) != 3 || native[2].ThoughtSignature != "sig" {
 		t.Errorf("native parts = %+v", native)
 	}
 }

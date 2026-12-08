@@ -16,6 +16,7 @@ import (
 // Role is the author of a message.
 type Role string
 
+// The roles a message can have.
 const (
 	RoleSystem    Role = "system"
 	RoleUser      Role = "user"
@@ -26,6 +27,7 @@ const (
 // PartKind distinguishes message content parts.
 type PartKind string
 
+// The kinds of message content.
 const (
 	PartText  PartKind = "text"
 	PartImage PartKind = "image"
@@ -145,15 +147,32 @@ func (u Usage) TokensPerSecond() float64 {
 	return float64(u.OutputTokens) / (float64(u.GenMillis) / 1000)
 }
 
+// StopReason is why a model stopped, normalized across providers.
+type StopReason string
+
+// The normalized stop reasons; a provider's unrecognized finish reason
+// is passed through as is.
+const (
+	// StopEnd is a natural end of the reply.
+	StopEnd StopReason = "stop"
+	// StopLength is the output token limit cutting the reply off.
+	StopLength StopReason = "length"
+	// StopToolCalls is the model waiting for the results of its tool
+	// calls.
+	StopToolCalls StopReason = "tool_calls"
+	// StopRefusal is the model declining the request.
+	StopRefusal StopReason = "refusal"
+)
+
 // Response is a finished model call.
 type Response struct {
 	Text      string
 	Reasoning string
 	ToolCalls []ToolCall
 	Usage     Usage
-	// StopReason is the provider's finish reason, normalized to "stop",
-	// "length", "tool_calls", "refusal" or the raw value.
-	StopReason string
+	// StopReason is the provider's finish reason, normalized to one of
+	// the Stop constants or the raw value.
+	StopReason StopReason
 	// Native is the provider's encoding of the reply; see Message.Native.
 	Native any
 }
@@ -185,6 +204,7 @@ type APIError struct {
 	Message  string
 }
 
+// Error returns the provider name and the message.
 func (e *APIError) Error() string {
 	msg := e.Message
 	if msg == "" {
@@ -240,9 +260,9 @@ func (c *collector) finish() *Response {
 	c.resp.Reasoning = c.reason.String()
 	if c.resp.StopReason == "" {
 		if len(c.resp.ToolCalls) > 0 {
-			c.resp.StopReason = "tool_calls"
+			c.resp.StopReason = StopToolCalls
 		} else {
-			c.resp.StopReason = "stop"
+			c.resp.StopReason = StopEnd
 		}
 	}
 	return &c.resp

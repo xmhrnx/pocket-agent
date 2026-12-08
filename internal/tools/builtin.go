@@ -143,23 +143,15 @@ func runJS(ctx context.Context, env *Env, code string) Result {
 	var changed []string
 	if env != nil && env.Workspace != "" {
 		_ = vm.Set("readFile", func(p string) (string, error) {
-			full, err := workspacePath(env, p)
-			if err != nil {
-				return "", err
-			}
-			b, err := os.ReadFile(full)
+			b, err := readWorkspaceFile(env, p)
 			return string(b), err
 		})
 		_ = vm.Set("writeFile", func(p, text string) error {
-			full, err := workspacePath(env, p)
-			if err != nil {
-				return err
-			}
-			if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			if err := writeWorkspaceFile(env, p, []byte(text)); err != nil {
 				return err
 			}
 			changed = append(changed, filepath.ToSlash(p))
-			return os.WriteFile(full, []byte(text), 0o644)
+			return nil
 		})
 	}
 	timer := time.AfterFunc(10*time.Second, func() { vm.Interrupt("time limit of 10 seconds exceeded") })
@@ -188,8 +180,7 @@ func jsString(vm *goja.Runtime, v goja.Value) string {
 	if v == nil {
 		return "undefined"
 	}
-	switch v.ExportType() {
-	case nil:
+	if v.ExportType() == nil {
 		return v.String()
 	}
 	if obj, ok := v.(*goja.Object); ok && obj.ClassName() != "Function" && obj.ClassName() != "Error" {
@@ -202,16 +193,58 @@ func jsString(vm *goja.Runtime, v goja.Value) string {
 	return v.String()
 }
 
-// workspacePath resolves p inside the workspace, refusing escapes.
-func workspacePath(env *Env, p string) (string, error) {
+var errNoWorkspace = errors.New("no workspace - file tools work in agent mode")
+
+// workspaceRel turns p into a path relative to the workspace, "." for
+// the workspace itself; leading slashes and ".." can't climb above it.
+func workspaceRel(env *Env, p string) (string, error) {
 	if env == nil || env.Workspace == "" {
-		return "", errors.New("no workspace - file tools work in agent mode")
+		return "", errNoWorkspace
 	}
-	clean := filepath.Clean("/" + filepath.FromSlash(strings.TrimSpace(p)))
-	if clean == "/" || clean == string(filepath.Separator) {
-		return env.Workspace, nil
+	sep := string(filepath.Separator)
+	rel := strings.TrimLeft(filepath.Clean(sep+filepath.FromSlash(strings.TrimSpace(p))), sep)
+	if rel == "" {
+		return ".", nil
 	}
-	return filepath.Join(env.Workspace, clean), nil
+	return rel, nil
+}
+
+// inWorkspace calls fn with the workspace opened as an os.Root, which
+// also keeps symlinks from leading outside it, and p relative to it.
+func inWorkspace(env *Env, p string, fn func(root *os.Root, rel string) error) error {
+	rel, err := workspaceRel(env, p)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(env.Workspace, 0o700); err != nil {
+		return err
+	}
+	root, err := os.OpenRoot(env.Workspace)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = root.Close() }()
+	return fn(root, rel)
+}
+
+func readWorkspaceFile(env *Env, p string) ([]byte, error) {
+	var b []byte
+	err := inWorkspace(env, p, func(root *os.Root, rel string) error {
+		var err error
+		b, err = root.ReadFile(rel)
+		return err
+	})
+	return b, err
+}
+
+// writeWorkspaceFile writes data to p, creating its directories.
+func writeWorkspaceFile(env *Env, p string, data []byte) error {
+	return inWorkspace(env, p, func(root *os.Root, rel string) error {
+		if err := root.MkdirAll(filepath.Dir(rel), 0o700); err != nil {
+			return err
+		}
+		return root.WriteFile(rel, data, 0o600)
+	})
 }
 
 func listFilesTool() *Tool {
@@ -227,24 +260,28 @@ func listFilesTool() *Tool {
 				Path string `json:"path"`
 			}
 			_ = json.Unmarshal(raw, &a)
-			root, err := workspacePath(env, a.Path)
+			var lines []string
+			err := inWorkspace(env, a.Path, func(root *os.Root, rel string) error {
+				dir := filepath.ToSlash(rel)
+				return fs.WalkDir(root.FS(), dir, func(p string, d fs.DirEntry, err error) error {
+					if err != nil || p == dir {
+						return nil //nolint:nilerr // unreadable entries are left out of the listing
+					}
+					if d.IsDir() {
+						lines = append(lines, p+"/")
+						return nil
+					}
+					var size int64
+					if info, err := d.Info(); err == nil {
+						size = info.Size()
+					}
+					lines = append(lines, fmt.Sprintf("%s (%s)", p, HumanBytes(size)))
+					return nil
+				})
+			})
 			if err != nil {
 				return Errorf("%v", err)
 			}
-			var lines []string
-			_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-				if err != nil || p == root {
-					return nil //nolint:nilerr // unreadable entries are left out of the listing
-				}
-				rel, _ := filepath.Rel(env.Workspace, p)
-				if d.IsDir() {
-					lines = append(lines, filepath.ToSlash(rel)+"/")
-					return nil
-				}
-				info, _ := d.Info()
-				lines = append(lines, fmt.Sprintf("%s (%s)", filepath.ToSlash(rel), HumanBytes(info.Size())))
-				return nil
-			})
 			if len(lines) == 0 {
 				return Result{Text: "The workspace is empty."}
 			}
@@ -268,11 +305,7 @@ func readFileTool() *Tool {
 				Offset int    `json:"offset"`
 			}
 			_ = json.Unmarshal(raw, &a)
-			full, err := workspacePath(env, a.Path)
-			if err != nil {
-				return Errorf("%v", err)
-			}
-			b, err := os.ReadFile(full)
+			b, err := readWorkspaceFile(env, a.Path)
 			if err != nil {
 				return Errorf("can't read %s: %v", a.Path, err)
 			}
@@ -299,14 +332,7 @@ func writeFileTool() *Tool {
 				Content string `json:"content"`
 			}
 			_ = json.Unmarshal(raw, &a)
-			full, err := workspacePath(env, a.Path)
-			if err != nil {
-				return Errorf("%v", err)
-			}
-			if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
-				return Errorf("%v", err)
-			}
-			if err := os.WriteFile(full, []byte(a.Content), 0o644); err != nil {
+			if err := writeWorkspaceFile(env, a.Path, []byte(a.Content)); err != nil {
 				return Errorf("can't write %s: %v", a.Path, err)
 			}
 			return Result{Text: fmt.Sprintf("Wrote %s (%s).", a.Path, HumanBytes(int64(len(a.Content)))), Files: []string{a.Path}}
@@ -333,11 +359,7 @@ func editFileTool() *Tool {
 				NewText string `json:"new_text"`
 			}
 			_ = json.Unmarshal(raw, &a)
-			full, err := workspacePath(env, a.Path)
-			if err != nil {
-				return Errorf("%v", err)
-			}
-			b, err := os.ReadFile(full)
+			b, err := readWorkspaceFile(env, a.Path)
 			if err != nil {
 				return Errorf("can't read %s: %v", a.Path, err)
 			}
@@ -349,8 +371,8 @@ func editFileTool() *Tool {
 				return Errorf("old_text occurs %d times in %s; include more context", n, a.Path)
 			}
 			s = strings.Replace(s, a.OldText, a.NewText, 1)
-			if err := os.WriteFile(full, []byte(s), 0o644); err != nil {
-				return Errorf("%v", err)
+			if err := writeWorkspaceFile(env, a.Path, []byte(s)); err != nil {
+				return Errorf("can't write %s: %v", a.Path, err)
 			}
 			return Result{Text: "Edited " + a.Path + ".", Files: []string{a.Path}}
 		},
@@ -371,11 +393,13 @@ func deleteFileTool() *Tool {
 				Path string `json:"path"`
 			}
 			_ = json.Unmarshal(raw, &a)
-			full, err := workspacePath(env, a.Path)
-			if err != nil || full == env.Workspace {
+			if rel, err := workspaceRel(env, a.Path); err != nil || rel == "." {
 				return Errorf("refusing to delete %q", a.Path)
 			}
-			if err := os.RemoveAll(full); err != nil {
+			err := inWorkspace(env, a.Path, func(root *os.Root, rel string) error {
+				return root.RemoveAll(rel)
+			})
+			if err != nil {
 				return Errorf("%v", err)
 			}
 			return Result{Text: "Deleted " + a.Path + ".", Files: []string{a.Path}}

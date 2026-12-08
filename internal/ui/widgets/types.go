@@ -8,6 +8,8 @@ import (
 )
 
 type (
+	// El is a giode element, the building block of views.
 	El = giode.Element
+	// St is giode's styles for an element.
 	St = giode.Styles
 )

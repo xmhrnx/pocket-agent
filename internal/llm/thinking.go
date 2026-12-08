@@ -5,6 +5,7 @@ import "strings"
 // Thinking is how much a reasoning model thinks before it answers.
 type Thinking string
 
+// The thinking levels.
 const (
 	// ThinkingAuto leaves it to the model.
 	ThinkingAuto   Thinking = ""
@@ -28,8 +29,9 @@ func (t Thinking) Label() string {
 		return "Medium"
 	case ThinkingHigh:
 		return "High"
+	default:
+		return "Auto"
 	}
-	return "Auto"
 }
 
 // ThinkingStyle is how an OpenAI-compatible server takes a thinking
@@ -37,21 +39,22 @@ func (t Thinking) Label() string {
 type ThinkingStyle string
 
 const (
-	// ThinkingNone: the server has no switch; levels aren't offered.
+	// ThinkingNone means the server has no switch; levels aren't
+	// offered.
 	ThinkingNone ThinkingStyle = ""
-	// ThinkingOpenAI: reasoning_effort, with "minimal" for off.
+	// ThinkingOpenAI sends reasoning_effort, with "minimal" for off.
 	ThinkingOpenAI ThinkingStyle = "openai"
-	// ThinkingEffort: reasoning_effort, with "none" for off (Ollama,
+	// ThinkingEffort sends reasoning_effort, with "none" for off (Ollama,
 	// DeepInfra, Fireworks, Groq, ...).
 	ThinkingEffort ThinkingStyle = "effort"
-	// ThinkingOpenRouter: the reasoning object.
+	// ThinkingOpenRouter sends the reasoning object.
 	ThinkingOpenRouter ThinkingStyle = "openrouter"
-	// ThinkingTemplate: chat_template_kwargs.enable_thinking plus
+	// ThinkingTemplate sends chat_template_kwargs.enable_thinking plus
 	// reasoning_effort (vLLM, SGLang, llama.cpp server).
 	ThinkingTemplate ThinkingStyle = "template"
-	// ThinkingQwen: DashScope's enable_thinking.
+	// ThinkingQwen sends DashScope's enable_thinking.
 	ThinkingQwen ThinkingStyle = "qwen"
-	// ThinkingZAI: Z.ai's thinking object.
+	// ThinkingZAI sends Z.ai's thinking object.
 	ThinkingZAI ThinkingStyle = "zai"
 )
 
@@ -62,6 +65,8 @@ func (s ThinkingStyle) apply(body map[string]any, t Thinking) {
 	}
 	effort := string(t)
 	switch s {
+	case ThinkingNone:
+		// The server takes no thinking fields.
 	case ThinkingOpenAI:
 		if t == ThinkingOff {
 			effort = "minimal"
@@ -106,8 +111,9 @@ func thinkingBudget(t Thinking) int {
 		return 8192
 	case ThinkingHigh:
 		return 24576
+	default:
+		return 0
 	}
-	return 0
 }
 
 // CanControlThinking reports whether a provider of this kind and
@@ -116,8 +122,9 @@ func CanControlThinking(kind Kind, pre Preset) bool {
 	switch kind {
 	case KindAnthropic, KindGemini, KindLocal, kindMock:
 		return true
+	default:
+		return pre.Thinking != ThinkingNone
 	}
-	return pre.Thinking != ThinkingNone
 }
 
 // LooksLikeReasoning guesses from a model ID whether it thinks before

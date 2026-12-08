@@ -42,17 +42,27 @@ func (a *App) knownHosts() *term.KnownHosts {
 // sshKey returns the app's SSH private key, nil until one was made.
 func (a *App) sshKey() []byte { return a.st.Secret(store.SSHKeyName) }
 
+// sshPub caches the authorized_keys line for the app's key: the
+// Terminal page shows it every frame, and the secure store is slow to
+// read. st is the store it was read from, nil until read. UI goroutine
+// only.
+var sshPub struct {
+	st   *store.Store
+	line string
+}
+
 // sshPublicKey is the authorized_keys line for the app's key, "" if none.
 func (a *App) sshPublicKey() string {
-	k := a.sshKey()
-	if len(k) == 0 {
-		return ""
+	if sshPub.st == a.st {
+		return sshPub.line
 	}
-	pub, err := term.PublicKey(k, "pocket-agent")
-	if err != nil {
-		return ""
+	sshPub.st, sshPub.line = a.st, ""
+	if k := a.sshKey(); len(k) > 0 {
+		if pub, err := term.PublicKey(k, "pocket-agent"); err == nil {
+			sshPub.line = pub
+		}
 	}
-	return pub
+	return sshPub.line
 }
 
 // termHost is how to reach a saved host.
@@ -86,7 +96,7 @@ func (a *App) newTermTab(title string) *termTab {
 				tab.title = t
 			}
 		}).
-		OnExit(func(code int, err error) { tab.ended, tab.err = true, err })
+		OnExit(func(_ int, err error) { tab.ended, tab.err = true, err })
 	return tab
 }
 
@@ -100,9 +110,9 @@ func (a *App) showTerm(tab *termTab) {
 // connectHost opens a shell on a saved host.
 func (a *App) connectHost(h store.SSHHost) {
 	a.toast(giode.ToastInfo, tr("Connecting to {name}…", "name", h.Name))
-	th := a.termHost(h)
+	th, known := a.termHost(h), a.knownHosts()
 	go func() {
-		sess, err := term.DialSSH(context.Background(), th, a.knownHosts(), a.trustPrompt, 80, 24)
+		sess, err := term.DialSSH(context.Background(), th, known, a.trustPrompt, 80, 24)
 		a.Post(func() {
 			if err != nil {
 				a.toast(giode.ToastError, tr("Couldn't connect: {error}", "error", err))
@@ -128,7 +138,8 @@ func (a *App) connectHost(h store.SSHHost) {
 // openLocalShell starts the device's shell in its own home folder.
 func (a *App) openLocalShell() {
 	tab := a.newTermTab(tr("Local shell"))
-	cmd := exec.Command(pty.DefaultShell())
+	// The tab owns the shell's lifetime: closing it hangs the shell up.
+	cmd := exec.Command(pty.DefaultShell()) //nolint:gosec,noctx // G204: running the user's shell is the feature; no context outlives the tab
 	cmd.Dir = a.shellHome()
 	cmd.Env = append(os.Environ(), "HOME="+cmd.Dir)
 	if err := tab.t.Start(cmd); err != nil {
@@ -221,6 +232,6 @@ func (a *App) sshHostIndex(set *tools.Set) [][2]string {
 // shellHome is the local shell's home folder, apart from the app's data.
 func (a *App) shellHome() string {
 	d := filepath.Join(a.st.Dir(), "home")
-	_ = os.MkdirAll(d, 0o755)
+	_ = os.MkdirAll(d, 0o700)
 	return d
 }

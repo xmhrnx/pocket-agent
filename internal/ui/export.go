@@ -39,6 +39,8 @@ func conversationMarkdown(c *store.Conversation) string {
 					b.WriteString(bl.Text + "\n\n")
 				case store.BlockTool:
 					fmt.Fprintf(&b, "> 🔧 %s %s\n\n", bl.Tool.Name, bl.Tool.Args)
+				case store.BlockReasoning:
+					// The model's thinking isn't part of the transcript.
 				}
 			}
 			if srcs := m.Sources(); len(srcs) > 0 {
@@ -48,6 +50,8 @@ func conversationMarkdown(c *store.Conversation) string {
 				}
 				b.WriteString("\n")
 			}
+		case llm.RoleSystem, llm.RoleTool:
+			// Not shown in the conversation, so not exported.
 		}
 	}
 	return b.String()
@@ -55,21 +59,29 @@ func conversationMarkdown(c *store.Conversation) string {
 
 // exportConversation saves c as Markdown through the system picker.
 func (a *App) exportConversation(c *store.Conversation) {
-	md := conversationMarkdown(c)
+	a.saveMarkdown(safeFileName(c.Title)+".md", conversationMarkdown(c), tr("Conversation exported"))
+}
+
+// saveMarkdown saves text under name through the system picker and
+// confirms with done.
+func (a *App) saveMarkdown(name, text, done string) {
 	go func() {
-		w, err := files.Save(context.Background(), a.win, safeFileName(c.Title)+".md")
+		w, err := files.Save(context.Background(), a.win, name)
 		if errors.Is(err, giode.ErrCanceled) {
 			return
+		}
+		if err == nil {
+			_, err = io.WriteString(w, text)
+			// Close commits the file on some platforms, so its error counts.
+			if cerr := w.Close(); err == nil {
+				err = cerr
+			}
 		}
 		if err != nil {
 			a.toast(giode.ToastError, tr("Export failed: {error}", "error", err))
 			return
 		}
-		_, err = io.WriteString(w, md)
-		w.Close()
-		if err == nil {
-			a.toast(giode.ToastSuccess, tr("Conversation exported"))
-		}
+		a.toast(giode.ToastSuccess, done)
 	}()
 }
 
@@ -94,20 +106,12 @@ func (a *App) shareFile(path, mime string) {
 	}()
 }
 
+// exportAll saves every conversation as one Markdown file.
 func (a *App) exportAll() {
 	var b strings.Builder
 	for _, c := range a.convs {
 		b.WriteString(conversationMarkdown(c))
 		b.WriteString("\n---\n\n")
 	}
-	text := b.String()
-	go func() {
-		w, err := files.Save(contextBG(), a.win, "pocket-agent-export.md")
-		if err != nil {
-			return
-		}
-		_, _ = w.Write([]byte(text))
-		w.Close()
-		a.toast(giode.ToastSuccess, tr("Export saved"))
-	}()
+	a.saveMarkdown("pocket-agent-export.md", b.String(), tr("Export saved"))
 }

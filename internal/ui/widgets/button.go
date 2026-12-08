@@ -8,6 +8,8 @@ import (
 // ButtonKind styles buttons.
 type ButtonKind int
 
+// The button kinds: filled in the accent color, outlined, plain text,
+// and destructive.
 const (
 	BtnPrimary ButtonKind = iota
 	BtnSecondary
@@ -24,6 +26,7 @@ func Button(key, label, icon string, kind ButtonKind, onClick func(), opts ...St
 	return Tap(key, label, func(s giode.PressState) El {
 		bg, fg, border := theme.T.Primary, theme.T.OnPrimary, ""
 		switch kind {
+		case BtnPrimary:
 		case BtnSecondary:
 			bg, fg, border = theme.T.Surface2, theme.T.Text, theme.T.Border
 		case BtnGhost:

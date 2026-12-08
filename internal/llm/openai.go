@@ -170,12 +170,12 @@ func (p *OpenAI) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	col := newCollector(onEvent)
 	var think ThinkSplitter
 	calls := map[int]*ToolCall{}
-	args := map[int]*strings.Builder{}
+	args := map[int][]byte{}
 	err = readSSE(resp.Body, func(_, data string) error {
 		var chunk struct {
 			Choices []struct {
@@ -222,7 +222,6 @@ func (p *OpenAI) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 				if !ok {
 					c = &ToolCall{}
 					calls[idx] = c
-					args[idx] = &strings.Builder{}
 				}
 				if tc.ID != "" {
 					c.ID = tc.ID
@@ -230,7 +229,7 @@ func (p *OpenAI) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 				if tc.Function.Name != "" {
 					c.Name += tc.Function.Name
 				}
-				args[idx].WriteString(tc.Function.Arguments)
+				args[idx] = append(args[idx], tc.Function.Arguments...)
 			}
 			if ch.FinishReason != "" {
 				col.resp.StopReason = normalizeFinish(ch.FinishReason)
@@ -251,7 +250,7 @@ func (p *OpenAI) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 	sort.Ints(idxs)
 	for _, i := range idxs {
 		c := calls[i]
-		c.Args = json.RawMessage(args[i].String())
+		c.Args = json.RawMessage(args[i])
 		if c.ID == "" {
 			c.ID = newCallID()
 		}
@@ -260,16 +259,18 @@ func (p *OpenAI) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 	return col.finish(), nil
 }
 
-func normalizeFinish(r string) string {
+// normalizeFinish maps the finish reasons of OpenAI-compatible servers
+// and Gemini onto the StopReason constants.
+func normalizeFinish(r string) StopReason {
 	switch r {
 	case "stop", "end_turn", "STOP", "stop_sequence":
-		return "stop"
+		return StopEnd
 	case "length", "max_tokens", "MAX_TOKENS":
-		return "length"
+		return StopLength
 	case "tool_calls", "tool_use", "function_call":
-		return "tool_calls"
+		return StopToolCalls
 	}
-	return r
+	return StopReason(r)
 }
 
 // Models implements Provider.

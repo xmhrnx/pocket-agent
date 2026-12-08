@@ -46,7 +46,7 @@ func postJSON(ctx context.Context, provider, url string, headers map[string]stri
 		return nil, err
 	}
 	if resp.StatusCode/100 != 2 {
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		return nil, apiError(provider, resp)
 	}
 	return resp, nil
@@ -67,7 +67,7 @@ func getJSON(ctx context.Context, provider, url string, headers map[string]strin
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode/100 != 2 {
 		return apiError(provider, resp)
 	}

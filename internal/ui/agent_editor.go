@@ -79,7 +79,7 @@ func (a *App) agentEditorBody(ag *store.Agent) widgets.El {
 	}
 	var colors []widgets.El
 	for _, c := range agentColors {
-		colors = append(colors, widgets.Tap(k+"color/"+c, c, func(s giode.PressState) widgets.El {
+		colors = append(colors, widgets.Tap(k+"color/"+c, c, func(giode.PressState) widgets.El {
 			border := "transparent"
 			if ag.Color == c {
 				border = theme.T.Text

@@ -91,10 +91,8 @@ func (p *Provider) Chat(ctx context.Context, req llm.Request, onEvent func(llm.E
 	}
 	resp := col.finish()
 	resp.Usage = llm.Usage{InputTokens: stats.PromptTokens, OutputTokens: stats.GeneratedTokens}
-	if err != nil {
-		return resp, err
-	}
-	return resp, nil
+	// A canceled reply is returned with the context's error.
+	return resp, err
 }
 
 // prompt formats msgs. With thinking off it uses the convention of
@@ -239,27 +237,11 @@ func (c *collector) finish() *llm.Response {
 	c.emit(llm.EventReasoning, r)
 	c.reply(t)
 	full := c.text.String()
-	resp := &llm.Response{Reasoning: c.reason.String(), StopReason: "stop"}
+	resp := &llm.Response{Reasoning: c.reason.String(), StopReason: llm.StopEnd}
 	if c.tools {
-		for i, m := range toolCallRE.FindAllStringSubmatch(full, -1) {
-			var call struct {
-				Name      string          `json:"name"`
-				Arguments json.RawMessage `json:"arguments"`
-			}
-			if json.Unmarshal([]byte(m[1]), &call) != nil || call.Name == "" {
-				continue
-			}
-			tc := llm.ToolCall{ID: fmt.Sprintf("local_%d", i), Name: call.Name, Args: call.Arguments}
-			if len(tc.Args) == 0 {
-				tc.Args = json.RawMessage("{}")
-			}
-			resp.ToolCalls = append(resp.ToolCalls, tc)
-			if c.onEvent != nil {
-				c.onEvent(llm.Event{Kind: llm.EventToolCall, ToolCall: tc})
-			}
-		}
+		resp.ToolCalls = c.toolCalls(full)
 		if len(resp.ToolCalls) > 0 {
-			resp.StopReason = "tool_calls"
+			resp.StopReason = llm.StopToolCalls
 		} else if c.held != "" {
 			// An unfinished tag: show it as text after all.
 			c.emit(llm.EventText, c.held)
@@ -271,4 +253,27 @@ func (c *collector) finish() *llm.Response {
 	}
 	resp.Text = full
 	return resp
+}
+
+// toolCalls parses the well-formed tool calls in full and reports each.
+func (c *collector) toolCalls(full string) []llm.ToolCall {
+	var calls []llm.ToolCall
+	for i, m := range toolCallRE.FindAllStringSubmatch(full, -1) {
+		var call struct {
+			Name      string          `json:"name"`
+			Arguments json.RawMessage `json:"arguments"`
+		}
+		if json.Unmarshal([]byte(m[1]), &call) != nil || call.Name == "" {
+			continue
+		}
+		tc := llm.ToolCall{ID: fmt.Sprintf("local_%d", i), Name: call.Name, Args: call.Arguments}
+		if len(tc.Args) == 0 {
+			tc.Args = json.RawMessage("{}")
+		}
+		calls = append(calls, tc)
+		if c.onEvent != nil {
+			c.onEvent(llm.Event{Kind: llm.EventToolCall, ToolCall: tc})
+		}
+	}
+	return calls
 }

@@ -22,14 +22,14 @@ func (s *scripted) Models(context.Context) ([]llm.ModelInfo, error) { return nil
 func (s *scripted) Chat(_ context.Context, req llm.Request, on func(llm.Event)) (*llm.Response, error) {
 	s.calls++
 	if s.calls == 1 {
-		return &llm.Response{ToolCalls: []llm.ToolCall{{ID: "c1", Name: "calculator", Args: json.RawMessage(`{"expression":"6*7"}`)}}, StopReason: "tool_calls"}, nil
+		return &llm.Response{ToolCalls: []llm.ToolCall{{ID: "c1", Name: "calculator", Args: json.RawMessage(`{"expression":"6*7"}`)}}, StopReason: llm.StopToolCalls}, nil
 	}
 	last := req.Messages[len(req.Messages)-1]
 	if last.Role != llm.RoleTool || !strings.HasPrefix(last.Text(), "6*7 = 42\n\n[Progress: step 1]") {
 		return nil, context.DeadlineExceeded
 	}
 	on(llm.Event{Kind: llm.EventText, Text: "42"})
-	return &llm.Response{Text: "42", StopReason: "stop"}, nil
+	return &llm.Response{Text: "42", StopReason: llm.StopEnd}, nil
 }
 
 type nopObserver struct{ results []tools.Result }
@@ -122,7 +122,7 @@ func (l *budgetProbe) Chat(context.Context, llm.Request, func(llm.Event)) (*llm.
 	l.calls++
 	return &llm.Response{
 		ToolCalls:  []llm.ToolCall{{ID: fmt.Sprint("c", l.calls), Name: "calculator", Args: json.RawMessage(`{"expression":"1+1"}`)}},
-		StopReason: "tool_calls", Usage: llm.Usage{InputTokens: 900, OutputTokens: 100},
+		StopReason: llm.StopToolCalls, Usage: llm.Usage{InputTokens: 900, OutputTokens: 100},
 	}, nil
 }
 
@@ -168,7 +168,7 @@ func (s *toolThenText) Models(context.Context) ([]llm.ModelInfo, error) { return
 
 func (s *toolThenText) Chat(context.Context, llm.Request, func(llm.Event)) (*llm.Response, error) {
 	return &llm.Response{
-		Text: "Results so far.", StopReason: "tool_calls", Usage: s.usage,
+		Text: "Results so far.", StopReason: llm.StopToolCalls, Usage: s.usage,
 		ToolCalls: []llm.ToolCall{{ID: "c", Name: "calculator", Args: json.RawMessage(`{"expression":"1+1"}`)}},
 	}, nil
 }
@@ -227,14 +227,14 @@ func (s *recorder) Models(context.Context) ([]llm.ModelInfo, error) { return nil
 func (s *recorder) Chat(_ context.Context, req llm.Request, _ func(llm.Event)) (*llm.Response, error) {
 	s.reqs = append(s.reqs, req)
 	if len(req.Tools) == 0 {
-		return &llm.Response{Text: "- searched three things", StopReason: "stop"}, nil
+		return &llm.Response{Text: "- searched three things", StopReason: llm.StopEnd}, nil
 	}
 	s.steps++
 	if s.steps > 4 {
-		return &llm.Response{Text: "done", StopReason: "stop"}, nil
+		return &llm.Response{Text: "done", StopReason: llm.StopEnd}, nil
 	}
 	return &llm.Response{
-		StopReason: "tool_calls", Usage: llm.Usage{InputTokens: 100},
+		StopReason: llm.StopToolCalls, Usage: llm.Usage{InputTokens: 100},
 		ToolCalls: []llm.ToolCall{{ID: fmt.Sprint("c", s.steps), Name: "calculator", Args: json.RawMessage(`{"expression":"1+1"}`)}},
 	}, nil
 }

@@ -34,6 +34,7 @@ import (
 	"runtime/cgo"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"unsafe"
 )
 
@@ -237,9 +238,20 @@ func (e *nativeEngine) Generate(ctx context.Context, prompt string, p GenParams,
 	if e.model == nil {
 		return st, errors.New("no model loaded")
 	}
-	*e.abort = 0
-	stop := context.AfterFunc(ctx, func() { *e.abort = 1 })
-	defer stop()
+	abort := (*int32)(unsafe.Pointer(e.abort))
+	atomic.StoreInt32(abort, 0)
+	aborted := make(chan struct{})
+	stop := context.AfterFunc(ctx, func() {
+		atomic.StoreInt32(abort, 1)
+		close(aborted)
+	})
+	defer func() {
+		// A cancelation racing the end of decoding must not set the flag
+		// for the next generation.
+		if !stop() {
+			<-aborted
+		}
+	}()
 
 	g := &generation{onPiece: onPiece}
 	h := cgo.NewHandle(g)
@@ -275,12 +287,14 @@ func (e *nativeEngine) Generate(ctx context.Context, prompt string, p GenParams,
 
 // cParams converts o for pa_load.
 func (o LoadOptions) cParams(threads int) C.pa_load_params {
-	fa := C.int32_t(-1)
+	var fa C.int32_t
 	switch o.FlashAttn {
 	case FlashAttnOn:
 		fa = 1
 	case FlashAttnOff:
 		fa = 0
+	default:
+		fa = -1
 	}
 	return C.pa_load_params{
 		size:            C.int32_t(unsafe.Sizeof(C.pa_load_params{})),
@@ -308,8 +322,9 @@ func kvType(t KVCacheType) C.int32_t {
 		return C.PA_KV_Q5_0
 	case KVBF16:
 		return C.PA_KV_BF16
+	default:
+		return C.PA_KV_F16
 	}
-	return C.PA_KV_F16
 }
 
 func loadMode(m LoadMode) C.int32_t {
@@ -320,8 +335,9 @@ func loadMode(m LoadMode) C.int32_t {
 		return C.PA_LOAD_MMAP
 	case LoadLock:
 		return C.PA_LOAD_MLOCK
+	default:
+		return C.PA_LOAD_AUTO
 	}
-	return C.PA_LOAD_AUTO
 }
 
 func boolInt(b bool) C.int32_t {

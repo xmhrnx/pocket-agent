@@ -130,13 +130,24 @@ pa_model *pa_load(const char *path, const pa_load_params *in, volatile int32_t *
 	}
 
 	pa_model *m = calloc(1, sizeof *m);
+	llama_token *cached = malloc(sizeof(llama_token) * (size_t)llama_n_ctx(ctx));
+	struct llama_batch_ext *batch = llama_batch_ext_init(ctx);
+	if (!m || !cached || !batch) {
+		free(m);
+		free(cached);
+		llama_batch_ext_free(batch);
+		llama_free(ctx);
+		llama_model_free(model);
+		pa_err(err, errlen, "not enough memory for this model's context - pick a smaller model or context size");
+		return NULL;
+	}
 	m->model = model;
 	m->ctx = ctx;
 	m->vocab = llama_model_get_vocab(model);
 	m->n_ctx = (int32_t)llama_n_ctx(ctx);
 	m->abort = abort;
-	m->cached = malloc(sizeof(llama_token) * (size_t)m->n_ctx);
-	m->batch = llama_batch_ext_init(ctx);
+	m->cached = cached;
+	m->batch = batch;
 	return m;
 }
 
@@ -160,6 +171,9 @@ int32_t pa_apply_template(pa_model *m, const pa_message *msgs, int32_t n, int32_
 	}
 	const char *tmpl = llama_model_chat_template(m->model, NULL);
 	struct llama_chat_message *chat = malloc(sizeof *chat * (size_t)n);
+	if (!chat) {
+		return -1;
+	}
 	for (int32_t i = 0; i < n; i++) {
 		chat[i].role = msgs[i].role;
 		chat[i].content = msgs[i].content;
@@ -173,10 +187,18 @@ int32_t pa_apply_template(pa_model *m, const pa_message *msgs, int32_t n, int32_
 static llama_token *tokenize(pa_model *m, const char *s, int32_t len, bool add_special, int32_t *n_out) {
 	int32_t cap = len + 16;
 	llama_token *t = malloc(sizeof *t * (size_t)cap);
+	if (!t) {
+		return NULL;
+	}
 	int32_t n = llama_tokenize(m->vocab, s, len, t, cap, add_special, true);
 	if (n < 0) {
 		cap = -n;
-		t = realloc(t, sizeof *t * (size_t)cap);
+		llama_token *grown = realloc(t, sizeof *t * (size_t)cap);
+		if (!grown) {
+			free(t);
+			return NULL;
+		}
+		t = grown;
 		n = llama_tokenize(m->vocab, s, len, t, cap, add_special, true);
 	}
 	if (n < 0) {
@@ -375,7 +397,7 @@ int32_t pa_generate(pa_model *m, const char *prompt, int32_t len, const pa_param
 		int32_t k = llama_token_to_piece(m->vocab, tok, small, sizeof small, 0, false);
 		if (k < 0) {
 			big = malloc((size_t)-k);
-			k = llama_token_to_piece(m->vocab, tok, big, -k, 0, false);
+			k = big ? llama_token_to_piece(m->vocab, tok, big, -k, 0, false) : 0;
 			piece = big;
 		}
 		int32_t more = k > 0 ? cb(user, piece, k) : 1;

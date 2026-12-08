@@ -8,9 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	_ "image/gif"
-	_ "image/jpeg"
-	_ "image/png"
+	_ "image/gif"  // Registers the GIF decoder for image.Decode.
+	_ "image/jpeg" // Registers the JPEG decoder for image.Decode.
+	_ "image/png"  // Registers the PNG decoder for image.Decode.
 	"io"
 	"net/http"
 	"os"
@@ -23,7 +23,7 @@ import (
 	"github.com/xmhrnx/giode/v2/system/open"
 
 	"golang.org/x/image/draw"
-	_ "golang.org/x/image/webp"
+	_ "golang.org/x/image/webp" // Registers the WebP decoder for image.Decode.
 
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
@@ -115,22 +115,14 @@ func mediaPath(src, dir string) (string, error) {
 // folder so it can be shared and survives restarts.
 func (a *App) fetchImage(src, dir string) (image.Image, string, error) {
 	var file string
-	if strings.HasPrefix(src, "http://") || strings.HasPrefix(src, "https://") {
-		sum := sha256.Sum256([]byte(src))
-		cache := filepath.Join(a.st.Dir(), "cache", "images")
-		_ = os.MkdirAll(cache, 0o755)
-		file = filepath.Join(cache, hex.EncodeToString(sum[:12])+path.Ext(strings.SplitN(src, "?", 2)[0]))
-		if _, err := os.Stat(file); err != nil {
-			if err := download(src, file); err != nil {
-				return nil, "", err
-			}
-		}
+	var err error
+	if isWebURL(src) {
+		file, err = a.cachedDownload(src)
 	} else {
-		p, err := mediaPath(src, dir)
-		if err != nil {
-			return nil, "", err
-		}
-		file = p
+		file, err = mediaPath(src, dir)
+	}
+	if err != nil {
+		return nil, "", err
 	}
 	b, err := os.ReadFile(file)
 	if err != nil {
@@ -141,6 +133,29 @@ func (a *App) fetchImage(src, dir string) (image.Image, string, error) {
 		return nil, "", fmt.Errorf("not an image this app can show: %w", err)
 	}
 	return shrink(img, maxImageSide), file, nil
+}
+
+// isWebURL reports whether src is an http(s) address.
+func isWebURL(src string) bool {
+	return strings.HasPrefix(src, "http://") || strings.HasPrefix(src, "https://")
+}
+
+// cachedDownload returns the file in the image cache holding src,
+// downloading it the first time.
+func (a *App) cachedDownload(src string) (string, error) {
+	sum := sha256.Sum256([]byte(src))
+	cache := filepath.Join(a.st.Dir(), "cache", "images")
+	if err := os.MkdirAll(cache, 0o700); err != nil {
+		return "", err
+	}
+	file := filepath.Join(cache, hex.EncodeToString(sum[:12])+path.Ext(strings.SplitN(src, "?", 2)[0]))
+	if _, err := os.Stat(file); err == nil {
+		return file, nil
+	}
+	if err := download(src, file); err != nil {
+		return "", err
+	}
+	return file, nil
 }
 
 func download(src, file string) error {
@@ -154,7 +169,7 @@ func download(src, file string) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("download failed: %s", resp.Status)
 	}
@@ -165,11 +180,23 @@ func download(src, file string) error {
 	if len(b) > maxImageBytes {
 		return errors.New("the image is larger than 25 MB")
 	}
-	tmp := file + ".part"
-	if err := os.WriteFile(tmp, b, 0o644); err != nil {
+	// A temporary file of its own: the same image can be loading for
+	// two messages at once.
+	tmp, err := os.CreateTemp(filepath.Dir(file), filepath.Base(file)+".*.part")
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, file)
+	_, err = tmp.Write(b)
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Rename(tmp.Name(), file)
+	}
+	if err != nil {
+		_ = os.Remove(tmp.Name())
+	}
+	return err
 }
 
 // shrink scales img down so its longer side is at most side pixels.
@@ -216,7 +243,7 @@ func (a *App) chatImage(key, src, alt, dir string) widgets.El {
 // that plays it.
 func (a *App) mediaCard(key, kind, src, alt, dir string) widgets.El {
 	icon, label := "play", tr("Video")
-	if kind == "audio" {
+	if kind == mediaAudio {
 		icon, label = "music", tr("Audio")
 	}
 	title := firstNonEmpty(alt, lastPathElem(strings.SplitN(src, "?", 2)[0]))
@@ -229,7 +256,7 @@ func (a *App) mediaCard(key, kind, src, alt, dir string) widgets.El {
 // system's handler for it, a workspace file in the app the system picks
 // for its type.
 func (a *App) openMedia(src, dir string) {
-	if strings.HasPrefix(src, "http://") || strings.HasPrefix(src, "https://") {
+	if isWebURL(src) {
 		a.openLink(src)
 		return
 	}

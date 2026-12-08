@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"github.com/mehran9675/pocket-agent/internal/tools"
 )
 
 // Secrets is a credential store (the Keychain, Android Keystore, ...).
@@ -43,7 +45,7 @@ func (s *Store) UseSecrets(sec Secrets) bool {
 	return true
 }
 
-// keysOf collects st's API keys.
+// keysOf collects st's API keys and MCP server headers.
 func keysOf(st *Settings) map[string]string {
 	keys := map[string]string{}
 	for _, p := range st.Providers {
@@ -54,8 +56,18 @@ func keysOf(st *Settings) map[string]string {
 	if st.Search.APIKey != "" {
 		keys["search"] = st.Search.APIKey
 	}
+	for _, m := range st.MCPServers {
+		for h, v := range m.Headers {
+			if v != "" {
+				keys[mcpHeaderKey(m.ID, h)] = v
+			}
+		}
+	}
 	return keys
 }
+
+// mcpHeaderKey names an MCP server's header, which may carry a token.
+func mcpHeaderKey(serverID, header string) string { return "mcp/" + serverID + "/" + header }
 
 // fillKeys sets the keys found in the vault on st; keys still in the
 // file (from before the vault, or a failed write) win.
@@ -68,7 +80,9 @@ func (v *secretVault) fillKeys(st *Settings) {
 	if json.Unmarshal(b, &keys) != nil {
 		return
 	}
+	v.mu.Lock()
 	v.last = string(b)
+	v.mu.Unlock()
 	for _, p := range st.Providers {
 		if p.APIKey == "" {
 			p.APIKey = keys["provider/"+p.ID]
@@ -76,6 +90,13 @@ func (v *secretVault) fillKeys(st *Settings) {
 	}
 	if st.Search.APIKey == "" {
 		st.Search.APIKey = keys["search"]
+	}
+	for _, m := range st.MCPServers {
+		for h, val := range m.Headers {
+			if val == "" {
+				m.Headers[h] = keys[mcpHeaderKey(m.ID, h)]
+			}
+		}
 	}
 }
 
@@ -94,7 +115,8 @@ func (v *secretVault) write(keys map[string]string) bool {
 	return true
 }
 
-// withoutKeys returns a copy of st with the API keys blanked.
+// withoutKeys returns a copy of st with the API keys and MCP header
+// values blanked.
 func withoutKeys(st *Settings) *Settings {
 	c := *st
 	c.Providers = make([]*ProviderConfig, len(st.Providers))
@@ -104,6 +126,20 @@ func withoutKeys(st *Settings) *Settings {
 		c.Providers[i] = &pc
 	}
 	c.Search.APIKey = ""
+	if st.MCPServers == nil {
+		return &c
+	}
+	c.MCPServers = make([]tools.MCPServer, len(st.MCPServers))
+	for i, m := range st.MCPServers {
+		if m.Headers != nil {
+			blank := make(map[string]string, len(m.Headers))
+			for h := range m.Headers {
+				blank[h] = ""
+			}
+			m.Headers = blank
+		}
+		c.MCPServers[i] = m
+	}
 	return &c
 }
 

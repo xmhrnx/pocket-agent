@@ -1,8 +1,6 @@
 package ui
 
 import (
-	"runtime"
-
 	"github.com/xmhrnx/giode/v2/system/files"
 
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
@@ -17,7 +15,7 @@ func (a *App) openAttachSheet() {
 					a.closeSheet()
 					a.pickPhoto(files.PhotoLibrary)
 				}),
-				widgets.When(runtime.GOOS == "android" || runtime.GOOS == "ios", func() widgets.El {
+				widgets.When(isMobile(), func() widgets.El {
 					return widgets.ListRow("attach/camera", "camera", "#f472b6", tr("Take a photo"), tr("Use the camera"), nil, func() {
 						a.closeSheet()
 						a.pickPhoto(files.Camera)

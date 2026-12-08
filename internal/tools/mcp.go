@@ -36,7 +36,6 @@ type MCPClient struct {
 	session string
 	ready   bool
 	nextID  atomic.Int64
-	tools   []*Tool
 }
 
 // NewMCPClient returns a client for cfg; it connects lazily.
@@ -67,7 +66,7 @@ func (c *MCPClient) call(ctx context.Context, method string, params any) (json.R
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	var rr *rpcResponse
 	if strings.HasPrefix(resp.Header.Get("Content-Type"), "text/event-stream") {
 		rr, err = readRPCFromSSE(resp.Body, id)
@@ -87,7 +86,7 @@ func (c *MCPClient) call(ctx context.Context, method string, params any) (json.R
 func (c *MCPClient) notify(ctx context.Context, method string) {
 	resp, err := c.post(ctx, map[string]any{"jsonrpc": "2.0", "method": method})
 	if err == nil {
-		resp.Body.Close()
+		_ = resp.Body.Close()
 	}
 }
 
@@ -121,7 +120,7 @@ func (c *MCPClient) post(ctx context.Context, msg any) (*http.Response, error) {
 		return resp, nil
 	}
 	if resp.StatusCode/100 != 2 {
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		b, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
 		if resp.StatusCode == http.StatusUnauthorized {
 			return nil, fmt.Errorf("%s: unauthorized - add an Authorization header in the server settings", c.cfg.Name)
@@ -259,9 +258,6 @@ func (c *MCPClient) Tools(ctx context.Context) ([]*Tool, error) {
 		}
 		cursor = res.NextCursor
 	}
-	c.mu.Lock()
-	c.tools = tools
-	c.mu.Unlock()
 	return tools, nil
 }
 

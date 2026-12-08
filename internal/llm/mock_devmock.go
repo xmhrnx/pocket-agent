@@ -5,6 +5,7 @@ package llm
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 )
@@ -48,8 +49,7 @@ func (mock) Chat(ctx context.Context, req Request, onEvent func(Event)) (*Respon
 	sys := req.System
 	last := ""
 	toolResults, steps := 0, 0
-	for i := len(req.Messages) - 1; i >= 0; i-- {
-		m := req.Messages[i]
+	for _, m := range slices.Backward(req.Messages) {
 		if m.Role == RoleTool {
 			toolResults++
 			continue

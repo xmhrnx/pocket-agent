@@ -10,9 +10,10 @@ import (
 	"github.com/xmhrnx/giode/v2"
 )
 
+// importModel adds a GGUF model file the user picks.
 func (a *App) importModel() {
 	go func() {
-		files, err := files.Pick(context.Background(), a.win, files.PickOptions{Types: []string{"gguf"}})
+		picked, err := files.Pick(context.Background(), a.win, files.PickOptions{Types: []string{"gguf"}})
 		if errors.Is(err, giode.ErrCanceled) {
 			return
 		}
@@ -20,11 +21,11 @@ func (a *App) importModel() {
 			a.toast(giode.ToastError, err.Error())
 			return
 		}
-		if len(files) == 0 {
+		if len(picked) == 0 {
 			return
 		}
-		f := files[0]
-		defer f.Close()
+		f := picked[0]
+		defer func() { _ = f.Close() }()
 		name := f.Name
 		a.toast(giode.ToastInfo, tr("Importing {name}…", "name", name))
 		m, err := a.models.Import(name, io.Reader(f))

@@ -45,7 +45,7 @@ type Library struct {
 
 // Open opens (creating) the library at dir.
 func Open(dir string) *Library {
-	_ = os.MkdirAll(dir, 0o755)
+	_ = os.MkdirAll(dir, 0o700)
 	return &Library{dir: dir}
 }
 
@@ -162,6 +162,9 @@ func (l *Library) ReadFile(name, rel string) (string, error) {
 	if clean == "" {
 		return "", errors.New("give a file path")
 	}
+	if !filepath.IsLocal(filepath.FromSlash(clean)) {
+		return "", fmt.Errorf("skill %s has no file %s", name, clean)
+	}
 	b, err := os.ReadFile(filepath.Join(l.dir, name, filepath.FromSlash(clean)))
 	if err != nil {
 		return "", fmt.Errorf("skill %s has no file %s", name, clean)
@@ -197,10 +200,10 @@ func (l *Library) Save(prev, source string) (*Skill, error) {
 			}
 		}
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "SKILL.md"), []byte(source), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "SKILL.md"), []byte(source), 0o600); err != nil {
 		return nil, err
 	}
 	l.changed()
@@ -280,14 +283,12 @@ func (l *Library) installZip(data []byte) (*Skill, error) {
 		if f.UncompressedSize64 > maxFile {
 			return nil, fmt.Errorf("%s is larger than 1 MB", rel)
 		}
-		rc, err := f.Open()
+		b, err := readZipEntry(f)
 		if err != nil {
 			return nil, err
 		}
-		b, err := io.ReadAll(io.LimitReader(rc, maxFile+1))
-		rc.Close()
-		if err != nil {
-			return nil, err
+		if len(b) > maxFile {
+			return nil, fmt.Errorf("%s is larger than 1 MB", rel)
 		}
 		if total += len(b); total > maxTotal {
 			return nil, errors.New("the skill is larger than 8 MB")
@@ -297,8 +298,20 @@ func (l *Library) installZip(data []byte) (*Skill, error) {
 	return l.installFiles(files)
 }
 
+// readZipEntry reads at most maxFile+1 bytes of f; the size in the
+// header isn't trusted.
+func readZipEntry(f *zip.File) ([]byte, error) {
+	rc, err := f.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rc.Close() }()
+	return io.ReadAll(io.LimitReader(rc, maxFile+1))
+}
+
 // installFiles writes a skill from its files, replacing any installed
-// skill of the same name.
+// skill of the same name. Paths are slash-separated and must stay
+// inside the skill's folder.
 func (l *Library) installFiles(files map[string][]byte) (*Skill, error) {
 	name, err := checkSource(string(files["SKILL.md"]))
 	if err != nil {
@@ -307,14 +320,9 @@ func (l *Library) installFiles(files map[string][]byte) (*Skill, error) {
 	dir := filepath.Join(l.dir, name)
 	tmp := dir + ".installing"
 	_ = os.RemoveAll(tmp)
-	for rel, b := range files {
-		p := filepath.Join(tmp, filepath.FromSlash(rel))
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			return nil, err
-		}
-		if err := os.WriteFile(p, b, 0o644); err != nil {
-			return nil, err
-		}
+	if err := writeFiles(tmp, files); err != nil {
+		_ = os.RemoveAll(tmp)
+		return nil, err
 	}
 	_ = os.RemoveAll(dir)
 	if err := os.Rename(tmp, dir); err != nil {
@@ -322,6 +330,25 @@ func (l *Library) installFiles(files map[string][]byte) (*Skill, error) {
 	}
 	l.changed()
 	return l.Get(name)
+}
+
+// writeFiles writes files under dir, refusing paths that leave it
+// (backslashes and drive letters included, on Windows).
+func writeFiles(dir string, files map[string][]byte) error {
+	for rel, b := range files {
+		local := filepath.FromSlash(rel)
+		if !filepath.IsLocal(local) {
+			return fmt.Errorf("the skill has a file outside its folder: %s", rel)
+		}
+		p := filepath.Join(dir, local)
+		if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+			return err
+		}
+		if err := os.WriteFile(p, b, 0o600); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func depth(dir string) int {
@@ -361,7 +388,7 @@ func download(ctx context.Context, u string, limit int) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("download failed: %s", resp.Status)
 	}

@@ -50,6 +50,8 @@ func transcript(msgs []llm.Message) string {
 				r = append(r[:transcriptResult], []rune(" […]")...)
 			}
 			fmt.Fprintf(&b, "Result of %s: %s\n\n", m.ToolName, string(r))
+		case llm.RoleSystem:
+			// The summary call has its own system prompt.
 		}
 	}
 	return b.String()

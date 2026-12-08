@@ -45,6 +45,8 @@ func TapAlt(key, label string, content func(s giode.PressState) El, onClick, onA
 	return p
 }
 
+// HoverBg is the background for a pressable in state s: the hover or
+// pressed tint, else base.
 func HoverBg(s giode.PressState, base string) string {
 	switch {
 	case s.Pressed:

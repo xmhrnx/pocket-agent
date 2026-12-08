@@ -24,7 +24,7 @@ const localesDir = "../../locales"
 
 // englishOne gives the singular of each count phrase; the key is the
 // plural.
-var englishOne = map[string]string{
+var englishOne = map[string]string{ //nolint:gosec // G101: UI phrases ("tokens"), not credentials
 	"{n} tools":                      "{n} tool",
 	"up to {n} steps":                "up to {n} step",
 	"{n} pages":                      "{n} page",
@@ -59,7 +59,10 @@ func uiKeys(t *testing.T) (plain, plural []string) {
 			plain = append(plain, s)
 		}
 	}
-	files, _ := filepath.Glob("*.go")
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
 	fset := token.NewFileSet()
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {
@@ -144,12 +147,15 @@ func TestEnglishMessages(t *testing.T) {
 	want = append(want, '\n')
 	path := filepath.Join(localesDir, "en.json")
 	if os.Getenv("UPDATE_LOCALES") != "" {
-		if err := os.WriteFile(path, want, 0o644); err != nil {
+		if err := os.WriteFile(path, want, 0o644); err != nil { //nolint:gosec // G306: a checked-in source file, readable like the rest of the repo
 			t.Fatal(err)
 		}
 		return
 	}
-	got, _ := os.ReadFile(path)
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if string(got) != string(want) {
 		t.Fatalf("locales/en.json is out of date; run UPDATE_LOCALES=1 go test ./internal/ui -run TestEnglishMessages")
 	}

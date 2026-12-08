@@ -11,6 +11,6 @@ import (
 const LocalShell = false
 
 // RunLocal is unavailable here: iOS doesn't let apps start programs.
-func RunLocal(ctx context.Context, shell, dir, command string) (string, error) {
+func RunLocal(_ context.Context, _, _, _ string) (string, error) {
 	return "", errors.New("this device can't run programs; use a computer over SSH instead")
 }

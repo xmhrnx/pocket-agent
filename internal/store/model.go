@@ -5,6 +5,7 @@ package store
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"slices"
 	"strings"
 	"time"
 
@@ -49,6 +50,7 @@ type ProviderConfig struct {
 // Mode is how a conversation runs.
 type Mode string
 
+// The conversation modes.
 const (
 	ModeChat     Mode = "chat"
 	ModeAgent    Mode = "agent"
@@ -58,6 +60,7 @@ const (
 // ResearchDepth selects how much a deep research run does.
 type ResearchDepth string
 
+// The research depths.
 const (
 	DepthQuick    ResearchDepth = "quick"
 	DepthStandard ResearchDepth = "standard"
@@ -101,8 +104,7 @@ func (c *Conversation) Touch() {
 
 // Preview is a one-line summary for lists.
 func (c *Conversation) Preview() string {
-	for i := len(c.Messages) - 1; i >= 0; i-- {
-		m := c.Messages[i]
+	for _, m := range slices.Backward(c.Messages) {
 		t := m.Text
 		if m.Role == llm.RoleAssistant {
 			t = m.ReplyText()
@@ -121,6 +123,7 @@ func (c *Conversation) Preview() string {
 // BlockKind classifies parts of an assistant turn.
 type BlockKind string
 
+// The block kinds.
 const (
 	BlockText      BlockKind = "text"
 	BlockReasoning BlockKind = "reasoning"
@@ -130,6 +133,7 @@ const (
 // ToolStatus is the state of a tool run.
 type ToolStatus string
 
+// The tool run states.
 const (
 	ToolPending  ToolStatus = "pending" // waiting for approval
 	ToolRunning  ToolStatus = "running"
@@ -177,6 +181,7 @@ type Attachment struct {
 // ResearchPhase is the stage of a deep research run.
 type ResearchPhase string
 
+// The research phases.
 const (
 	PhasePlanning     ResearchPhase = "planning"
 	PhaseSearching    ResearchPhase = "searching"
@@ -323,6 +328,7 @@ type Agent struct {
 // Theme selects light or dark.
 type Theme string
 
+// The themes.
 const (
 	ThemeDark  Theme = "dark"
 	ThemeLight Theme = "light"

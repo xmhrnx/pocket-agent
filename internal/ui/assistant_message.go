@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"strconv"
 
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
@@ -38,6 +39,12 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 		add("plan", state, func() widgets.El { return a.planCard(m.Plan, m.Streaming) })
 	}
 	size := a.textSize()
+	env := a.textEnv()
+	// Files that text names are in the conversation's workspace.
+	dir := ""
+	if c.Mode == store.ModeAgent {
+		dir = a.st.Workspace(c.ID)
+	}
 	// Group consecutive tool calls so a burst of searches reads as one
 	// step.
 	for i := 0; i < len(m.Blocks); i++ {
@@ -47,23 +54,17 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 			a.reasoningRows(m, i, b.Text, m.Streaming && i == len(m.Blocks)-1, add, addText)
 		case store.BlockText:
 			// Images, video and audio on lines of their own show as
-			// media; files they name are in the conversation's workspace.
-			dir := ""
-			if c.Mode == store.ModeAgent {
-				dir = a.st.Workspace(c.ID)
-			}
-			for j, chunk := range splitMarkdown(b.Text, chunkSize) {
-				for k, part := range splitMedia(chunk) {
-					key := fmt.Sprintf("t%d/%d/%d", i, j, k)
-					switch part.kind {
-					case "":
-						addText(key, textToken(part.text)+a.textEnv(), func() widgets.El { return a.markdownIn(m.ID+"/"+key, part.text, size, dir) })
-					case "image":
-						it := a.image(part.src, dir)
-						add(key, part.src+it.state(&a.images), func() widgets.El { return a.chatImage(m.ID+"/"+key, part.src, part.alt, dir) })
-					default:
-						add(key, part.src, func() widgets.El { return a.mediaCard(m.ID+"/"+key, part.kind, part.src, part.alt, dir) })
-					}
+			// media.
+			for _, part := range a.textParts(m.ID, i, b.Text) {
+				key := part.key
+				switch part.kind {
+				case "":
+					addText(key, part.token+env, func() widgets.El { return a.markdownIn(m.ID+"/"+key, part.text, size, dir) })
+				case mediaImage:
+					it := a.image(part.src, dir)
+					add(key, part.src+it.state(&a.images), func() widgets.El { return a.chatImage(m.ID+"/"+key, part.src, part.alt, dir) })
+				default:
+					add(key, part.src, func() widgets.El { return a.mediaCard(m.ID+"/"+key, part.kind, part.src, part.alt, dir) })
 				}
 			}
 		case store.BlockTool:
@@ -94,28 +95,7 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 		add("sources", state, func() widgets.El { return a.sourcesRow(m.ID, srcs) })
 	}
 	if m.Error != "" {
-		add("error", state, func() widgets.El {
-			// A paused agent isn't a failure: it reads as a notice.
-			icon, color, bg := "triangle-alert", theme.T.Danger, theme.T.DangerSoft
-			if m.Paused {
-				icon, color, bg = "info", theme.T.Primary, theme.T.PrimarySoft
-			}
-			return widgets.Row(widgets.St{
-				Gap: 10, Padding: giode.UniformInset(12), BorderRadius: 12, Width: -1, Align: giode.AlignStart,
-				Background: bg, BorderWidth: 1, BorderColor: theme.Tint(color, 0.3),
-			},
-				widgets.Icon(icon, 18, color),
-				giode.Box(widgets.St{FlexGrow: 1}, widgets.Text(m.Error, theme.SizeCallout, theme.T.Text)),
-				widgets.When(last && !running && m.Paused, func() widgets.El {
-					return widgets.Col(widgets.St{Gap: 8},
-						widgets.Button("continue/"+m.ID, tr("Continue"), "play", widgets.BtnPrimary, func() { a.send(tr("Continue where you left off."), nil) }),
-						widgets.Button("wrapup/"+m.ID, tr("Wrap up"), "check", widgets.BtnSecondary, func() { a.wrapUp(c) }))
-				}),
-				widgets.When(last && !running && !m.Paused, func() widgets.El {
-					return widgets.Button("retry/"+m.ID, tr("Retry"), "rotate-ccw", widgets.BtnSecondary, func() { a.regenerate(c) })
-				}),
-			)
-		})
+		add("error", state, func() widgets.El { return a.replyError(c, m, last, running) })
 	}
 	if m.Stopped {
 		add("stopped", state, func() widgets.El {
@@ -128,6 +108,31 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 	return rows
 }
 
+// replyError shows why reply m failed or paused, with Retry, or
+// Continue and Wrap up, when it's the last message and nothing runs.
+func (a *App) replyError(c *store.Conversation, m *store.Message, last, running bool) widgets.El {
+	// A paused agent isn't a failure: it reads as a notice.
+	icon, color, bg := "triangle-alert", theme.T.Danger, theme.T.DangerSoft
+	if m.Paused {
+		icon, color, bg = "info", theme.T.Primary, theme.T.PrimarySoft
+	}
+	return widgets.Row(widgets.St{
+		Gap: 10, Padding: giode.UniformInset(12), BorderRadius: 12, Width: -1, Align: giode.AlignStart,
+		Background: bg, BorderWidth: 1, BorderColor: theme.Tint(color, 0.3),
+	},
+		widgets.Icon(icon, 18, color),
+		giode.Box(widgets.St{FlexGrow: 1}, widgets.Text(m.Error, theme.SizeCallout, theme.T.Text)),
+		widgets.When(last && !running && m.Paused, func() widgets.El {
+			return widgets.Col(widgets.St{Gap: 8},
+				widgets.Button("continue/"+m.ID, tr("Continue"), "play", widgets.BtnPrimary, func() { a.send(tr("Continue where you left off."), nil) }),
+				widgets.Button("wrapup/"+m.ID, tr("Wrap up"), "check", widgets.BtnSecondary, func() { a.wrapUp(c) }))
+		}),
+		widgets.When(last && !running && !m.Paused, func() widgets.El {
+			return widgets.Button("retry/"+m.ID, tr("Retry"), "rotate-ccw", widgets.BtnSecondary, func() { a.regenerate(c) })
+		}),
+	)
+}
+
 // awaitingApproval reports whether a tool call in m waits for the user.
 func awaitingApproval(m *store.Message) bool {
 	for _, b := range m.Blocks {
@@ -136,4 +141,56 @@ func awaitingApproval(m *store.Message) bool {
 		}
 	}
 	return false
+}
+
+// textPart is a piece of a reply's text block: a chunk of Markdown or a
+// media line, with its row key and, for text, its content token.
+type textPart struct {
+	mediaPart
+	key, token string
+}
+
+// textPartsEntry caches one text block's parts; used marks it as shown
+// this frame.
+type textPartsEntry struct {
+	text  string
+	parts []textPart
+	used  bool
+}
+
+// textParts splits text block i of message id into chunks and media.
+// The split is kept while the text is unchanged, so only a block that
+// is streaming is split and hashed again on each frame.
+func (a *App) textParts(id string, i int, text string) []textPart {
+	k := id + "/" + strconv.Itoa(i)
+	e := a.textCache[k]
+	if e == nil || e.text != text {
+		e = &textPartsEntry{text: text}
+		for j, chunk := range splitMarkdown(text, chunkSize) {
+			for n, part := range splitMedia(chunk) {
+				p := textPart{mediaPart: part, key: fmt.Sprintf("t%d/%d/%d", i, j, n)}
+				if part.kind == "" {
+					p.token = textToken(part.text)
+				}
+				e.parts = append(e.parts, p)
+			}
+		}
+		if a.textCache == nil {
+			a.textCache = map[string]*textPartsEntry{}
+		}
+		a.textCache[k] = e
+	}
+	e.used = true
+	return e.parts
+}
+
+// pruneTextParts drops the cached text no row used since the last call.
+func (a *App) pruneTextParts() {
+	for k, e := range a.textCache {
+		if !e.used {
+			delete(a.textCache, k)
+			continue
+		}
+		e.used = false
+	}
 }

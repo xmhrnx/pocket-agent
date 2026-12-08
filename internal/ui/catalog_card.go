@@ -10,8 +10,9 @@ import (
 	"github.com/xmhrnx/giode/v2"
 )
 
-func (a *App) catalogCard(m local.CatalogModel, dls map[string]local.Download) widgets.El {
-	installed := a.models.IsInstalled(m.File)
+// catalogCard offers a recommended model; installed says whether it's
+// on the device.
+func (a *App) catalogCard(m local.CatalogModel, installed bool, dls map[string]local.Download) widgets.El {
 	dl, downloading := dls[m.File]
 	fit := local.FitFor(m.MinRAM, a.ram)
 	fitBadge := map[local.Fit]widgets.El{

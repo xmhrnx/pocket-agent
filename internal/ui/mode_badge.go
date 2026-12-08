@@ -7,10 +7,12 @@ import (
 	"github.com/xmhrnx/giode/v2"
 )
 
+// modeBadge names the open chat's agent or research mode; chats have none.
 func (v *chatView) modeBadge() widgets.El {
 	a := v.a
 	c := a.current
 	switch c.Mode {
+	case store.ModeChat:
 	case store.ModeAgent:
 		if ag := a.agentByID(c.AgentID); ag != nil {
 			return widgets.Row(widgets.St{Gap: 6, Padding: giode.SymmetricInset(10, 5), BorderRadius: 999, Background: theme.Tint(ag.Color, 0.14)},

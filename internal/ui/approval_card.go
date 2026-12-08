@@ -7,7 +7,7 @@ import (
 	"github.com/xmhrnx/giode/v2"
 )
 
-func (a *App) approvalCard(c *store.Conversation, t *store.ToolRun, icon, title string) widgets.El {
+func (a *App) approvalCard(c *store.Conversation, t *store.ToolRun, _, title string) widgets.El {
 	args := prettyJSON(t.Args)
 	if r := []rune(args); len(r) > 1200 {
 		args = string(r[:1200]) + "\n…"

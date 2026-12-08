@@ -6,6 +6,8 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -50,10 +52,17 @@ func TestInstallZipInFolder(t *testing.T) {
 		"__MACOSX/pdf-tools/._SKILL.md": "junk",
 		"pdf-tools/examples/SKILL.md":   "---\nname: nested\n---\n",
 	} {
-		w, _ := zw.Create(name)
-		w.Write([]byte(text))
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.Write([]byte(text)); err != nil {
+			t.Fatal(err)
+		}
 	}
-	zw.Close()
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
 	l := Open(t.TempDir())
 	s, err := l.Install("pdf.zip", buf.Bytes())
 	if err != nil {
@@ -138,5 +147,15 @@ func TestInstallGithubFolder(t *testing.T) {
 	}
 	if s.Name != "pdf-tools" || strings.Join(s.Files, ",") != "ref/forms.md" {
 		t.Fatalf("skill = %+v", s)
+	}
+}
+
+func TestWriteFilesStaysInFolder(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "skill")
+	if err := writeFiles(dir, map[string][]byte{"../escaped.md": []byte("x")}); err == nil {
+		t.Fatal("wrote outside the skill's folder")
+	}
+	if _, err := os.Stat(filepath.Join(filepath.Dir(dir), "escaped.md")); err == nil {
+		t.Fatal("file escaped")
 	}
 }

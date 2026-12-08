@@ -23,7 +23,7 @@ func (a *App) attachmentTexts(c *store.Conversation) []tools.Attachment {
 	var out []tools.Attachment
 	for _, m := range c.Messages {
 		for _, att := range m.Attachments {
-			if att.Kind == "image" {
+			if att.Kind == string(docs.KindImage) {
 				continue
 			}
 			b, err := os.ReadFile(a.st.AttachmentTextPath(att.ID))
@@ -70,7 +70,7 @@ func (a *App) importAttachment(name string, data []byte) (store.Attachment, erro
 // pickFiles opens the system file picker and attaches the chosen files.
 func (a *App) pickFiles() {
 	go func() {
-		files, err := files.Pick(context.Background(), a.win, files.PickOptions{Multiple: true})
+		picked, err := files.Pick(context.Background(), a.win, files.PickOptions{Multiple: true})
 		if errors.Is(err, giode.ErrCanceled) {
 			return
 		}
@@ -78,7 +78,7 @@ func (a *App) pickFiles() {
 			a.toast(giode.ToastError, tr("Couldn't open the picker: {error}", "error", err))
 			return
 		}
-		for _, f := range files {
+		for _, f := range picked {
 			a.attachPicked(f)
 		}
 	}()
@@ -108,7 +108,7 @@ func (a *App) attachPicked(f giode.PickedFile) {
 	a.Post(func() {
 		pending := a.composer.addPending(name)
 		go func() {
-			defer f.Close()
+			defer func() { _ = f.Close() }()
 			data, err := io.ReadAll(io.LimitReader(f, 64<<20))
 			var att store.Attachment
 			if err == nil {

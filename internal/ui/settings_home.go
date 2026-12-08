@@ -24,7 +24,7 @@ func (a *App) settingsHome() widgets.El {
 
 	var swatches []widgets.El
 	for _, ac := range theme.Accents {
-		swatches = append(swatches, widgets.Tap("accent/"+ac.ID, ac.Name, func(s giode.PressState) widgets.El {
+		swatches = append(swatches, widgets.Tap("accent/"+ac.ID, ac.Name, func(giode.PressState) widgets.El {
 			c := ac.Dark
 			if !theme.T.Dark {
 				c = ac.Light

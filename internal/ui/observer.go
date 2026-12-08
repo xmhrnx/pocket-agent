@@ -129,7 +129,7 @@ func (o *observer) ToolResult(call llm.ToolCall, res tools.Result, d time.Durati
 				t.Status = store.ToolError
 			}
 		}
-		o.a.st.SaveConversation(o.c)
+		o.a.saveKept(o.c)
 	})
 }
 
@@ -171,7 +171,7 @@ func (o *observer) Update(fn func(r *store.Research)) {
 		fn(o.m.Research)
 		if time.Since(o.lastSave) > 3*time.Second {
 			o.lastSave = time.Now()
-			o.a.st.SaveConversation(o.c)
+			o.a.saveKept(o.c)
 		}
 	})
 }

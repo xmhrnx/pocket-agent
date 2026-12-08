@@ -8,7 +8,9 @@ import (
 // Kind selects the wire protocol of a provider.
 type Kind string
 
+// The provider kinds.
 const (
+	// KindOpenAI is an OpenAI-compatible Chat Completions endpoint.
 	KindOpenAI    Kind = "openai"
 	KindAnthropic Kind = "anthropic"
 	KindGemini    Kind = "gemini"

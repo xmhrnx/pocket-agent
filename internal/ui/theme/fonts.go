@@ -1,6 +1,8 @@
 package theme
 
 import (
+	"fmt"
+
 	"gioui.org/font"
 	"gioui.org/font/opentype"
 	"github.com/mehran9675/pocket-agent/assets"
@@ -27,11 +29,11 @@ func RegisterFonts() error {
 	for _, f := range faces {
 		data, err := assets.Fonts.ReadFile("fonts/" + f.file)
 		if err != nil {
-			return err
+			return fmt.Errorf("read font %s: %w", f.file, err)
 		}
 		ff, err := opentype.Parse(data)
 		if err != nil {
-			return err
+			return fmt.Errorf("parse font %s: %w", f.file, err)
 		}
 		coll = append(coll, font.FontFace{
 			Font: font.Font{Typeface: font.Typeface(f.family), Weight: f.weight, Style: f.style},

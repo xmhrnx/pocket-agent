@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 
+	"github.com/mehran9675/pocket-agent/internal/docs"
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/tools"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
@@ -14,14 +15,14 @@ import (
 // onRemove is set.
 func (a *App) attachmentChip(key string, att store.Attachment, loading bool, onRemove func()) widgets.El {
 	var lead widgets.El
-	if att.Kind == "image" && !loading {
+	if att.Kind == string(docs.KindImage) && !loading {
 		if img := a.composer.thumb(att); img != nil {
 			lead = giode.Image(img, widgets.St{Width: 40, Height: 40, Fit: giode.FitCover, BorderRadius: 8})
 		}
 	}
 	if lead == nil {
 		icon := "file-text"
-		if att.Kind == "image" {
+		if att.Kind == string(docs.KindImage) {
 			icon = "image"
 		}
 		if loading {

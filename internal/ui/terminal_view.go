@@ -67,7 +67,7 @@ func (a *App) termKeys(tab *termTab) widgets.El {
 	if tab.ctrl {
 		for _, c := range "CDZLRAEUWK" {
 			keys = append(keys, widgets.Chip(fmt.Sprintf("tk/c%c", c), fmt.Sprintf("^%c", c), "", false, func() {
-				send(string(rune(c & 0x1f)))()
+				send(string(c & 0x1f))()
 				tab.ctrl = false
 			}))
 		}

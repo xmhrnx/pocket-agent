@@ -206,12 +206,10 @@ func checkRequired(schema map[string]any, args json.RawMessage) error {
 		return errors.New("arguments must be a JSON object")
 	}
 	var missing []string
-	switch req := schema["required"].(type) {
-	case []string:
-		for _, k := range req {
-			if _, ok := obj[k]; !ok {
-				missing = append(missing, k)
-			}
+	req, _ := schema["required"].([]string)
+	for _, k := range req {
+		if _, ok := obj[k]; !ok {
+			missing = append(missing, k)
 		}
 	}
 	if len(missing) > 0 {

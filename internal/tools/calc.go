@@ -57,29 +57,7 @@ func (p *calcParser) next() {
 	c := p.src[p.pos]
 	switch {
 	case c >= '0' && c <= '9' || c == '.':
-		start := p.pos
-		for p.pos < len(p.src) && (p.src[p.pos] >= '0' && p.src[p.pos] <= '9' || p.src[p.pos] == '.' || p.src[p.pos] == '_') {
-			p.pos++
-		}
-		if p.pos < len(p.src) && (p.src[p.pos] == 'e' || p.src[p.pos] == 'E') {
-			q := p.pos + 1
-			if q < len(p.src) && (p.src[q] == '+' || p.src[q] == '-') {
-				q++
-			}
-			if q < len(p.src) && p.src[q] >= '0' && p.src[q] <= '9' {
-				p.pos = q
-				for p.pos < len(p.src) && p.src[p.pos] >= '0' && p.src[p.pos] <= '9' {
-					p.pos++
-				}
-			}
-		}
-		text := strings.ReplaceAll(p.src[start:p.pos], "_", "")
-		v, err := strconv.ParseFloat(text, 64)
-		if err != nil {
-			p.tok = token{kind: tokOp, text: text}
-			return
-		}
-		p.tok = token{kind: tokNum, num: v, text: text}
+		p.number()
 	case unicode.IsLetter(rune(c)):
 		start := p.pos
 		for p.pos < len(p.src) && (unicode.IsLetter(rune(p.src[p.pos])) || unicode.IsDigit(rune(p.src[p.pos]))) {
@@ -96,6 +74,36 @@ func (p *calcParser) next() {
 		p.tok = token{kind: tokOp, text: string(c)}
 	}
 }
+
+// number reads a number token: digits with _ separators, a decimal
+// point and an exponent.
+func (p *calcParser) number() {
+	start := p.pos
+	for p.pos < len(p.src) && (isDigit(p.src[p.pos]) || p.src[p.pos] == '.' || p.src[p.pos] == '_') {
+		p.pos++
+	}
+	if p.pos < len(p.src) && (p.src[p.pos] == 'e' || p.src[p.pos] == 'E') {
+		q := p.pos + 1
+		if q < len(p.src) && (p.src[q] == '+' || p.src[q] == '-') {
+			q++
+		}
+		if q < len(p.src) && isDigit(p.src[q]) {
+			p.pos = q
+			for p.pos < len(p.src) && isDigit(p.src[p.pos]) {
+				p.pos++
+			}
+		}
+	}
+	text := strings.ReplaceAll(p.src[start:p.pos], "_", "")
+	v, err := strconv.ParseFloat(text, 64)
+	if err != nil {
+		p.tok = token{kind: tokOp, text: text}
+		return
+	}
+	p.tok = token{kind: tokNum, num: v, text: text}
+}
+
+func isDigit(c byte) bool { return c >= '0' && c <= '9' }
 
 func (p *calcParser) expr() (float64, error) {
 	v, err := p.term()
@@ -212,6 +220,8 @@ func (p *calcParser) primary() (float64, error) {
 			p.next()
 			return v, nil
 		}
+	case tokEOF:
+		return 0, errors.New("unexpected end of expression")
 	case tokIdent:
 		name := p.tok.text
 		p.next()
@@ -244,9 +254,6 @@ func (p *calcParser) primary() (float64, error) {
 		}
 		p.next()
 		return callFunc(name, args)
-	}
-	if p.tok.kind == tokEOF {
-		return 0, errors.New("unexpected end of expression")
 	}
 	return 0, fmt.Errorf("unexpected %q", p.tok.text)
 }

@@ -37,6 +37,8 @@ func (a *App) searchBody() widgets.El {
 		widgets.Group(rows...),
 	}
 	switch cfg.Engine {
+	case tools.SearchDuckDuckGo:
+		// No settings: it needs no key.
 	case tools.SearchBrave, tools.SearchTavily:
 		in := a.input("search/key/"+string(cfg.Engine), tr("API key"), cfg.APIKey, func(i *input.Input) { i.Password(true) })
 		kids = append(kids, widgets.Card(widgets.St{},

@@ -24,6 +24,9 @@ func BuildHistory(st *store.Store, msgs []*store.Message, vision bool) []llm.Mes
 			out = append(out, userMessage(st, m, vision))
 		case llm.RoleAssistant:
 			out = append(out, assistantMessages(m)...)
+		case llm.RoleSystem, llm.RoleTool:
+			// Stored turns are the user's and the assistant's; tool
+			// results are part of the assistant's blocks.
 		}
 	}
 	return out
@@ -105,6 +108,8 @@ func assistantMessages(m *store.Message) []llm.Message {
 			if strings.TrimSpace(b.Text) != "" {
 				cur.Parts = append(cur.Parts, llm.TextPart(b.Text))
 			}
+		case store.BlockReasoning:
+			// Thinking isn't sent back to the model.
 		case store.BlockTool:
 			t := b.Tool
 			if t == nil {
@@ -121,6 +126,8 @@ func assistantMessages(m *store.Message) []llm.Message {
 				result = "The user declined this tool call."
 			case store.ToolCanceled, store.ToolPending, store.ToolRunning:
 				result = "The tool call was canceled."
+			case store.ToolDone, store.ToolError:
+				// The stored result stands.
 			}
 			results = append(results, llm.Message{
 				Role: llm.RoleTool, ToolCallID: t.CallID, ToolName: t.Name,
@@ -170,11 +177,12 @@ type SystemPromptInput struct {
 func SystemPrompt(in SystemPromptInput) string {
 	var b strings.Builder
 	now := time.Now()
-	if in.Override != "" {
+	switch {
+	case in.Override != "":
 		b.WriteString(in.Override)
-	} else if in.Agent != nil {
+	case in.Agent != nil:
 		b.WriteString(in.Agent.Instructions)
-	} else {
+	default:
 		b.WriteString(in.Prompts.Get(PromptChat))
 	}
 	fmt.Fprintf(&b, "\n\nCurrent date: %s.", now.Format("Monday, 2 January 2006, 15:04 MST"))

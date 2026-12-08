@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
+// providerTitle names the provider page for id.
 func (a *App) providerTitle(id string) string {
 	if p := a.settings.Provider(id); p != nil {
 		return p.Name
@@ -23,6 +25,7 @@ func (a *App) providerTitle(id string) string {
 	return tr("Provider")
 }
 
+// providerBody sets up the provider id: its key, address and models.
 func (a *App) providerBody(id string) widgets.El {
 	pre, _ := llm.PresetByID(id)
 	cfg := a.settings.Provider(id)
@@ -111,71 +114,70 @@ func (a *App) providerBody(id string) widgets.El {
 		),
 	}
 	if cfg != nil {
-		cfg := cfg
 		if len(cfg.Models) > 0 {
-			pinned := map[string]bool{}
-			for _, m := range cfg.Pinned {
-				pinned[m] = true
-			}
-			var rows []widgets.El
-			models := append([]llm.ModelInfo(nil), cfg.Models...)
-			sort.SliceStable(models, func(i, j int) bool { return pinned[models[i].ID] && !pinned[models[j].ID] })
-			search := a.input("prov/search/"+id, tr("Search models"), "")
-			q := strings.ToLower(strings.TrimSpace(search.Text()))
-			for _, m := range models {
-				if !matchesAny(q, m.Name, m.ID) {
-					continue
-				}
-				star := "star"
-				color := theme.T.Faint
-				if pinned[m.ID] {
-					color = theme.T.Warning
-				}
-				rows = append(rows, widgets.Row(widgets.St{Gap: 10, Padding: giode.Inset{Left: 14, Right: 6, Top: 4, Bottom: 4}, Width: -1},
-					widgets.Col(widgets.St{Gap: 1, FlexGrow: 1}, widgets.Line(firstNonEmpty(m.Name, m.ID), theme.SizeCallout, theme.T.Text), widgets.When(m.Name != "" && m.Name != m.ID, func() widgets.El { return widgets.Line(m.ID, theme.SizeCaption, theme.T.Muted) })),
-					widgets.IconButton("pin/"+id+"/"+m.ID, star, tr("Favorite"), 17, color, func() {
-						if pinned[m.ID] {
-							for i, p := range cfg.Pinned {
-								if p == m.ID {
-									cfg.Pinned = append(cfg.Pinned[:i], cfg.Pinned[i+1:]...)
-									break
-								}
-							}
-						} else {
-							cfg.Pinned = append(cfg.Pinned, m.ID)
-						}
-						a.saveSettings()
-					})))
-			}
-			kids = append(kids, widgets.Col(widgets.St{Gap: 0, Width: -1}, widgets.SectionLabel(fmt.Sprintf(tr("Models · %d"), len(cfg.Models))),
-				widgets.Text(tr("Star models to keep them at the top of the picker."), theme.SizeCaption, theme.T.Muted), widgets.Gap(0, 8),
-				search, widgets.Gap(0, 8),
-				widgets.When(len(rows) == 0, func() widgets.El { return widgets.Text(tr("No models match."), theme.SizeFootnote, theme.T.Muted) }),
-				widgets.When(len(rows) > 0, func() widgets.El { return widgets.Card(widgets.St{Padding: giode.UniformInset(4), Gap: 0}, rows...) })))
+			kids = append(kids, a.providerModelList(id, cfg))
 		}
-		kids = append(kids, widgets.Group(
-			widgets.ListRow("prov/enabled/"+id, "zap", theme.T.Primary, tr("Enabled"), tr("Show this provider's models in the picker"), widgets.Toggle("prov/en/"+id, cfg.Enabled, func(v bool) {
-				cfg.Enabled = v
-				a.saveSettings()
-			}), nil),
-			widgets.ListRow("prov/remove/"+id, "trash-2", theme.T.Danger, tr("Remove provider"), tr("Deletes the stored key"), nil, func() {
-				a.ask(tr("Remove {name}?", "name", cfg.Name), tr("The API key is deleted from this device."), tr("Remove"), true, func() {
-					for i, p := range a.settings.Providers {
-						if p == cfg {
-							a.settings.Providers = append(a.settings.Providers[:i], a.settings.Providers[i+1:]...)
-							break
-						}
-					}
-					if a.settings.DefaultModel.Provider == id {
-						a.settings.DefaultModel = store.ModelRef{}
-						a.ensureDefaultModel()
-					}
-					a.dropInput("prov/key/" + id)
-					a.saveSettings()
-					a.back()
-				})
-			}),
-		))
+		kids = append(kids, a.providerActions(id, cfg))
 	}
 	return widgets.Col(widgets.St{Gap: 18, Width: -1}, kids...)
+}
+
+// providerModelList lists a connected provider's models, searchable, to
+// star favorites.
+func (a *App) providerModelList(id string, cfg *store.ProviderConfig) widgets.El {
+	pinned := map[string]bool{}
+	for _, m := range cfg.Pinned {
+		pinned[m] = true
+	}
+	var rows []widgets.El
+	models := append([]llm.ModelInfo(nil), cfg.Models...)
+	sort.SliceStable(models, func(i, j int) bool { return pinned[models[i].ID] && !pinned[models[j].ID] })
+	search := a.input("prov/search/"+id, tr("Search models"), "")
+	q := strings.ToLower(strings.TrimSpace(search.Text()))
+	for _, m := range models {
+		if !matchesAny(q, m.Name, m.ID) {
+			continue
+		}
+		color := theme.T.Faint
+		if pinned[m.ID] {
+			color = theme.T.Warning
+		}
+		rows = append(rows, widgets.Row(widgets.St{Gap: 10, Padding: giode.Inset{Left: 14, Right: 6, Top: 4, Bottom: 4}, Width: -1},
+			widgets.Col(widgets.St{Gap: 1, FlexGrow: 1}, widgets.Line(firstNonEmpty(m.Name, m.ID), theme.SizeCallout, theme.T.Text), widgets.When(m.Name != "" && m.Name != m.ID, func() widgets.El { return widgets.Line(m.ID, theme.SizeCaption, theme.T.Muted) })),
+			widgets.IconButton("pin/"+id+"/"+m.ID, "star", tr("Favorite"), 17, color, func() {
+				if pinned[m.ID] {
+					cfg.Pinned = slices.DeleteFunc(cfg.Pinned, func(p string) bool { return p == m.ID })
+				} else {
+					cfg.Pinned = append(cfg.Pinned, m.ID)
+				}
+				a.saveSettings()
+			})))
+	}
+	return widgets.Col(widgets.St{Gap: 0, Width: -1}, widgets.SectionLabel(fmt.Sprintf(tr("Models · %d"), len(cfg.Models))),
+		widgets.Text(tr("Star models to keep them at the top of the picker."), theme.SizeCaption, theme.T.Muted), widgets.Gap(0, 8),
+		search, widgets.Gap(0, 8),
+		widgets.When(len(rows) == 0, func() widgets.El { return widgets.Text(tr("No models match."), theme.SizeFootnote, theme.T.Muted) }),
+		widgets.When(len(rows) > 0, func() widgets.El { return widgets.Card(widgets.St{Padding: giode.UniformInset(4), Gap: 0}, rows...) }))
+}
+
+// providerActions turns a saved provider on or off, or removes it.
+func (a *App) providerActions(id string, cfg *store.ProviderConfig) widgets.El {
+	return widgets.Group(
+		widgets.ListRow("prov/enabled/"+id, "zap", theme.T.Primary, tr("Enabled"), tr("Show this provider's models in the picker"), widgets.Toggle("prov/en/"+id, cfg.Enabled, func(v bool) {
+			cfg.Enabled = v
+			a.saveSettings()
+		}), nil),
+		widgets.ListRow("prov/remove/"+id, "trash-2", theme.T.Danger, tr("Remove provider"), tr("Deletes the stored key"), nil, func() {
+			a.ask(tr("Remove {name}?", "name", cfg.Name), tr("The API key is deleted from this device."), tr("Remove"), true, func() {
+				a.settings.Providers = slices.DeleteFunc(a.settings.Providers, func(p *store.ProviderConfig) bool { return p == cfg })
+				if a.settings.DefaultModel.Provider == id {
+					a.settings.DefaultModel = store.ModelRef{}
+					a.ensureDefaultModel()
+				}
+				a.dropInput("prov/key/" + id)
+				a.saveSettings()
+				a.back()
+			})
+		}),
+	)
 }

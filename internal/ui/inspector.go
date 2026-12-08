@@ -36,7 +36,7 @@ func (a *App) inspector() widgets.El {
 			}
 		}
 	}
-	files := a.workspaceFiles(c)
+	files := a.inspectorFiles(c, running)
 	body := func() widgets.El {
 		var kids []widgets.El
 		if c.Mode == store.ModeAgent {
@@ -82,4 +82,22 @@ func (a *App) inspector() widgets.El {
 	return widgets.Col(widgets.St{Width: -1, Height: -1},
 		widgets.Row(widgets.St{Height: 56, Padding: giode.SymmetricInset(16, 0), Width: -1}, widgets.Text(tr("Inspector"), theme.SizeCallout, theme.T.Muted, giode.FontWeightSemiBold)),
 		giode.Box(widgets.St{FlexGrow: 1, Width: -1}, a.scroll("inspector", body)))
+}
+
+// fileList is a conversation's workspace listing as of a version of it.
+type fileList struct {
+	convID  string
+	version int
+	running bool
+	files   []string
+}
+
+// inspectorFiles lists c's workspace for the inspector. The listing is
+// read again only when the conversation changes, not on every frame.
+func (a *App) inspectorFiles(c *store.Conversation, running bool) []string {
+	l := &a.inspectorList
+	if l.convID != c.ID || l.version != c.Version || l.running != running {
+		*l = fileList{convID: c.ID, version: c.Version, running: running, files: a.workspaceFiles(c)}
+	}
+	return l.files
 }

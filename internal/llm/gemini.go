@@ -174,7 +174,7 @@ func (p *Gemini) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	col := newCollector(onEvent)
 	var native []gmPart
@@ -228,7 +228,7 @@ func (p *Gemini) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 			if c.FinishReason != "" {
 				col.resp.StopReason = normalizeFinish(c.FinishReason)
 				if c.FinishReason == "SAFETY" || c.FinishReason == "PROHIBITED_CONTENT" {
-					col.resp.StopReason = "refusal"
+					col.resp.StopReason = StopRefusal
 				}
 			}
 		}
@@ -241,7 +241,7 @@ func (p *Gemini) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 		col.toolCall(c)
 	}
 	if len(calls) > 0 {
-		col.resp.StopReason = "tool_calls"
+		col.resp.StopReason = StopToolCalls
 	}
 	col.resp.Native = mergeTextParts(native)
 	return col.finish(), nil

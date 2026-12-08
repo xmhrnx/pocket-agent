@@ -36,11 +36,11 @@ func testServer(t *testing.T, clientKey ssh.PublicKey) (addr string, port int) {
 		},
 	}
 	cfg.AddHostKey(signer)
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { ln.Close() })
+	t.Cleanup(func() { _ = ln.Close() })
 	go func() {
 		for {
 			c, err := ln.Accept()
@@ -60,14 +60,14 @@ func testServer(t *testing.T, clientKey ssh.PublicKey) (addr string, port int) {
 							switch r.Type {
 							case "exec":
 								cmd := string(r.Payload[4:])
-								r.Reply(true, nil)
+								_ = r.Reply(true, nil)
 								if cmd == "hello" {
-									io.WriteString(ch, "hi there\n")
+									_, _ = io.WriteString(ch, "hi there\n")
 								}
-								ch.SendRequest("exit-status", false, binary.BigEndian.AppendUint32(nil, 0))
-								ch.Close()
+								_, _ = ch.SendRequest("exit-status", false, binary.BigEndian.AppendUint32(nil, 0))
+								_ = ch.Close()
 							case "shell":
-								r.Reply(true, nil)
+								_ = r.Reply(true, nil)
 								go func() {
 									buf := make([]byte, 256)
 									for {
@@ -76,11 +76,11 @@ func testServer(t *testing.T, clientKey ssh.PublicKey) (addr string, port int) {
 											return
 										}
 										s := strings.ReplaceAll(strings.ToUpper(string(buf[:n])), "\r", "\r\n")
-										io.WriteString(ch, s)
+										_, _ = io.WriteString(ch, s)
 									}
 								}()
 							default:
-								r.Reply(true, nil) // pty-req, window-change
+								_ = r.Reply(true, nil) // pty-req, window-change
 							}
 						}
 					}()
@@ -88,7 +88,10 @@ func testServer(t *testing.T, clientKey ssh.PublicKey) (addr string, port int) {
 			}()
 		}
 	}()
-	a := ln.Addr().(*net.TCPAddr)
+	a, ok := ln.Addr().(*net.TCPAddr)
+	if !ok {
+		t.Fatalf("listener address %v", ln.Addr())
+	}
 	return a.IP.String(), a.Port
 }
 
@@ -105,14 +108,14 @@ func TestSSHShellAndCommand(t *testing.T) {
 	}
 	trusted := ""
 	sess, err := DialSSH(ctx, Host{Addr: addr, Port: port, User: "u", Password: "pw"}, known,
-		func(host, fp string) bool { trusted = fp; return true }, 40, 10)
+		func(_, fp string) bool { trusted = fp; return true }, 40, 10)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.HasPrefix(trusted, "SHA256:") {
 		t.Fatalf("fingerprint %q", trusted)
 	}
-	defer sess.Close()
+	defer func() { _ = sess.Close() }()
 	if _, err := sess.Write([]byte("echo ok\r")); err != nil {
 		t.Fatal(err)
 	}

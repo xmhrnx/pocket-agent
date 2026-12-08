@@ -18,7 +18,7 @@ func TestNativeEngine(t *testing.T) {
 	if libPath == "" || model == "" {
 		t.Skip("set PA_TEST_ENGINE and PA_TEST_MODEL")
 	}
-	lib, err := os.ReadFile(libPath)
+	lib, err := os.ReadFile(libPath) //nolint:gosec // G703: the path is the developer's own PA_TEST_ENGINE
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,6 +84,21 @@ func TestNativeEngine(t *testing.T) {
 		t.Fatalf("canceled generate returned %v", err)
 	}
 
+	testSamplersAndCache(t, e, model, prompt, p)
+	if err := e.Load(model, LoadOptions{ContextSize: 256}); err != nil {
+		t.Fatal(err)
+	}
+
+	// Too long a prompt is reported, not crashed on.
+	if _, err := e.Generate(context.Background(), strings.Repeat("word ", 400), p, func(string) bool { return true }); err == nil || !strings.Contains(err.Error(), "context") {
+		t.Fatalf("long prompt: %v", err)
+	}
+}
+
+// testSamplersAndCache runs every sampler and the quantized KV cache,
+// leaving e unloaded.
+func testSamplersAndCache(t *testing.T, e Engine, model, prompt string, p GenParams) {
+	t.Helper()
 	// Every sampler and the quantized KV cache.
 	e.Unload()
 	if err := e.Load(model, LoadOptions{ContextSize: 512, CacheTypeK: KVQ8_0, CacheTypeV: KVQ8_0, FlashAttn: FlashAttnOn, BatchSize: 128, LoadMode: LoadRead}); err != nil {
@@ -108,13 +123,5 @@ func TestNativeEngine(t *testing.T) {
 	e.Unload()
 	if err := e.Load(model, LoadOptions{ContextSize: 512, CacheTypeV: KVQ4_0, FlashAttn: FlashAttnOff}); err == nil || !strings.Contains(err.Error(), "flash attention") {
 		t.Fatalf("quantized V without flash attention: %v", err)
-	}
-	if err := e.Load(model, LoadOptions{ContextSize: 256}); err != nil {
-		t.Fatal(err)
-	}
-
-	// Too long a prompt is reported, not crashed on.
-	if _, err := e.Generate(context.Background(), strings.Repeat("word ", 400), p, func(string) bool { return true }); err == nil || !strings.Contains(err.Error(), "context") {
-		t.Fatalf("long prompt: %v", err)
 	}
 }

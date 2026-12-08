@@ -23,9 +23,11 @@ type Observer interface {
 	Reasoning(delta string)
 	// ToolCall announces a call, before approval.
 	ToolCall(call llm.ToolCall, tool *tools.Tool)
-	// ToolStatus reports approval and execution progress.
+	// ToolRunning reports that an approved call started.
 	ToolRunning(call llm.ToolCall)
+	// ToolDenied reports that the user declined a call.
 	ToolDenied(call llm.ToolCall)
+	// ToolResult reports a finished call and how long it ran.
 	ToolResult(call llm.ToolCall, res tools.Result, d time.Duration)
 	Usage(u llm.Usage)
 }
@@ -120,6 +122,8 @@ func (r *Run) Execute(ctx context.Context) ([]llm.Message, error) {
 				r.Observer.Text(ev.Text)
 			case llm.EventReasoning:
 				r.Observer.Reasoning(ev.Text)
+			case llm.EventToolCall:
+				// Calls are run from the finished response.
 			}
 		})
 		if err != nil {
@@ -132,14 +136,12 @@ func (r *Run) Execute(ctx context.Context) ([]llm.Message, error) {
 			assistant.Parts = []llm.Part{llm.TextPart(resp.Text)}
 		}
 		msgs = append(msgs, assistant)
-		switch resp.StopReason {
-		case "refusal":
+		if resp.StopReason == llm.StopRefusal {
 			return msgs[start:], ErrRefused
-		case "length":
-			if len(resp.ToolCalls) > 0 {
-				// Tool input cut off by the output limit can't be trusted.
-				return msgs[start:], errors.New("the reply hit the output limit in the middle of a tool call")
-			}
+		}
+		if resp.StopReason == llm.StopLength && len(resp.ToolCalls) > 0 {
+			// Tool input cut off by the output limit can't be trusted.
+			return msgs[start:], errors.New("the reply hit the output limit in the middle of a tool call")
 		}
 		if r.Final && len(resp.ToolCalls) > 0 {
 			assistant.ToolCalls, assistant.Native = nil, nil
@@ -216,7 +218,7 @@ func Complete(ctx context.Context, p llm.Provider, model, system, prompt string,
 	if err != nil {
 		return "", err
 	}
-	if resp.StopReason == "refusal" {
+	if resp.StopReason == llm.StopRefusal {
 		return "", ErrRefused
 	}
 	return resp.Text, nil

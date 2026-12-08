@@ -5,6 +5,7 @@ import "strings"
 // PromptID names a system prompt the user can rewrite in Settings.
 type PromptID string
 
+// The editable prompts.
 const (
 	PromptChat            PromptID = "chat"
 	PromptAgent           PromptID = "agent"

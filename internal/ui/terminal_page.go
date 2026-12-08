@@ -74,6 +74,7 @@ func (a *App) sshKeyCard() widgets.El {
 				priv, _, err := term.NewKey("pocket-agent")
 				if err == nil {
 					err = a.st.SetSecret(store.SSHKeyName, priv)
+					sshPub.st = nil
 				}
 				if err != nil {
 					a.toast(giode.ToastError, err.Error())
@@ -92,7 +93,7 @@ func (a *App) sshKeyCard() widgets.El {
 // hostEditor adds or edits a saved SSH host.
 func (a *App) hostEditor(id string, compact bool) widgets.El {
 	creating := id == "new"
-	h := store.SSHHost{UseKey: a.sshKey() != nil}
+	h := store.SSHHost{UseKey: a.sshPublicKey() != ""}
 	if !creating {
 		if found := a.settings.SSHHost(id); found != nil {
 			h = *found

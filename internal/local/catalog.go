@@ -108,6 +108,7 @@ func CatalogByFile(file string) (CatalogModel, bool) {
 // Fit rates how well a model suits a device with ram bytes of memory.
 type Fit int
 
+// The fits, from unknown (the device's memory isn't known) to tight.
 const (
 	FitUnknown Fit = iota
 	FitGreat

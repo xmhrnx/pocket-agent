@@ -71,8 +71,10 @@ type App struct {
 
 	skills *skills.Library
 
-	// images caches the pictures shown in replies and the viewer.
-	images imageCache
+	// images caches the pictures shown in replies and the viewer;
+	// textCache how their text splits into rows.
+	images    imageCache
+	textCache map[string]*textPartsEntry
 	// viewer is the image the full-screen viewer shows; viewerZoom its
 	// pinch-zoom state.
 	viewer     viewerState
@@ -84,6 +86,11 @@ type App struct {
 	nextTerm int
 	known    *term.KnownHosts
 	hostKeys map[string]*bool // host editors' key toggles
+
+	// inspectorList is the workspace listing the inspector shows;
+	// viewed the file the file viewer shows.
+	inspectorList fileList
+	viewed        viewedFile
 
 	// pickerProvider is the provider whose full model list the model
 	// picker shows; "" for the overview.
@@ -118,6 +125,7 @@ type App struct {
 	hfFiles        map[string][]local.HFFile
 	hfBusy         bool
 	hfErr          string
+	hfSearchRun    int // counts searches, to drop superseded answers
 }
 
 // draft holds the choices for a chat not started yet.
@@ -205,7 +213,7 @@ func New(win *giode.App, st *store.Store) *App {
 
 // SystemThemeChanged follows the platform's light/dark switch when the
 // theme is set to System. Run it on the UI goroutine.
-func (a *App) SystemThemeChanged(dark bool) {
+func (a *App) SystemThemeChanged(_ bool) {
 	if a.settings.Theme == "system" {
 		a.Theme()
 	}

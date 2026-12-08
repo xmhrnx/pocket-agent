@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 	"hash/fnv"
+	"io"
 	"strconv"
 	"strings"
 
@@ -17,12 +18,12 @@ import (
 // frame the pointer is over it.
 const chunkSize = 2000
 
-// splitMarkdown splits Markdown into chunks of about max bytes at blank
+// splitMarkdown splits Markdown into chunks of about size bytes at blank
 // lines outside fenced code blocks, so each chunk renders on its own as
-// the whole would. Text with no blank line for 3*max bytes is split at
+// the whole would. Text with no blank line for 3*size bytes is split at
 // a line break instead (a paragraph that long gains a break).
-func splitMarkdown(s string, max int) []string {
-	if len(s) <= max {
+func splitMarkdown(s string, size int) []string {
+	if len(s) <= size {
 		return []string{s}
 	}
 	var chunks []string
@@ -42,7 +43,7 @@ func splitMarkdown(s string, max int) []string {
 		}
 		// Break at a blank line once the chunk is long enough, or at any
 		// line in text that has no blank lines for far too long.
-		if fence == "" && i+1 < len(lines) && ((pos-start >= max && t == "") || pos-start >= 3*max) {
+		if fence == "" && i+1 < len(lines) && ((pos-start >= size && t == "") || pos-start >= 3*size) {
 			chunks = append(chunks, s[start:pos])
 			start = pos
 		}
@@ -53,17 +54,17 @@ func splitMarkdown(s string, max int) []string {
 	return chunks
 }
 
-// splitPlain splits plain text into chunks of about max bytes at line
+// splitPlain splits plain text into chunks of about size bytes at line
 // breaks, or at spaces in a very long line.
-func splitPlain(s string, max int) []string {
+func splitPlain(s string, size int) []string {
 	var chunks []string
-	for len(s) > max {
-		cut := strings.LastIndexByte(s[:max], '\n')
-		if cut < max/2 {
-			cut = strings.LastIndexByte(s[:max], ' ')
+	for len(s) > size {
+		cut := strings.LastIndexByte(s[:size], '\n')
+		if cut < size/2 {
+			cut = strings.LastIndexByte(s[:size], ' ')
 		}
-		if cut < max/2 {
-			cut = max
+		if cut < size/2 {
+			cut = size
 			for cut < len(s) && s[cut]&0xC0 == 0x80 { // stay on a rune boundary
 				cut++
 			}
@@ -77,7 +78,7 @@ func splitPlain(s string, max int) []string {
 // textToken identifies a chunk's content for row height caching.
 func textToken(s string) string {
 	h := fnv.New64a()
-	h.Write([]byte(s))
+	_, _ = io.WriteString(h, s) // a hash never fails to write
 	return strconv.FormatUint(h.Sum64(), 36)
 }
 

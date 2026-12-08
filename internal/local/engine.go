@@ -43,6 +43,7 @@ type LoadOptions struct {
 // FlashAttn selects flash attention; "" is FlashAttnAuto.
 type FlashAttn string
 
+// The flash attention settings: let llama.cpp decide, on or off.
 const (
 	FlashAttnAuto FlashAttn = ""
 	FlashAttnOn   FlashAttn = "on"
@@ -52,18 +53,21 @@ const (
 // KVCacheType is the KV cache's element type; "" is KVF16.
 type KVCacheType string
 
+// The KV cache types, named after llama.cpp's.
 const (
 	KVF16  KVCacheType = ""
 	KVBF16 KVCacheType = "bf16"
-	KVQ8_0 KVCacheType = "q8_0"
-	KVQ5_0 KVCacheType = "q5_0"
-	KVQ4_0 KVCacheType = "q4_0"
+	KVQ8_0 KVCacheType = "q8_0" //nolint:revive // var-naming: spelled like llama.cpp's q8_0 type
+	KVQ5_0 KVCacheType = "q5_0" //nolint:revive // var-naming: spelled like llama.cpp's q5_0 type
+	KVQ4_0 KVCacheType = "q4_0" //nolint:revive // var-naming: spelled like llama.cpp's q4_0 type
 )
 
 // LoadMode is how model weights are read; "" is LoadAuto.
 type LoadMode string
 
+// The load modes.
 const (
+	// LoadAuto leaves it to llama.cpp.
 	LoadAuto LoadMode = ""
 	// LoadMmap maps the file, letting the OS page weights in and out.
 	LoadMmap LoadMode = "mmap"

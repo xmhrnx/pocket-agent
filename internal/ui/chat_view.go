@@ -90,6 +90,7 @@ func (v *chatView) messageRows() []msgRow {
 		}
 		rows = append(rows, mr...)
 	}
+	a.pruneTextParts()
 	return rows
 }
 

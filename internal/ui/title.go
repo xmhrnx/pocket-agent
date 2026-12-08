@@ -35,7 +35,7 @@ func (a *App) generateTitle(c *store.Conversation, prov llm.Provider, ref store.
 		a.Post(func() {
 			c.Title = title
 			c.Version++
-			a.st.SaveConversation(c)
+			a.saveKept(c)
 		})
 	}()
 }

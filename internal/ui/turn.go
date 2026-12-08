@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -114,20 +115,8 @@ func (a *App) startTurn(c *store.Conversation) {
 			question = c.Messages[n-2].Text
 		}
 		msg.Research = &store.Research{Phase: store.PhasePlanning, Started: started}
-		var prior strings.Builder
-		for _, m := range c.Messages[:max(0, len(c.Messages)-2)] {
-			if m.Role == llm.RoleUser {
-				prior.WriteString("User: " + m.Text + "\n")
-			} else if t := m.ReplyText(); t != "" {
-				r := []rune(t)
-				if len(r) > 1500 {
-					t = string(r[:1500]) + "…"
-				}
-				prior.WriteString("Assistant: " + t + "\n")
-			}
-		}
 		r := &agent.Research{
-			Provider: prov, Model: ref.Model, Question: question, Context: prior.String(),
+			Provider: prov, Model: ref.Model, Question: question, Context: priorContext(c.Messages[:max(0, len(c.Messages)-2)]),
 			Depth: c.Depth, Search: a.settings.Search, Observer: obs,
 			Small: ref.Provider == store.LocalProviderID, Thinking: thinking,
 			Prompts: agent.Prompts(a.settings.Prompts),
@@ -142,24 +131,7 @@ func (a *App) startTurn(c *store.Conversation) {
 			ag = nil
 		}
 		set := a.toolSet(c, ag)
-		env := &tools.Env{
-			Search: a.settings.Search,
-			Attachments: func() []tools.Attachment {
-				return a.attachmentTexts(c)
-			},
-			OnPlan: func(items []tools.PlanItem) {
-				obs.plan(items)
-			},
-			Skills: skillServer{a.skills, a.enabledSkills()},
-		}
-		env.Shell = a.shellFor(a.shellHome())
-		if a.settings.MemoryEnabled {
-			env.Memory = a.st
-		}
-		if c.Mode == store.ModeAgent {
-			env.Workspace = a.st.Workspace(c.ID)
-			env.Shell = a.shellFor(env.Workspace)
-		}
+		env := a.turnEnv(c, obs)
 		var memory []string
 		if a.settings.MemoryEnabled {
 			memory = a.st.All()
@@ -192,17 +164,12 @@ func (a *App) startTurn(c *store.Conversation) {
 		run := &agent.Run{
 			Provider: prov, Model: ref.Model,
 			Tools: set, Env: env, MaxSteps: maxSteps, TokenBudget: ag.Budget(),
-			Reasoning: a.settings.ShowReasoning && info.Reasoning,
-			Thinking:  thinking,
-			Observer:  obs,
-			Prompts:   prompts,
-			NeedsApproval: func(t *tools.Tool) bool {
-				if !t.Approval || a.settings.AutoApprove[t.Name] {
-					return false
-				}
-				return ag == nil || !ag.AutoApprove
-			},
-			Approve: func(ctx context.Context, call llm.ToolCall, t *tools.Tool) bool {
+			Reasoning:     a.settings.ShowReasoning && info.Reasoning,
+			Thinking:      thinking,
+			Observer:      obs,
+			Prompts:       prompts,
+			NeedsApproval: a.needsApproval(ctx, ag),
+			Approve: func(ctx context.Context, call llm.ToolCall, _ *tools.Tool) bool {
 				return obs.approve(ctx, call)
 			},
 		}
@@ -229,6 +196,73 @@ func (a *App) startTurn(c *store.Conversation) {
 	}
 }
 
+// needsApproval reports, for a run of agent ag (nil in chats), whether
+// a tool call waits for the user. It runs on the run's goroutine; the
+// settings and agent belong to the UI goroutine, where "always allow"
+// can change them while the run goes on, so it reads them there.
+func (a *App) needsApproval(ctx context.Context, ag *store.Agent) func(*tools.Tool) bool {
+	return func(t *tools.Tool) bool {
+		if !t.Approval {
+			return false
+		}
+		needs := true
+		err := a.win.RunOnUI(ctx, func() {
+			needs = !a.settings.AutoApprove[t.Name] && (ag == nil || !ag.AutoApprove)
+		})
+		return err != nil || needs
+	}
+}
+
+// priorContext is the conversation before a research question, for the
+// researcher: the user's messages and the replies, long ones cut short.
+func priorContext(msgs []*store.Message) string {
+	var b strings.Builder
+	for _, m := range msgs {
+		if m.Role == llm.RoleUser {
+			b.WriteString("User: " + m.Text + "\n")
+		} else if t := m.ReplyText(); t != "" {
+			if r := []rune(t); len(r) > 1500 {
+				t = string(r[:1500]) + "…"
+			}
+			b.WriteString("Assistant: " + t + "\n")
+		}
+	}
+	return b.String()
+}
+
+// turnEnv is what a chat or agent turn's tools work with.
+func (a *App) turnEnv(c *store.Conversation, obs *observer) *tools.Env {
+	env := &tools.Env{
+		Search: a.settings.Search,
+		Attachments: func() []tools.Attachment {
+			return a.attachmentTexts(c)
+		},
+		OnPlan: obs.plan,
+		Skills: skillServer{a.skills, a.enabledSkills()},
+		Shell:  a.shellFor(a.shellHome()),
+	}
+	if a.settings.MemoryEnabled {
+		env.Memory = a.st
+	}
+	if c.Mode == store.ModeAgent {
+		env.Workspace = a.st.Workspace(c.ID)
+		env.Shell = a.shellFor(env.Workspace)
+	}
+	return env
+}
+
+// saveKept saves c unless it was deleted meanwhile, which a run that
+// ends after its conversation was deleted would otherwise undo. It
+// reports whether c is still kept.
+func (a *App) saveKept(c *store.Conversation) bool {
+	if !slices.Contains(a.convs, c) {
+		return false
+	}
+	a.st.SaveConversation(c)
+	return true
+}
+
+// finishTurn records how a turn ended; UI goroutine.
 func (a *App) finishTurn(c *store.Conversation, msg *store.Message, rs *runState, err error, started time.Time, firstTurn bool, prov llm.Provider, ref store.ModelRef) {
 	if a.runs[c.ID] == rs {
 		delete(a.runs, c.ID)
@@ -256,7 +290,9 @@ func (a *App) finishTurn(c *store.Conversation, msg *store.Message, rs *runState
 	}
 	msg.Version++
 	c.Touch()
-	a.st.SaveConversation(c)
+	if !a.saveKept(c) {
+		return
+	}
 	if err == nil && firstTurn && ref.Provider != store.LocalProviderID {
 		a.generateTitle(c, prov, ref)
 	}
