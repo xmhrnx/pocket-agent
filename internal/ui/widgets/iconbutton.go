@@ -1,7 +1,7 @@
 package widgets
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // IconButton is a borderless icon button with a hover/press plate.

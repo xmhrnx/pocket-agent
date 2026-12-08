@@ -8,14 +8,16 @@ import (
 	"os"
 	"strings"
 
+	"github.com/xmhrnx/giode/v2/system/haptic"
+
 	"github.com/mehran9675/pocket-agent/internal/docs"
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/scroll"
-	pr "github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // pendingAttachment is a file being imported into the composer.
@@ -183,7 +185,7 @@ func (c *composer) submit() {
 	}
 	c.stopDictation()
 	c.reset()
-	giode.Haptic(giode.HapticLight)
+	haptic.Play(haptic.Light)
 	if isMobile() {
 		c.a.win.HideKeyboard()
 	}

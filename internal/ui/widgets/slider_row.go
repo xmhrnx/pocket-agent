@@ -3,8 +3,8 @@ package widgets
 import (
 	"math"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/slider"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/slider"
 
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 )

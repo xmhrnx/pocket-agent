@@ -4,10 +4,12 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/xmhrnx/giode/v2/system/haptic"
+
 	"github.com/mehran9675/pocket-agent/internal/tools"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // checkEngine looks for a new engine build at launch and installs it
@@ -20,7 +22,7 @@ func (a *App) checkEngine() {
 func (a *App) installEngine() {
 	go func() {
 		if err := a.runtime.Install(context.Background()); err == nil && a.runtime.Ready() {
-			giode.Haptic(giode.HapticSuccess)
+			haptic.Play(haptic.Success)
 			a.toast(giode.ToastSuccess, tr("On-device engine installed"))
 		}
 	}()

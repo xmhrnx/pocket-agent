@@ -8,11 +8,13 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/xmhrnx/giode/v2/system/files"
+
 	"github.com/mehran9675/pocket-agent/internal/skills"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
 func (a *App) skillsBody() widgets.El {
@@ -62,7 +64,7 @@ func (a *App) skillsBody() widgets.El {
 
 func (a *App) installSkillFile() {
 	go func() {
-		files, err := a.win.PickFiles(context.Background(), giode.PickOptions{})
+		files, err := files.Pick(context.Background(), a.win, files.PickOptions{})
 		if errors.Is(err, giode.ErrCanceled) || len(files) == 0 {
 			return
 		}

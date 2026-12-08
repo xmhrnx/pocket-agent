@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 type chatView struct {

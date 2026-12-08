@@ -10,12 +10,14 @@ import (
 	"os"
 	"path/filepath"
 
-	"gioui.org/app"
-	_ "gioui.org/app/permission/microphone" // dictation on Android
-	_ "github.com/xmhrnx/giode/dictate"     // speech to text, for the composer's mic
-	_ "github.com/xmhrnx/giode/takephoto"   // the camera, for "Take a photo"
+	"github.com/xmhrnx/giode/v2/system/securestore"
 
-	"github.com/xmhrnx/giode"
+	"gioui.org/app"
+	_ "gioui.org/app/permission/microphone"        // dictation on Android
+	_ "github.com/xmhrnx/giode/v2/media/dictate"   // speech to text, for the composer's mic
+	_ "github.com/xmhrnx/giode/v2/media/takephoto" // the camera, for "Take a photo"
+
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/ui"
@@ -39,8 +41,8 @@ func main() {
 		log.Fatal(err)
 	}
 	// API keys live in the Keychain / Android Keystore when available.
-	giode.SecureStore.Service = "com.mehran9675.pocketagent"
-	if !st.UseSecrets(giode.SecureStore) {
+	securestore.Service = "com.mehran9675.pocketagent"
+	if !st.UseSecrets(secretStore{}) {
 		log.Print("pocket-agent: no credential store; API keys stay in settings.json")
 	}
 	settings := st.LoadSettings()
@@ -119,3 +121,10 @@ func dataDir() (string, error) {
 	d := filepath.Join(base, "pocket-agent")
 	return d, os.MkdirAll(d, 0o755)
 }
+
+// secretStore is the platform's credential store, as the store package
+// takes it.
+type secretStore struct{}
+
+func (secretStore) Set(name string, value []byte) error { return securestore.Set(name, value) }
+func (secretStore) Get(name string) ([]byte, error)     { return securestore.Get(name) }

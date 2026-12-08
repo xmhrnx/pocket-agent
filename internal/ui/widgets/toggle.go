@@ -1,8 +1,8 @@
 package widgets
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/toggle"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/toggle"
 )
 
 // Toggle is an on/off switch kept under key, showing on and calling

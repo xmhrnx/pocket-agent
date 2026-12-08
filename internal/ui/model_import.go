@@ -5,12 +5,14 @@ import (
 	"errors"
 	"io"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2/system/files"
+
+	"github.com/xmhrnx/giode/v2"
 )
 
 func (a *App) importModel() {
 	go func() {
-		files, err := a.win.PickFiles(context.Background(), giode.PickOptions{Types: []string{"gguf"}})
+		files, err := files.Pick(context.Background(), a.win, files.PickOptions{Types: []string{"gguf"}})
 		if errors.Is(err, giode.ErrCanceled) {
 			return
 		}

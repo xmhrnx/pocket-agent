@@ -3,8 +3,8 @@ package widgets
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/segmented"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
 
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 )

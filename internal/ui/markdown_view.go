@@ -7,10 +7,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/xmhrnx/giode/v2/system/open"
+
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode"
-	pr "github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
@@ -64,7 +66,7 @@ func (a *App) openLink(u string) {
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		if err := a.win.OpenURL(ctx, u); err != nil {
+		if err := open.URL(ctx, a.win, u); err != nil {
 			a.Post(func() { a.copyText(u) })
 		}
 	}()

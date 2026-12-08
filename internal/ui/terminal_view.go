@@ -7,9 +7,9 @@ import (
 	gkey "gioui.org/io/key"
 	"gioui.org/unit"
 	uv "github.com/charmbracelet/ultraviolet"
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
-	pr "github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 	"github.com/mehran9675/pocket-agent/internal/term"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"

@@ -1,8 +1,8 @@
 package widgets
 
 import (
-	"github.com/xmhrnx/giode"
-	pr "github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Centered lays child out at the full available width up to maxWidth

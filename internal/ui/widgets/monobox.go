@@ -2,7 +2,7 @@ package widgets
 
 import (
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // MonoBox shows labeled monospace text, such as tool input and output.

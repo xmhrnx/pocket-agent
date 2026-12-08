@@ -10,7 +10,7 @@ import (
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/term"
 	"github.com/mehran9675/pocket-agent/internal/tools"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // termTab is an open terminal session.

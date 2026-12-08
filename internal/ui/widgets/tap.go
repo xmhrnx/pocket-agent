@@ -2,7 +2,8 @@ package widgets
 
 import (
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/haptic"
 )
 
 // Tap returns a pressable kept under key whose content and handler are
@@ -37,7 +38,7 @@ func TapAlt(key, label string, content func(s giode.PressState) El, onClick, onA
 		}
 	}).OnLongPress(func(giode.ClickEvent) {
 		if onAlt != nil {
-			giode.Haptic(giode.HapticMedium)
+			haptic.Play(haptic.Medium)
 			onAlt()
 		}
 	})

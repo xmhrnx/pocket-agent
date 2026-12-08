@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/mehran9675/pocket-agent/internal/store"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func (a *App) agentByID(id string) *store.Agent {

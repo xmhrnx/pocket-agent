@@ -5,8 +5,8 @@ import (
 
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/i18n"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
 )
 
 // language is a UI language, named in itself.

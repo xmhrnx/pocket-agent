@@ -6,10 +6,12 @@ import (
 	"io"
 	"os"
 
+	"github.com/xmhrnx/giode/v2/system/files"
+
 	"github.com/mehran9675/pocket-agent/internal/docs"
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/tools"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // attachmentTexts returns the documents attached to c.
@@ -54,7 +56,7 @@ func (a *App) importAttachment(name string, data []byte) (store.Attachment, erro
 // pickFiles opens the system file picker and attaches the chosen files.
 func (a *App) pickFiles() {
 	go func() {
-		files, err := a.win.PickFiles(context.Background(), giode.PickOptions{Multiple: true})
+		files, err := files.Pick(context.Background(), a.win, files.PickOptions{Multiple: true})
 		if errors.Is(err, giode.ErrCanceled) {
 			return
 		}
@@ -69,9 +71,9 @@ func (a *App) pickFiles() {
 }
 
 // pickPhoto attaches a photo from the library or, on Android, the camera.
-func (a *App) pickPhoto(source giode.PhotoSource) {
+func (a *App) pickPhoto(source files.PhotoSource) {
 	go func() {
-		f, err := a.win.PickPhoto(context.Background(), giode.PhotoOptions{Source: source, MaxSide: docs.MaxImageSide})
+		f, err := files.PickPhoto(context.Background(), a.win, files.PhotoOptions{Source: source, MaxSide: docs.MaxImageSide})
 		if errors.Is(err, giode.ErrCanceled) {
 			return
 		}

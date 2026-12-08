@@ -3,8 +3,9 @@ package ui
 import (
 	"runtime"
 
+	"github.com/xmhrnx/giode/v2/system/files"
+
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
 )
 
 // openAttachSheet offers attachment sources.
@@ -14,12 +15,12 @@ func (a *App) openAttachSheet() {
 			widgets.Group(
 				widgets.ListRow("attach/photos", "image", "#38bdf8", tr("Photo library"), tr("Send images to vision models"), nil, func() {
 					a.closeSheet()
-					a.pickPhoto(giode.PhotoLibrary)
+					a.pickPhoto(files.PhotoLibrary)
 				}),
 				widgets.When(runtime.GOOS == "android" || runtime.GOOS == "ios", func() widgets.El {
 					return widgets.ListRow("attach/camera", "camera", "#f472b6", tr("Take a photo"), tr("Use the camera"), nil, func() {
 						a.closeSheet()
-						a.pickPhoto(giode.Camera)
+						a.pickPhoto(files.Camera)
 					})
 				}),
 				widgets.ListRow("attach/files", "file-text", "#a78bfa", tr("Files"), tr("PDF, Word, Excel, PowerPoint, text, code, CSV…"), nil, func() {

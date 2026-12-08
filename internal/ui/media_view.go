@@ -20,12 +20,14 @@ import (
 	"sync"
 	"time"
 
+	"github.com/xmhrnx/giode/v2/system/open"
+
 	"golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
 
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 const (
@@ -242,7 +244,7 @@ func (a *App) openMedia(src, dir string) {
 // openFile opens a file in the app the system picks for its type.
 func (a *App) openFile(path string) {
 	go func() {
-		if err := a.win.OpenWith(context.Background(), path); err != nil && !errors.Is(err, giode.ErrCanceled) {
+		if err := open.With(context.Background(), a.win, path); err != nil && !errors.Is(err, giode.ErrCanceled) {
 			a.toast(giode.ToastError, tr("Couldn't open it: {error}", "error", err))
 		}
 	}()

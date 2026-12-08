@@ -14,9 +14,11 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/xmhrnx/giode/v2/system/device"
+
 	"github.com/mehran9675/pocket-agent/internal/term"
 
-	"github.com/xmhrnx/giode/components/zoom"
+	"github.com/xmhrnx/giode/v2/ui/components/zoom"
 
 	"github.com/mehran9675/pocket-agent/internal/local"
 	"github.com/mehran9675/pocket-agent/internal/skills"
@@ -24,11 +26,11 @@ import (
 	"github.com/mehran9675/pocket-agent/internal/tools"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/drawer"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/scroll"
-	"github.com/xmhrnx/giode/components/sheet"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/drawer"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+	"github.com/xmhrnx/giode/v2/ui/components/sheet"
 )
 
 // Version is the app version shown in About.
@@ -152,7 +154,7 @@ func New(win *giode.App, st *store.Store) *App {
 		providerStatus: map[string]string{},
 		providerOK:     map[string]bool{},
 		hfFiles:        map[string][]local.HFFile{},
-		ram:            giode.Device().TotalRAM,
+		ram:            device.Get().TotalRAM,
 	}
 	a.draft = draft{mode: store.ModeChat, depth: store.DepthStandard, model: a.settings.DefaultModel}
 	a.models = local.NewStore(st.ModelsDir())

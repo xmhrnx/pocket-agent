@@ -6,7 +6,7 @@ import (
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func (a *App) toolRow(c *store.Conversation, m *store.Message, t *store.ToolRun) widgets.El {

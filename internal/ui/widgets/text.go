@@ -2,8 +2,8 @@ package widgets
 
 import (
 	"gioui.org/unit"
-	"github.com/xmhrnx/giode"
-	pr "github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // TextStyle is a text style shorthand.

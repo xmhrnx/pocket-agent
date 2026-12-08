@@ -4,7 +4,7 @@ import (
 	"gioui.org/font"
 	"gioui.org/font/opentype"
 	"github.com/mehran9675/pocket-agent/assets"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // RegisterFonts loads the embedded fonts.

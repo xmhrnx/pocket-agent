@@ -2,7 +2,7 @@ package theme
 
 import (
 	"github.com/mehran9675/pocket-agent/assets"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // RegisterIcons loads the embedded icon set.

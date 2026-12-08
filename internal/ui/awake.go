@@ -3,8 +3,12 @@ package ui
 import (
 	"strings"
 
+	"github.com/xmhrnx/giode/v2/system/notification"
+	"github.com/xmhrnx/giode/v2/system/power"
+
+	"github.com/xmhrnx/giode/v2/system/haptic"
+
 	"github.com/mehran9675/pocket-agent/internal/store"
-	"github.com/xmhrnx/giode"
 )
 
 // Backgrounded records that the app left the screen. Called from
@@ -21,11 +25,11 @@ func (a *App) runStarted(ref store.ModelRef) {
 	if ref.Provider == store.LocalProviderID {
 		a.localRuns++
 		if a.localRuns == 1 {
-			_ = a.win.KeepScreenOn(true)
+			_ = power.KeepScreenOn(a.win, true)
 		}
 	}
 	if len(a.runs) == 1 && a.releaseAwake == nil {
-		if release, err := a.win.KeepAlive(tr("Pocket Agent is finishing a reply")); err == nil {
+		if release, err := power.KeepAlive(a.win, tr("Pocket Agent is finishing a reply")); err == nil {
 			a.releaseAwake = release
 		}
 	}
@@ -37,7 +41,7 @@ func (a *App) runEnded(c *store.Conversation, msg *store.Message, ref store.Mode
 	if ref.Provider == store.LocalProviderID {
 		a.localRuns--
 		if a.localRuns == 0 {
-			_ = a.win.KeepScreenOn(false)
+			_ = power.KeepScreenOn(a.win, false)
 		}
 	}
 	if len(a.runs) == 0 && a.releaseAwake != nil {
@@ -58,15 +62,15 @@ func (a *App) runEnded(c *store.Conversation, msg *store.Message, ref store.Mode
 	if title == "" {
 		title = tr("Reply ready")
 	}
-	go func() { _ = a.win.Notify(title, body) }()
+	go func() { _ = notification.Notify(a.win, title, body) }()
 }
 
 // approvalNeeded nudges the user when a tool waits for permission.
 func (a *App) approvalNeeded() {
-	giode.Haptic(giode.HapticWarning)
+	haptic.Play(haptic.Warning)
 	if a.inBackground.Load() {
 		go func() {
-			_ = a.win.Notify(tr("Approval needed"), tr("An agent is waiting for your permission to run a tool."))
+			_ = notification.Notify(a.win, tr("Approval needed"), tr("An agent is waiting for your permission to run a tool."))
 		}()
 	}
 }

@@ -9,8 +9,8 @@ import (
 	"github.com/mehran9675/pocket-agent/internal/term"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
 // terminalPage lists open sessions, the local shell, saved SSH hosts and

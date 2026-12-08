@@ -5,7 +5,11 @@ import (
 	"errors"
 	"runtime"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2/media/dictate"
+
+	"github.com/xmhrnx/giode/v2/system/haptic"
+
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
@@ -38,10 +42,10 @@ func (c *composer) startDictation() {
 	if prefix != "" {
 		prefix += " "
 	}
-	giode.Haptic(giode.HapticLight)
+	haptic.Play(haptic.Light)
 	go func() {
 		defer c.a.Post(func() { c.dictation = nil })
-		results, err := c.a.win.Dictate(ctx, "")
+		results, err := dictate.Start(ctx, c.a.win, "")
 		if err != nil {
 			if !errors.Is(err, context.Canceled) {
 				c.a.toast(giode.ToastError, tr("Dictation unavailable: {error}", "error", err))

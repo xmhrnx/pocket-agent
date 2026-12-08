@@ -3,7 +3,7 @@ package ui
 import (
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/tools"
-	"github.com/xmhrnx/giode/i18n"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
 )
 
 // tr translates UI text. The English text is the key, so English needs

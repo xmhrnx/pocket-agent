@@ -3,8 +3,8 @@ package widgets
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dropdown"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dropdown"
 
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 )

@@ -2,7 +2,7 @@ package widgets
 
 import (
 	"gioui.org/layout"
-	"github.com/xmhrnx/giode/components/kit"
+	"github.com/xmhrnx/giode/v2/ui/components/kit"
 )
 
 // Unselectable keeps the text in el out of an enclosing SelectionArea:

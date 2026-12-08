@@ -8,9 +8,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/xmhrnx/giode/v2/system/files"
+	"github.com/xmhrnx/giode/v2/system/share"
+
 	"github.com/mehran9675/pocket-agent/internal/llm"
 	"github.com/mehran9675/pocket-agent/internal/store"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // conversationMarkdown exports c.
@@ -54,7 +57,7 @@ func conversationMarkdown(c *store.Conversation) string {
 func (a *App) exportConversation(c *store.Conversation) {
 	md := conversationMarkdown(c)
 	go func() {
-		w, err := a.win.SaveFile(context.Background(), safeFileName(c.Title)+".md")
+		w, err := files.Save(context.Background(), a.win, safeFileName(c.Title)+".md")
 		if errors.Is(err, giode.ErrCanceled) {
 			return
 		}
@@ -72,7 +75,7 @@ func (a *App) exportConversation(c *store.Conversation) {
 
 func (a *App) shareText(text, subject string) {
 	go func() {
-		err := a.win.Share(context.Background(), giode.ShareText{Text: text, Subject: subject})
+		err := share.Share(context.Background(), a.win, share.Text{Text: text, Subject: subject})
 		if errors.Is(err, giode.ErrNotSupported) {
 			a.win.SetClipboard(text)
 			a.toast(giode.ToastInfo, tr("Copied to the clipboard"))
@@ -84,7 +87,7 @@ func (a *App) shareText(text, subject string) {
 
 func (a *App) shareFile(path, mime string) {
 	go func() {
-		err := a.win.Share(context.Background(), giode.ShareFile{Path: path, MIME: mime})
+		err := share.Share(context.Background(), a.win, share.File{Path: path, MIME: mime})
 		if err != nil {
 			a.toast(giode.ToastError, tr("Couldn't share: {error}", "error", err))
 		}
@@ -99,7 +102,7 @@ func (a *App) exportAll() {
 	}
 	text := b.String()
 	go func() {
-		w, err := a.win.SaveFile(contextBG(), "pocket-agent-export.md")
+		w, err := files.Save(contextBG(), a.win, "pocket-agent-export.md")
 		if err != nil {
 			return
 		}

@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/mehran9675/pocket-agent/internal/store"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // ShareReceived starts a new chat with what another app shared - text,
