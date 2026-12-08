@@ -112,29 +112,30 @@ func TestSSHShellAndCommand(t *testing.T) {
 	if !strings.HasPrefix(trusted, "SHA256:") {
 		t.Fatalf("fingerprint %q", trusted)
 	}
-	changed := make(chan struct{}, 100)
-	tm := New("ssh", sess, 40, 10, func() {
-		select {
-		case changed <- struct{}{}:
-		default:
+	defer sess.Close()
+	if _, err := sess.Write([]byte("echo ok\r")); err != nil {
+		t.Fatal(err)
+	}
+	got := make(chan string, 1)
+	go func() {
+		var all []byte
+		buf := make([]byte, 256)
+		for !strings.Contains(string(all), "ECHO OK") {
+			n, err := sess.Read(buf)
+			if err != nil {
+				break
+			}
+			all = append(all, buf[:n]...)
 		}
-	})
-	defer tm.Close()
-	tm.SendText("echo ok")
-	tm.SendKey('\r', 0)
-	deadline := time.After(5 * time.Second)
-	for found := false; !found; {
-		for i := 0; i < tm.Lines(); i++ {
-			found = found || lineText(tm, i) == "ECHO OK"
+		got <- string(all)
+	}()
+	select {
+	case out := <-got:
+		if !strings.Contains(out, "ECHO OK") {
+			t.Fatalf("no echo: %q", out)
 		}
-		if found {
-			break
-		}
-		select {
-		case <-changed:
-		case <-deadline:
-			t.Fatalf("no echo; first line %q", lineText(tm, 0))
-		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no echo")
 	}
 
 	// The app's key signs in, and the host is trusted now.

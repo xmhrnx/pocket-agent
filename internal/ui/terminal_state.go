@@ -2,10 +2,16 @@ package ui
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/xmhrnx/giode/v2/system/pty"
 
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/term"
@@ -13,14 +19,16 @@ import (
 	"github.com/xmhrnx/giode/v2"
 )
 
-// termTab is an open terminal session.
+// termTab is an open terminal session: a local shell giode's terminal
+// runs, or an SSH session attached to it.
 type termTab struct {
 	id    int
-	t     *term.Term
-	typed string // what the input field holds, already sent
-	ctrl  bool   // the Ctrl key is held for the next key
-	// jump scrolls the screen to the bottom on the next frame.
-	jump bool
+	title string
+	t     *giode.TerminalElement
+	sess  term.Session // nil for the local shell
+	ended bool
+	err   error
+	ctrl  bool // the key bar shows its Ctrl combinations
 }
 
 // knownHosts is the trusted SSH host keys.
@@ -68,13 +76,25 @@ func (a *App) trustPrompt(host, fingerprint string) bool {
 	return <-answer
 }
 
-// openTerm adds a session and shows it.
-func (a *App) openTerm(title string, sess term.Session) {
+// newTermTab makes a terminal in the app's monospace font.
+func (a *App) newTermTab(title string) *termTab {
 	a.nextTerm++
-	tab := &termTab{id: a.nextTerm, jump: true}
-	tab.t = term.New(title, sess, 80, 24, func() { a.Post(func() {}) })
+	tab := &termTab{id: a.nextTerm, title: title}
+	tab.t = giode.Terminal().FontFamily(theme.FontMono).Label(title).
+		OnTitle(func(t string) {
+			if t != "" {
+				tab.title = t
+			}
+		}).
+		OnExit(func(code int, err error) { tab.ended, tab.err = true, err })
+	return tab
+}
+
+// showTerm adds a session and shows it.
+func (a *App) showTerm(tab *termTab) {
 	a.terms = append(a.terms, tab)
 	a.navigate(fmt.Sprintf("terminal/session/%d", tab.id))
+	tab.t.Focus()
 }
 
 // connectHost opens a shell on a saved host.
@@ -88,19 +108,34 @@ func (a *App) connectHost(h store.SSHHost) {
 				a.toast(giode.ToastError, tr("Couldn't connect: {error}", "error", err))
 				return
 			}
-			a.openTerm(h.Name, sess)
+			tab := a.newTermTab(h.Name)
+			tab.sess = sess
+			tab.t.Attach(sess).OnResize(func(cols, rows int) { _ = sess.Resize(cols, rows) })
+			go func() {
+				_, err := io.Copy(tab.t, sess)
+				a.Post(func() {
+					tab.ended = true
+					if err != nil && !errors.Is(err, io.EOF) {
+						tab.err = err
+					}
+				})
+			}()
+			a.showTerm(tab)
 		})
 	}()
 }
 
-// openLocalShell starts the device's shell in the app's files folder.
+// openLocalShell starts the device's shell in its own home folder.
 func (a *App) openLocalShell() {
-	sess, err := term.Local(a.shellHome(), 80, 24)
-	if err != nil {
+	tab := a.newTermTab(tr("Local shell"))
+	cmd := exec.Command(pty.DefaultShell())
+	cmd.Dir = a.shellHome()
+	cmd.Env = append(os.Environ(), "HOME="+cmd.Dir)
+	if err := tab.t.Start(cmd); err != nil {
 		a.toast(giode.ToastError, err.Error())
 		return
 	}
-	a.openTerm(tr("Local shell"), sess)
+	a.showTerm(tab)
 }
 
 func (a *App) termTab(id int) *termTab {
@@ -113,7 +148,10 @@ func (a *App) termTab(id int) *termTab {
 }
 
 func (a *App) closeTerm(tab *termTab) {
-	tab.t.Close()
+	_ = tab.t.Close()
+	if tab.sess != nil {
+		_ = tab.sess.Close()
+	}
 	for i, t := range a.terms {
 		if t == tab {
 			a.terms = append(a.terms[:i], a.terms[i+1:]...)
@@ -149,7 +187,7 @@ func (s appShell) SSH(ctx context.Context, name, command string) (string, error)
 }
 
 func (s appShell) Local(ctx context.Context, command string) (string, error) {
-	return term.RunLocal(ctx, s.workspace, command)
+	return term.RunLocal(ctx, pty.DefaultShell(), s.workspace, command)
 }
 
 // shellFor is the agents' shell for a turn, made on the UI goroutine.

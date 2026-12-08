@@ -20,6 +20,13 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
+// Session is an interactive connection: output to Read, input to Write.
+type Session interface {
+	io.ReadWriteCloser
+	// Resize tells the other end the terminal's size in cells.
+	Resize(cols, rows int) error
+}
+
 // Host is where to connect and how to sign in.
 type Host struct {
 	Addr string // host name or IP

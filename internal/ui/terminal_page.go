@@ -24,15 +24,18 @@ func (a *App) terminalPage(compact bool) widgets.El {
 			for _, tab := range a.terms {
 				tab := tab
 				sub := tr("Connected")
-				if ended, err := tab.t.Ended(); ended {
+				if tab.ended {
 					sub = tr("Ended")
-					if err != nil {
-						sub = err.Error()
+					if tab.err != nil {
+						sub = tab.err.Error()
 					}
 				}
-				rows = append(rows, widgets.ListRow(fmt.Sprintf("term/open/%d", tab.id), "square-terminal", "#34d399", tab.t.Title, sub,
+				rows = append(rows, widgets.ListRow(fmt.Sprintf("term/open/%d", tab.id), "square-terminal", "#34d399", tab.title, sub,
 					widgets.IconButton(fmt.Sprintf("term/close/%d", tab.id), "x", tr("Close"), 16, theme.T.Muted, func() { a.closeTerm(tab) }),
-					func() { a.navigate(fmt.Sprintf("terminal/session/%d", tab.id)) }))
+					func() {
+						a.navigate(fmt.Sprintf("terminal/session/%d", tab.id))
+						tab.t.Focus()
+					}))
 			}
 			kids = append(kids, widgets.Col(widgets.St{Gap: 0, Width: -1}, widgets.SectionLabel(tr("Open sessions")), widgets.Group(rows...)))
 		}
