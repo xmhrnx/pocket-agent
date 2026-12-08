@@ -11,7 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	_ "image/gif"
+	_ "image/gif" // registers GIF with image.Decode
 	"image/jpeg"
 	"image/png"
 	"io"
@@ -25,12 +25,13 @@ import (
 
 	"github.com/ledongthuc/pdf"
 	"golang.org/x/image/draw"
-	_ "golang.org/x/image/webp"
+	_ "golang.org/x/image/webp" // registers WebP with image.Decode
 )
 
 // Kind classifies an attachment.
 type Kind string
 
+// The attachment kinds.
 const (
 	KindImage    Kind = "image"
 	KindDocument Kind = "document"
@@ -57,6 +58,10 @@ var ErrUnsupported = errors.New("this file type can't be read")
 // MaxImageSide is the longest side images are scaled down to; vision
 // models downscale beyond this anyway, and it keeps requests small.
 const MaxImageSide = 1568
+
+// maxImagePixels bounds the images decoded: 200 megapixels, well past
+// phone cameras.
+const maxImagePixels = 200_000_000
 
 // Extract reads the attachment named name.
 func Extract(name string, data []byte) (*Result, error) {
@@ -134,6 +139,11 @@ func isText(data []byte) bool {
 // on its longest side: PNG when it has transparency or is small,
 // JPEG otherwise.
 func PrepareImage(data []byte) (image.Image, []byte, string, error) {
+	// A small file can declare a huge image; decoding it would take all
+	// the memory.
+	if cfg, _, err := image.DecodeConfig(bytes.NewReader(data)); err == nil && int64(cfg.Width)*int64(cfg.Height) > maxImagePixels {
+		return nil, nil, "", fmt.Errorf("the image is too large (%d x %d)", cfg.Width, cfg.Height)
+	}
 	img, format, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
 		return nil, nil, "", fmt.Errorf("can't decode the image: %w", err)
@@ -185,8 +195,14 @@ func resize(img image.Image, side int) image.Image {
 	return dst
 }
 
-// PDFText extracts the text of a PDF, page by page.
-func PDFText(data []byte) (string, int, error) {
+// PDFText extracts the text of a PDF, page by page. The PDF library
+// panics on some malformed files; that is returned as an error.
+func PDFText(data []byte) (text string, pages int, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			text, pages, err = "", 0, fmt.Errorf("can't read the PDF: %v", r)
+		}
+	}()
 	r, err := pdf.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return "", 0, fmt.Errorf("can't read the PDF: %w", err)
@@ -198,14 +214,11 @@ func PDFText(data []byte) (string, int, error) {
 		if p.V.IsNull() {
 			continue
 		}
-		text, err := pageText(p)
-		if err != nil {
+		pt, err := pageText(p)
+		if err != nil || strings.TrimSpace(pt) == "" {
 			continue
 		}
-		if strings.TrimSpace(text) == "" {
-			continue
-		}
-		fmt.Fprintf(&b, "--- page %d ---\n%s\n", i, strings.TrimSpace(text))
+		fmt.Fprintf(&b, "--- page %d ---\n%s\n", i, strings.TrimSpace(pt))
 	}
 	out := b.String()
 	if strings.TrimSpace(out) == "" {
@@ -253,7 +266,7 @@ func readZipFile(z *zip.Reader, name string) ([]byte, error) {
 			if err != nil {
 				return nil, err
 			}
-			defer rc.Close()
+			defer func() { _ = rc.Close() }()
 			return io.ReadAll(io.LimitReader(rc, 64<<20))
 		}
 	}
@@ -342,6 +355,8 @@ func pptxText(data []byte) (string, int, error) {
 	return collapseBlankLines(b.String()), len(slides), nil
 }
 
+var sheetNum = regexp.MustCompile(`^xl/worksheets/sheet(\d+)\.xml$`)
+
 func xlsxText(data []byte) (string, error) {
 	z, err := openZip(data)
 	if err != nil {
@@ -368,16 +383,22 @@ func xlsxText(data []byte) (string, error) {
 			}
 		}
 	}
-	var names []string
+	// Sheets in number order: sheet10 after sheet9.
+	type sheet struct {
+		n    int
+		name string
+	}
+	var sheets []sheet
 	for _, f := range z.File {
-		if strings.HasPrefix(f.Name, "xl/worksheets/sheet") && strings.HasSuffix(f.Name, ".xml") {
-			names = append(names, f.Name)
+		if m := sheetNum.FindStringSubmatch(f.Name); m != nil {
+			n, _ := strconv.Atoi(m[1])
+			sheets = append(sheets, sheet{n, f.Name})
 		}
 	}
-	sort.Strings(names)
+	sort.Slice(sheets, func(i, j int) bool { return sheets[i].n < sheets[j].n })
 	var b strings.Builder
-	for i, name := range names {
-		part, err := readZipFile(z, name)
+	for i, sh := range sheets {
+		part, err := readZipFile(z, sh.name)
 		if err != nil {
 			continue
 		}
@@ -402,7 +423,7 @@ func xlsxText(data []byte) (string, error) {
 				v := c.V
 				switch c.T {
 				case "s":
-					if idx, err := strconv.Atoi(c.V); err == nil && idx < len(shared) {
+					if idx, err := strconv.Atoi(c.V); err == nil && idx >= 0 && idx < len(shared) {
 						v = shared[idx]
 					}
 				case "inlineStr":
