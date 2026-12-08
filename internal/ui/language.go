@@ -14,11 +14,31 @@ type language struct{ code, name string }
 
 // languages are the translations the app ships, by native name.
 var languages = []language{
-	{"en", "English"}, {"bg", "Български"}, {"cs", "Čeština"}, {"da", "Dansk"}, {"de", "Deutsch"},
-	{"el", "Ελληνικά"}, {"es", "Español"}, {"et", "Eesti"}, {"fi", "Suomi"}, {"fr", "Français"},
-	{"hr", "Hrvatski"}, {"hu", "Magyar"}, {"it", "Italiano"}, {"lt", "Lietuvių"}, {"lv", "Latviešu"},
-	{"nb", "Norsk bokmål"}, {"nl", "Nederlands"}, {"pl", "Polski"}, {"pt", "Português"}, {"ro", "Română"},
-	{"ru", "Русский"}, {"sk", "Slovenčina"}, {"sl", "Slovenščina"}, {"sv", "Svenska"}, {"uk", "Українська"},
+	{"en", "English"},
+	{"bg", "Български"},
+	{"cs", "Čeština"},
+	{"da", "Dansk"},
+	{"de", "Deutsch"},
+	{"el", "Ελληνικά"},
+	{"es", "Español"},
+	{"et", "Eesti"},
+	{"fi", "Suomi"},
+	{"fr", "Français"},
+	{"hr", "Hrvatski"},
+	{"hu", "Magyar"},
+	{"it", "Italiano"},
+	{"lt", "Lietuvių"},
+	{"lv", "Latviešu"},
+	{"nb", "Norsk bokmål"},
+	{"nl", "Nederlands"},
+	{"pl", "Polski"},
+	{"pt", "Português"},
+	{"ro", "Română"},
+	{"ru", "Русский"},
+	{"sk", "Slovenčina"},
+	{"sl", "Slovenščina"},
+	{"sv", "Svenska"},
+	{"uk", "Українська"},
 }
 
 // ApplyLanguage sets the UI locale: code, or the system's when empty.

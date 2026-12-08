@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/mehran9675/pocket-agent/internal/store"
@@ -86,7 +86,7 @@ func (s *sidebarView) folderRow(f *store.Folder, n int) widgets.El {
 		if f.Collapsed {
 			chev = "chevron-right"
 		}
-		var more widgets.El = widgets.Text(fmt.Sprint(n), theme.SizeCaption, theme.T.Faint)
+		more := widgets.Text(strconv.Itoa(n), theme.SizeCaption, theme.T.Faint)
 		if st.Hovered {
 			more = widgets.IconButton("side/folder/more/"+f.ID, "ellipsis", tr("Folder options"), 16, theme.T.Muted, func() { a.openFolderMenu(f) })
 		}

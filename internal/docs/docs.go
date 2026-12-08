@@ -79,7 +79,7 @@ func Extract(name string, data []byte) (*Result, error) {
 		text, n, err := pptxText(data)
 		return docResult("application/vnd.openxmlformats-officedocument.presentationml.presentation", text, n, err)
 	case ext == ".heic" || ext == ".heif":
-		return nil, fmt.Errorf("HEIC photos can't be decoded yet - export the photo as JPEG")
+		return nil, errors.New("HEIC photos can't be decoded yet - export the photo as JPEG")
 	case strings.HasPrefix(mime, "image/") || isImageExt(ext):
 		img, data, mt, err := PrepareImage(data)
 		if err != nil {
@@ -359,11 +359,12 @@ func xlsxText(data []byte) (string, error) {
 		}
 		if xml.Unmarshal(part, &sst) == nil {
 			for _, si := range sst.SI {
-				s := si.T
+				var s strings.Builder
+				s.WriteString(si.T)
 				for _, r := range si.R {
-					s += r.T
+					s.WriteString(r.T)
 				}
-				shared = append(shared, s)
+				shared = append(shared, s.String())
 			}
 		}
 	}

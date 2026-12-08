@@ -12,7 +12,6 @@ func (a *App) memoryBody() widgets.El {
 	facts := a.st.All()
 	var rows []widgets.El
 	for i, f := range facts {
-		f := f
 		rows = append(rows, widgets.Row(widgets.St{Gap: 10, Padding: giode.Inset{Left: 14, Right: 6, Top: 6, Bottom: 6}, Width: -1},
 			giode.Box(widgets.St{FlexGrow: 1}, widgets.Text(f, theme.SizeCallout, theme.T.Text)),
 			widgets.IconButton(fmt.Sprintf("mem/rm/%d", i), "x", tr("Forget"), 16, theme.T.Muted, func() { a.st.Forget(f) })))

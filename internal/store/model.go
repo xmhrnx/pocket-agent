@@ -222,7 +222,7 @@ type Message struct {
 	// Blocks make up an assistant turn.
 	Blocks  []Block   `json:"blocks,omitempty"`
 	Model   string    `json:"model,omitempty"`
-	Usage   llm.Usage `json:"usage,omitempty"`
+	Usage   llm.Usage `json:"usage,omitzero"`
 	Error   string    `json:"error,omitempty"`
 	Stopped bool      `json:"stopped,omitempty"`
 	// Paused is set when an agent stopped at a limit (steps or tokens)
@@ -309,7 +309,7 @@ type Agent struct {
 	Instructions string   `json:"instructions"`
 	Tools        []string `json:"tools"`
 	// Model overrides the conversation's model when set.
-	Model    ModelRef `json:"model,omitempty"`
+	Model    ModelRef `json:"model,omitzero"`
 	MaxSteps int      `json:"maxSteps"`
 	// TokenBudget caps the tokens one task may use, in thousands; 0
 	// uses DefaultTokenBudget.

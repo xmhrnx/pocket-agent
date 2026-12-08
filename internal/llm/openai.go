@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"sort"
 	"strings"
 )
@@ -32,9 +33,7 @@ type OpenAI struct {
 
 func (p *OpenAI) headers() map[string]string {
 	h := map[string]string{}
-	for k, v := range p.Headers {
-		h[k] = v
-	}
+	maps.Copy(h, p.Headers)
 	if p.APIKey != "" {
 		h["Authorization"] = "Bearer " + p.APIKey
 	}
@@ -197,7 +196,7 @@ func (p *OpenAI) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 			} `json:"error"`
 		}
 		if err := json.Unmarshal([]byte(data), &chunk); err != nil {
-			return nil // tolerate keep-alive junk
+			return nil //nolint:nilerr // a line that isn't JSON (keep-alive) is skipped, not an error
 		}
 		if chunk.Error != nil {
 			return &APIError{Provider: p.Name, Message: chunk.Error.Message}

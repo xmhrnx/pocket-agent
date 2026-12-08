@@ -23,7 +23,6 @@ func (a *App) searchBody() widgets.El {
 	}
 	var rows []widgets.El
 	for _, e := range engines {
-		e := e
 		var check widgets.El
 		if cfg.Engine == e.id || (cfg.Engine == "" && e.id == tools.SearchDuckDuckGo) {
 			check = widgets.Icon("check", 18, theme.T.Primary)

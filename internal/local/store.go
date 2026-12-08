@@ -339,8 +339,8 @@ func SearchHF(ctx context.Context, query string) ([]HFModel, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("Hugging Face search failed: HTTP %d", resp.StatusCode)
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("Hugging Face search failed: HTTP %d", resp.StatusCode) //nolint:staticcheck // ST1005: starts with a name
 	}
 	var out []HFModel
 	return out, json.NewDecoder(resp.Body).Decode(&out)
@@ -355,7 +355,7 @@ func RepoFiles(ctx context.Context, repo string) ([]HFFile, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
+	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("couldn't list %s: HTTP %d", repo, resp.StatusCode)
 	}
 	var tree []struct {

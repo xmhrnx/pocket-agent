@@ -134,7 +134,6 @@ type runState struct {
 	cancel    context.CancelFunc
 	mu        sync.Mutex
 	approvals map[string]chan bool
-	plan      []tools.PlanItem
 }
 
 // New wires the app around a Giode window and the data directory.

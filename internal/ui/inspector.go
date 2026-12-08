@@ -39,17 +39,14 @@ func (a *App) inspector() widgets.El {
 	files := a.workspaceFiles(c)
 	body := func() widgets.El {
 		var kids []widgets.El
-		title := tr("Details")
 		if c.Mode == store.ModeAgent {
 			if ag := a.agentByID(c.AgentID); ag != nil {
-				title = agentName(ag)
 				kids = append(kids, widgets.Row(widgets.St{Gap: 12, Width: -1}, widgets.IconTile(ag.Icon, ag.Color, 40),
 					widgets.Col(widgets.St{Gap: 2, FlexGrow: 1}, widgets.Text(agentName(ag), theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold), widgets.Text(agentDescription(ag), theme.SizeFootnote, theme.T.Muted))))
 			}
 		} else {
-			title = tr("Deep research")
 			kids = append(kids, widgets.Row(widgets.St{Gap: 12, Width: -1}, widgets.IconTile("telescope", "#38bdf8", 40),
-				widgets.Col(widgets.St{Gap: 2, FlexGrow: 1}, widgets.Text(title, theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold), widgets.Text(tr("Sources gathered across this conversation"), theme.SizeFootnote, theme.T.Muted))))
+				widgets.Col(widgets.St{Gap: 2, FlexGrow: 1}, widgets.Text(tr("Deep research"), theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold), widgets.Text(tr("Sources gathered across this conversation"), theme.SizeFootnote, theme.T.Muted))))
 		}
 		status := tr("Idle")
 		if running {
@@ -72,7 +69,6 @@ func (a *App) inspector() widgets.El {
 		if len(sources) > 0 {
 			var rows []widgets.El
 			for i, s := range sources {
-				s := s
 				rows = append(rows, widgets.Tap(fmt.Sprintf("insp/src/%d", i), s.Title, func(st giode.PressState) widgets.El {
 					return widgets.Col(widgets.St{Gap: 2, Padding: giode.SymmetricInset(10, 8), BorderRadius: 10, Background: widgets.HoverBg(st, "transparent"), Width: -1},
 						widgets.Line(fmt.Sprintf(tr("%d. %s"), i+1, s.Title), theme.SizeFootnote, theme.T.Text, giode.FontWeightMedium),

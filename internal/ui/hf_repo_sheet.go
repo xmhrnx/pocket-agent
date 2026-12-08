@@ -38,7 +38,6 @@ func (a *App) openRepo(repo string) {
 		}
 		var rows []widgets.El
 		for _, f := range files {
-			f := f
 			name := lastPathElem(f.Path)
 			fitNote := ""
 			if a.ram > 0 && float64(f.Size)*1.4 > float64(a.ram)*0.6 {

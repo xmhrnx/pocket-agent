@@ -9,7 +9,7 @@ import (
 // Tap returns a pressable kept under key whose content and handler are
 // refreshed every frame. The optional styles size the press area (its
 // Width or FlexGrow) and are fixed when the key is first seen.
-func Tap(key string, label string, content func(s giode.PressState) El, onClick func(), st ...St) El {
+func Tap(key, label string, content func(s giode.PressState) El, onClick func(), st ...St) El {
 	p := giode.Keyed("tap", key, func() *giode.PressableElement {
 		return giode.Pressable(content, st...)
 	})

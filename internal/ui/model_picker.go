@@ -113,7 +113,7 @@ func (a *App) modelList(query string) widgets.El {
 		if !p.Enabled {
 			continue
 		}
-		p := p
+
 		pre, _ := llm.PresetByID(p.Preset)
 		models := p.Models
 		if len(models) == 0 {

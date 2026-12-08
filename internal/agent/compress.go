@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -76,7 +77,7 @@ func Summarize(ctx context.Context, p llm.Provider, model, system, prior string,
 	}
 	s := strings.TrimSpace(resp.Text)
 	if s == "" {
-		return "", resp.Usage, fmt.Errorf("the summary came back empty")
+		return "", resp.Usage, errors.New("the summary came back empty")
 	}
 	return s, resp.Usage, nil
 }

@@ -26,7 +26,6 @@ func (a *App) hfSearch() widgets.El {
 	}
 	var rows []widgets.El
 	for _, r := range a.hfResults {
-		r := r
 		rows = append(rows, widgets.ListRow("hf/r/"+r.ID, "boxes", "#f59e0b", r.ID, tr("{count} downloads", "count", compactNum(r.Downloads))+" · "+trn("{n} likes", r.Likes), nil, func() { a.openRepo(r.ID) }))
 	}
 	if len(rows) > 0 {

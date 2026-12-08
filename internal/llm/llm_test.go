@@ -62,7 +62,7 @@ func TestOpenAIStreamWithToolCalls(t *testing.T) {
 
 func TestOpenAIError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(401)
+		w.WriteHeader(http.StatusUnauthorized)
 		w.Write([]byte(`{"error":{"message":"bad key"}}`))
 	}))
 	defer srv.Close()
@@ -102,14 +102,14 @@ func TestGeminiStream(t *testing.T) {
 func TestThinkSplitterChunked(t *testing.T) {
 	var s ThinkSplitter
 	in := "<think>a<b</thi" + "nk>reply <x>"
-	var text, reason string
+	var tb, rb strings.Builder
 	for _, ch := range in {
 		t, r := s.Feed(string(ch))
-		text += t
-		reason += r
+		tb.WriteString(t)
+		rb.WriteString(r)
 	}
 	t2, r2 := s.Flush()
-	text, reason = text+t2, reason+r2
+	text, reason := tb.String()+t2, rb.String()+r2
 	if text != "reply <x>" || reason != "a<b" {
 		t.Errorf("text=%q reason=%q", text, reason)
 	}

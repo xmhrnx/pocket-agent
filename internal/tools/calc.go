@@ -1,6 +1,7 @@
 package tools
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"strconv"
@@ -134,7 +135,7 @@ func (p *calcParser) term() (float64, error) {
 			v *= r
 		case "/":
 			if r == 0 {
-				return 0, fmt.Errorf("division by zero")
+				return 0, errors.New("division by zero")
 			}
 			v /= r
 		case "%":
@@ -181,7 +182,7 @@ func (p *calcParser) postfix() (float64, error) {
 	for p.tok.kind == tokOp && p.tok.text == "!" {
 		p.next()
 		if v < 0 || v != math.Trunc(v) || v > 170 {
-			return 0, fmt.Errorf("factorial needs a whole number from 0 to 170")
+			return 0, errors.New("factorial needs a whole number from 0 to 170")
 		}
 		r := 1.0
 		for i := 2.0; i <= v; i++ {
@@ -206,7 +207,7 @@ func (p *calcParser) primary() (float64, error) {
 				return 0, err
 			}
 			if p.tok.text != ")" {
-				return 0, fmt.Errorf("missing )")
+				return 0, errors.New("missing )")
 			}
 			p.next()
 			return v, nil
@@ -245,7 +246,7 @@ func (p *calcParser) primary() (float64, error) {
 		return callFunc(name, args)
 	}
 	if p.tok.kind == tokEOF {
-		return 0, fmt.Errorf("unexpected end of expression")
+		return 0, errors.New("unexpected end of expression")
 	}
 	return 0, fmt.Errorf("unexpected %q", p.tok.text)
 }
@@ -266,7 +267,7 @@ func callFunc(name string, a []float64) (float64, error) {
 	switch name {
 	case "pow":
 		if len(a) != 2 {
-			return 0, fmt.Errorf("pow takes two arguments")
+			return 0, errors.New("pow takes two arguments")
 		}
 		return math.Pow(a[0], a[1]), nil
 	case "min", "max":

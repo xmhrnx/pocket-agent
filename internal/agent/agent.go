@@ -92,7 +92,7 @@ func (r *Run) Execute(ctx context.Context) ([]llm.Message, error) {
 		specs = r.Tools.Specs()
 	}
 	used := 0
-	for step := 0; step < maxSteps; step++ {
+	for step := range maxSteps {
 		// Checked between steps, when every tool call has its result,
 		// so the conversation can be continued later.
 		if r.TokenBudget > 0 && used >= r.TokenBudget {

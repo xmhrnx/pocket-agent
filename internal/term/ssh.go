@@ -113,7 +113,7 @@ func (k *KnownHosts) Forget(hostport string) {
 		return
 	}
 	var out []string
-	for _, l := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+	for l := range strings.SplitSeq(strings.TrimSpace(string(b)), "\n") {
 		if h, _, _ := strings.Cut(l, " "); h != hostport && l != "" {
 			out = append(out, l)
 		}
@@ -242,8 +242,7 @@ func RunSSH(ctx context.Context, h Host, known *KnownHosts, command string) (str
 
 // exitErr words a command's exit status; output is returned either way.
 func exitErr(err error) error {
-	var ee *ssh.ExitError
-	if errors.As(err, &ee) {
+	if ee, ok := errors.AsType[*ssh.ExitError](err); ok {
 		return fmt.Errorf("exit status %d", ee.ExitStatus())
 	}
 	return err

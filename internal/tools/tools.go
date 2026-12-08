@@ -7,6 +7,7 @@ package tools
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -202,7 +203,7 @@ func (s *Set) Run(ctx context.Context, env *Env, call llm.ToolCall) (res Result)
 func checkRequired(schema map[string]any, args json.RawMessage) error {
 	var obj map[string]json.RawMessage
 	if err := json.Unmarshal(args, &obj); err != nil {
-		return fmt.Errorf("arguments must be a JSON object")
+		return errors.New("arguments must be a JSON object")
 	}
 	var missing []string
 	switch req := schema["required"].(type) {
@@ -230,6 +231,7 @@ func object(props map[string]any, required ...string) map[string]any {
 }
 
 func str(desc string) map[string]any { return map[string]any{"type": "string", "description": desc} }
+
 func integer(desc string) map[string]any {
 	return map[string]any{"type": "integer", "description": desc}
 }

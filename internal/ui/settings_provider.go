@@ -123,7 +123,6 @@ func (a *App) providerBody(id string) widgets.El {
 			search := a.input("prov/search/"+id, tr("Search models"), "")
 			q := strings.ToLower(strings.TrimSpace(search.Text()))
 			for _, m := range models {
-				m := m
 				if !matchesAny(q, m.Name, m.ID) {
 					continue
 				}

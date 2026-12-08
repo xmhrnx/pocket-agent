@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -33,7 +34,7 @@ func (a *App) libraryBody() widgets.El {
 				widgets.Text(ifStr(isMobile(), tr("On-device models run entirely on this device. Nothing you type leaves it, and they work offline."), tr("On-device models run entirely on this computer. Nothing you type leaves it, and they work offline.")), theme.SizeFootnote, theme.T.Text2))),
 		widgets.Row(widgets.St{Gap: 16},
 			stat(tr("RAM"), ram), stat(tr("Engine"), a.engineLabel()),
-			stat(tr("Installed"), fmt.Sprint(len(a.models.Installed())))),
+			stat(tr("Installed"), strconv.Itoa(len(a.models.Installed())))),
 	)
 	kids = append(kids, header)
 	if card := a.engineCard(); card != nil {
@@ -45,7 +46,6 @@ func (a *App) libraryBody() widgets.El {
 	if len(dls) > 0 {
 		var rows []widgets.El
 		for file, d := range dls {
-			file, d := file, d
 			detail := fmt.Sprintf(tr("%s of %s"), tools.HumanBytes(d.Done), tools.HumanBytes(d.Total))
 			if d.Speed > 0 {
 				detail += fmt.Sprintf(tr(" · %s/s"), tools.HumanBytes(int64(d.Speed)))
@@ -53,7 +53,7 @@ func (a *App) libraryBody() widgets.El {
 					detail += " · " + fmtDuration(time.Duration(float64(rem)/d.Speed)*time.Second)
 				}
 			}
-			var action widgets.El = widgets.IconButton("dl/cancel/"+file, "x", tr("Cancel download"), 16, theme.T.Muted, func() { a.models.Cancel(file) })
+			action := widgets.IconButton("dl/cancel/"+file, "x", tr("Cancel download"), 16, theme.T.Muted, func() { a.models.Cancel(file) })
 			var bar widgets.El = giode.Progress(d.Progress(), widgets.St{Color: "#34d399", Background: theme.T.Surface2, Height: 5})
 			if d.Err != nil {
 				detail = d.Err.Error()
@@ -77,7 +77,6 @@ func (a *App) libraryBody() widgets.El {
 	if len(inst) > 0 {
 		var rows []widgets.El
 		for _, m := range inst {
-			m := m
 			ref := store.ModelRef{Provider: store.LocalProviderID, Model: m.File}
 			inUse := a.settings.DefaultModel == ref
 			var use widgets.El
@@ -118,7 +117,6 @@ func (a *App) libraryBody() widgets.El {
 	// Catalog
 	var cards []widgets.El
 	for _, m := range local.Catalog {
-		m := m
 		cards = append(cards, a.catalogCard(m, dls))
 	}
 	kids = append(kids, widgets.Col(widgets.St{Gap: 0, Width: -1}, widgets.SectionLabel(tr("Recommended for mobile")),
@@ -128,13 +126,6 @@ func (a *App) libraryBody() widgets.El {
 	kids = append(kids, widgets.Col(widgets.St{Gap: 0, Width: -1}, widgets.SectionLabel(tr("More models")), a.hfSearch()))
 	kids = append(kids, widgets.Button("lib/import", tr("Import a GGUF file"), "upload", widgets.BtnSecondary, a.importModel, widgets.St{Width: -1}))
 	return widgets.Col(widgets.St{Gap: 18, Width: -1}, kids...)
-}
-
-func deviceNoun() string {
-	if isMobile() {
-		return "device"
-	}
-	return "computer"
 }
 
 func (a *App) retryDownload(file string) {

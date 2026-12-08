@@ -52,19 +52,3 @@ func (a *App) catalogCard(m local.CatalogModel, dls map[string]local.Download) w
 		giode.Row(widgets.St{Gap: 6, Wrap: giode.WrapWrap, Width: -1}, tags...),
 	)
 }
-
-func vendorColor(v string) string {
-	switch v {
-	case "Alibaba":
-		return "#a78bfa"
-	case "Meta":
-		return "#60a5fa"
-	case "Google":
-		return "#34d399"
-	case "Microsoft":
-		return "#38bdf8"
-	case "Hugging Face":
-		return "#f59e0b"
-	}
-	return "#8b93a7"
-}

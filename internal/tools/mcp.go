@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -134,7 +135,7 @@ func readRPCFromSSE(r io.Reader, id int64) (*rpcResponse, error) {
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 64<<10), 32<<20)
 	var data strings.Builder
-	want := fmt.Sprint(id)
+	want := strconv.FormatInt(id, 10)
 	check := func() (*rpcResponse, bool) {
 		if data.Len() == 0 {
 			return nil, false
@@ -200,7 +201,7 @@ func (c *MCPClient) Tools(ctx context.Context) ([]*Tool, error) {
 	}
 	var tools []*Tool
 	cursor := ""
-	for page := 0; page < 10; page++ {
+	for range 10 {
 		var params any
 		if cursor != "" {
 			params = map[string]any{"cursor": cursor}

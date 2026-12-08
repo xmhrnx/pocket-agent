@@ -185,7 +185,6 @@ Reply with JSON: {"goal": "one sentence restating what the final report must ans
 			}(q.Question, q.Query)
 		}
 		wg.Wait()
-		pending = nil
 		if round == sp.rounds || sp.followups == 0 || ctx.Err() != nil {
 			break
 		}

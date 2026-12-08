@@ -9,7 +9,6 @@ import (
 func (a *App) providersBody() widgets.El {
 	groups := map[string][]widgets.El{}
 	for _, pre := range llm.Presets {
-		pre := pre
 		cfg := a.settings.Provider(pre.ID)
 		sub := tr("Not set up")
 		var trail widgets.El

@@ -18,8 +18,11 @@ func (a *App) researchCard(m *store.Message) widgets.El {
 		p     store.ResearchPhase
 		label string
 	}{
-		{store.PhasePlanning, tr("Plan")}, {store.PhaseSearching, tr("Search")}, {store.PhaseReading, tr("Read")},
-		{store.PhaseReflecting, tr("Reflect")}, {store.PhaseWriting, tr("Write")},
+		{store.PhasePlanning, tr("Plan")},
+		{store.PhaseSearching, tr("Search")},
+		{store.PhaseReading, tr("Read")},
+		{store.PhaseReflecting, tr("Reflect")},
+		{store.PhaseWriting, tr("Write")},
 	}
 	order := map[store.ResearchPhase]int{store.PhasePlanning: 0, store.PhaseSearching: 1, store.PhaseReading: 2, store.PhaseReflecting: 3, store.PhaseWriting: 4, store.PhaseDone: 5}
 	cur := order[r.Phase]

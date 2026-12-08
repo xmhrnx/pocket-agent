@@ -43,7 +43,7 @@ func (a *App) saveAgent(ag *store.Agent) {
 		ag.TokenBudget = n
 	}
 	var starters []string
-	for _, l := range strings.Split(a.input(k+"starters", "", strings.Join(ag.Starters, "\n")).Text(), "\n") {
+	for l := range strings.SplitSeq(a.input(k+"starters", "", strings.Join(ag.Starters, "\n")).Text(), "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			starters = append(starters, l)
 		}
@@ -68,7 +68,6 @@ func (a *App) agentEditorBody(ag *store.Agent) widgets.El {
 
 	var icons []widgets.El
 	for _, ic := range agentIcons {
-		ic := ic
 		icons = append(icons, widgets.Tap(k+"icon/"+ic, ic, func(s giode.PressState) widgets.El {
 			border := "transparent"
 			if ag.Icon == ic {
@@ -80,7 +79,6 @@ func (a *App) agentEditorBody(ag *store.Agent) widgets.El {
 	}
 	var colors []widgets.El
 	for _, c := range agentColors {
-		c := c
 		colors = append(colors, widgets.Tap(k+"color/"+c, c, func(s giode.PressState) widgets.El {
 			border := "transparent"
 			if ag.Color == c {
@@ -110,7 +108,6 @@ func (a *App) agentEditorBody(ag *store.Agent) widgets.El {
 	}
 	var toolRows []widgets.El
 	for _, t := range tools.Builtins() {
-		t := t
 		toolRows = append(toolRows, widgets.ListRow(k+"tool/"+t.Name, t.Icon, ag.Color, tr(t.Title), toolSummary(t), widgets.Toggle(k+"tt/"+t.Name, enabled[t.Name], func(v bool) { setTool(t.Name, v) }), nil))
 	}
 

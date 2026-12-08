@@ -181,7 +181,7 @@ func (s appShell) SSH(ctx context.Context, name, command string) (string, error)
 		names = append(names, h.Name)
 	}
 	if len(names) == 0 {
-		return "", fmt.Errorf("no SSH hosts are saved; the user adds them in the app's Terminal")
+		return "", errors.New("no SSH hosts are saved; the user adds them in the app's Terminal")
 	}
 	return "", fmt.Errorf("no saved host named %q; saved hosts: %s", name, strings.Join(names, ", "))
 }
@@ -199,8 +199,10 @@ func (a *App) shellFor(workspace string) appShell {
 	for _, h := range hosts {
 		resolved[h.ID] = a.termHost(h)
 	}
-	return appShell{a: a, hosts: hosts, workspace: workspace, known: a.knownHosts(),
-		resolve: func(h store.SSHHost) term.Host { return resolved[h.ID] }}
+	return appShell{
+		a: a, hosts: hosts, workspace: workspace, known: a.knownHosts(),
+		resolve: func(h store.SSHHost) term.Host { return resolved[h.ID] },
+	}
 }
 
 // sshHostIndex lists the saved hosts for the system prompt, when the

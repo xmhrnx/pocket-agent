@@ -27,7 +27,6 @@ func (a *App) compressionBody() widgets.El {
 	chips := func(key string, limits []int, cur *int) widgets.El {
 		var els []widgets.El
 		for _, n := range limits {
-			n := n
 			label := tr("Auto")
 			if n > 0 {
 				label = tokensLabel(n)

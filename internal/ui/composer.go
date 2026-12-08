@@ -219,7 +219,6 @@ func (c *composer) view(compact bool) widgets.El {
 
 	var atts []widgets.El
 	for _, p := range c.pending {
-		p := p
 		att := p.att
 		if !p.done {
 			att = store.Attachment{Name: p.name}

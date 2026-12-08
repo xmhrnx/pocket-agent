@@ -13,8 +13,10 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
-var repeatWindows = []int{0, 64, 128, 256, 512, 1024, -1}
-var repeatWindowLabels = []string{key("Off"), "64", "128", "256", "512", "1024", key("Whole chat")}
+var (
+	repeatWindows      = []int{0, 64, 128, 256, 512, 1024, -1}
+	repeatWindowLabels = []string{key("Off"), "64", "128", "256", "512", "1024", key("Whole chat")}
+)
 
 // fmtOff formats v, or "Off" when it equals off.
 func fmtOff(format string, off float64) func(float64) string {

@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -82,9 +83,9 @@ func doJSON(req *http.Request, out any) error {
 
 func searchBrave(ctx context.Context, cfg SearchConfig, q string, n int) ([]Source, error) {
 	if cfg.APIKey == "" {
-		return nil, errors.New("Brave Search needs an API key (Settings → Web search)")
+		return nil, errors.New("Brave Search needs an API key (Settings → Web search)") //nolint:staticcheck // ST1005: starts with a name
 	}
-	u := "https://api.search.brave.com/res/v1/web/search?count=" + fmt.Sprint(n) + "&q=" + url.QueryEscape(q)
+	u := "https://api.search.brave.com/res/v1/web/search?count=" + strconv.Itoa(n) + "&q=" + url.QueryEscape(q)
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	req.Header.Set("X-Subscription-Token", cfg.APIKey)
 	var out struct {
@@ -108,7 +109,7 @@ func searchBrave(ctx context.Context, cfg SearchConfig, q string, n int) ([]Sour
 
 func searchTavily(ctx context.Context, cfg SearchConfig, q string, n int) ([]Source, error) {
 	if cfg.APIKey == "" {
-		return nil, errors.New("Tavily needs an API key (Settings → Web search)")
+		return nil, errors.New("Tavily needs an API key (Settings → Web search)") //nolint:staticcheck // ST1005: starts with a name
 	}
 	body, _ := json.Marshal(map[string]any{"query": q, "max_results": n, "search_depth": "basic"})
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.tavily.com/search", strings.NewReader(string(body)))

@@ -169,9 +169,8 @@ func runJS(ctx context.Context, env *Env, code string) Result {
 	v, err := vm.RunString(code)
 	text := out.String()
 	if err != nil {
-		var ex *goja.Exception
 		msg := err.Error()
-		if errors.As(err, &ex) {
+		if ex, ok := errors.AsType[*goja.Exception](err); ok {
 			msg = ex.Error()
 		}
 		return Result{Text: strings.TrimSpace(text + "\nError: " + msg), IsError: true, Files: changed}
@@ -235,7 +234,7 @@ func listFilesTool() *Tool {
 			var lines []string
 			_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 				if err != nil || p == root {
-					return nil
+					return nil //nolint:nilerr // unreadable entries are left out of the listing
 				}
 				rel, _ := filepath.Rel(env.Workspace, p)
 				if d.IsDir() {

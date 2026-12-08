@@ -133,7 +133,7 @@ func (l *Library) read(name string) (*Skill, error) {
 	s := &Skill{Name: name, Description: meta["description"], Body: body}
 	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
-			return nil
+			return nil //nolint:nilerr // unreadable entries are left out of the listing
 		}
 		rel, _ := filepath.Rel(dir, p)
 		if rel = filepath.ToSlash(rel); rel != "SKILL.md" {

@@ -22,7 +22,6 @@ func (a *App) terminalPage(compact bool) widgets.El {
 		if len(a.terms) > 0 {
 			var rows []widgets.El
 			for _, tab := range a.terms {
-				tab := tab
 				sub := tr("Connected")
 				if tab.ended {
 					sub = tr("Ended")
@@ -44,7 +43,6 @@ func (a *App) terminalPage(compact bool) widgets.El {
 			rows = append(rows, widgets.ListRow("term/local", "smartphone", "#a78bfa", tr("Local shell"), tr("This device's own shell"), nil, a.openLocalShell))
 		}
 		for _, h := range a.settings.SSHHosts {
-			h := h
 			rows = append(rows, widgets.ListRow("term/host/"+h.ID, "server", "#38bdf8", h.Name, h.User+"@"+h.Addr+portSuffix(h.Port),
 				widgets.IconButton("term/edit/"+h.ID, "pencil", tr("Edit"), 16, theme.T.Muted, func() { a.navigate("terminal/host/" + h.ID) }),
 				func() { a.connectHost(h) }))

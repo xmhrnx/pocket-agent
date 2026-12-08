@@ -11,7 +11,7 @@ import (
 
 // Segmented is a segmented control kept under key, filling its row.
 // icons, when given, name an icon per option.
-func Segmented(key string, options []string, icons []string, selected int, onChange func(int)) El {
+func Segmented(key string, options, icons []string, selected int, onChange func(int)) El {
 	c := giode.Keyed("segmented", key+"|"+strings.Join(options, "|"), func() *segmented.Control {
 		return giode.Input.Segmented(options...)
 	})

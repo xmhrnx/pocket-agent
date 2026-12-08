@@ -163,19 +163,21 @@ func templateMessages(req llm.Request) []TemplateMessage {
 			}
 			msgs = append(msgs, TemplateMessage{Role: "user", Content: content})
 		case llm.RoleAssistant:
-			content := m.Text()
+			var content strings.Builder
+			content.WriteString(m.Text())
 			for _, tc := range m.ToolCalls {
-				content += fmt.Sprintf("\n<tool_call>\n{\"name\": %q, \"arguments\": %s}\n</tool_call>", tc.Name, string(tc.Args))
+				fmt.Fprintf(&content, "\n<tool_call>\n{\"name\": %q, \"arguments\": %s}\n</tool_call>", tc.Name, tc.Args)
 			}
-			msgs = append(msgs, TemplateMessage{Role: "assistant", Content: strings.TrimSpace(content)})
+			msgs = append(msgs, TemplateMessage{Role: "assistant", Content: strings.TrimSpace(content.String())})
 		default:
-			text := m.Text()
+			var text strings.Builder
+			text.WriteString(m.Text())
 			for _, part := range m.Parts {
 				if part.Kind == llm.PartImage {
-					text += "\n[An image was attached, but this on-device model can't see images.]"
+					text.WriteString("\n[An image was attached, but this on-device model can't see images.]")
 				}
 			}
-			msgs = append(msgs, TemplateMessage{Role: string(m.Role), Content: text})
+			msgs = append(msgs, TemplateMessage{Role: string(m.Role), Content: text.String()})
 		}
 	}
 	return msgs

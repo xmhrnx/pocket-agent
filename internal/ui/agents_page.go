@@ -26,7 +26,6 @@ func (a *App) agentsPage(compact bool) widgets.El {
 func (a *App) agentsBody() widgets.El {
 	var cards []widgets.El
 	for _, ag := range a.agents {
-		ag := ag
 		cards = append(cards, widgets.Tap("agent/"+ag.ID, agentName(ag), func(s giode.PressState) widgets.El {
 			return widgets.Col(widgets.St{
 				Gap: 10, Padding: giode.UniformInset(16), BorderRadius: 16, Width: -1,

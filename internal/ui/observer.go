@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"slices"
 	"sync"
 	"time"
 
@@ -86,8 +87,8 @@ func (o *observer) Reasoning(delta string) {
 }
 
 func (o *observer) findTool(id string) *store.ToolRun {
-	for i := len(o.m.Blocks) - 1; i >= 0; i-- {
-		if t := o.m.Blocks[i].Tool; t != nil && t.CallID == id {
+	for _, v := range slices.Backward(o.m.Blocks) {
+		if t := v.Tool; t != nil && t.CallID == id {
 			return t
 		}
 	}

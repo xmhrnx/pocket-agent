@@ -4,6 +4,7 @@ package local
 
 import (
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -79,7 +80,7 @@ func TestNativeEngine(t *testing.T) {
 		}
 		return true
 	})
-	if err != context.Canceled {
+	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("canceled generate returned %v", err)
 	}
 

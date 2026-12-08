@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -151,7 +152,7 @@ func readSSE(r io.Reader, fn func(event, data string) error) error {
 		switch {
 		case line == "":
 			if err := dispatch(); err != nil {
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					return nil
 				}
 				return err
@@ -170,7 +171,7 @@ func readSSE(r io.Reader, fn func(event, data string) error) error {
 	if err := sc.Err(); err != nil {
 		return err
 	}
-	if err := dispatch(); err != nil && err != io.EOF {
+	if err := dispatch(); err != nil && !errors.Is(err, io.EOF) {
 		return err
 	}
 	return nil

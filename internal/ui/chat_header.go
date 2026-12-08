@@ -38,7 +38,7 @@ func (v *chatView) header(compact bool) widgets.El {
 	if compact || a.current != nil {
 		right = append(right, widgets.IconButton("header/new", "square-pen", tr("New chat"), 20, theme.T.Text, func() { a.newChat(store.ModeChat, "") }))
 	}
-	kids := append(left, widgets.Spacer())
+	kids := append(left[:len(left):len(left)], widgets.Spacer())
 	if !compact && a.current != nil {
 		kids = append(kids, v.modeBadge())
 	}

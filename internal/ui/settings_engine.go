@@ -76,15 +76,20 @@ var contextOptions = []struct {
 	tokens int
 	label  string
 }{
-	{2048, "2K"}, {4096, "4K"}, {8192, "8K"}, {16384, "16K"}, {32768, "32K"},
-	{65536, "64K"}, {131072, "128K"}, {-1, key("Model max")},
+	{2048, "2K"},
+	{4096, "4K"},
+	{8192, "8K"},
+	{16384, "16K"},
+	{32768, "32K"},
+	{65536, "64K"},
+	{131072, "128K"},
+	{-1, key("Model max")},
 }
 
 // contextPicker chooses the on-device context window.
 func (a *App) contextPicker(ls *store.LocalSettings) widgets.El {
 	var chips []widgets.El
 	for _, o := range contextOptions {
-		o := o
 		chips = append(chips, widgets.Chip(fmt.Sprintf("eng/ctx/%d", o.tokens), tr(o.label), "", ls.ContextSize == o.tokens, func() {
 			ls.ContextSize = o.tokens
 			a.saveSettings()

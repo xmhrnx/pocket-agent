@@ -10,8 +10,10 @@ func BuiltinAgents() []*Agent {
 				"then work through them using your tools, keeping the plan current. Verify facts on the web, compute with " +
 				"run_javascript or calculator, and save deliverables (reports, code, data) to the workspace with write_file. " +
 				"Finish with a concise summary of what you did, what you found and which files you produced.",
-			Tools: []string{"update_plan", "web_search", "fetch_url", "run_javascript", "calculator", "current_datetime",
-				"list_files", "read_file", "write_file", "edit_file", "delete_file", "read_attachment", "remember", "ssh_run", "shell_run"},
+			Tools: []string{
+				"update_plan", "web_search", "fetch_url", "run_javascript", "calculator", "current_datetime",
+				"list_files", "read_file", "write_file", "edit_file", "delete_file", "read_attachment", "remember", "ssh_run", "shell_run",
+			},
 			Starters: []string{
 				"Compare the three best budget mechanical keyboards and write a buying guide",
 				"Plan a 4-day trip to Lisbon with a day-by-day itinerary file",

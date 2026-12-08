@@ -48,8 +48,10 @@ func (*nopObserver) Usage(llm.Usage) {}
 func TestRunExecutesToolsAndFinishes(t *testing.T) {
 	calc, _ := tools.Builtin("calculator")
 	obs := &nopObserver{}
-	r := &Run{Provider: &scripted{}, Model: "m", Tools: tools.NewSet(calc), Observer: obs,
-		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart("6*7?")}}}}
+	r := &Run{
+		Provider: &scripted{}, Model: "m", Tools: tools.NewSet(calc), Observer: obs,
+		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart("6*7?")}}},
+	}
 	out, err := r.Execute(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -62,8 +64,10 @@ func TestRunExecutesToolsAndFinishes(t *testing.T) {
 func TestRunDeniedTool(t *testing.T) {
 	del, _ := tools.Builtin("delete_file")
 	p := &denyProvider{}
-	r := &Run{Provider: p, Model: "m", Tools: tools.NewSet(del), Observer: &nopObserver{},
-		Approve: func(context.Context, llm.ToolCall, *tools.Tool) bool { return false }}
+	r := &Run{
+		Provider: p, Model: "m", Tools: tools.NewSet(del), Observer: &nopObserver{},
+		Approve: func(context.Context, llm.ToolCall, *tools.Tool) bool { return false },
+	}
 	if _, err := r.Execute(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -125,8 +129,10 @@ func (l *budgetProbe) Chat(context.Context, llm.Request, func(llm.Event)) (*llm.
 func TestRunStopsAtTokenBudget(t *testing.T) {
 	calc, _ := tools.Builtin("calculator")
 	p := &budgetProbe{}
-	r := &Run{Provider: p, Model: "m", Tools: tools.NewSet(calc), Observer: &nopObserver{}, MaxSteps: 50, TokenBudget: 3500,
-		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart("go")}}}}
+	r := &Run{
+		Provider: p, Model: "m", Tools: tools.NewSet(calc), Observer: &nopObserver{}, MaxSteps: 50, TokenBudget: 3500,
+		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart("go")}}},
+	}
 	out, err := r.Execute(context.Background())
 	if !errors.Is(err, ErrTokenBudget) || p.calls != 4 {
 		t.Fatalf("err=%v calls=%d", err, p.calls)
@@ -140,7 +146,7 @@ func TestRunStopsAtTokenBudget(t *testing.T) {
 func TestCompactToolResults(t *testing.T) {
 	big := strings.Repeat("x", 5000)
 	var msgs []llm.Message
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		msgs = append(msgs, llm.Message{Role: llm.RoleTool, Parts: []llm.Part{llm.TextPart(big)}})
 	}
 	out := CompactToolResults(msgs, 6)
@@ -161,15 +167,19 @@ type toolThenText struct{ usage llm.Usage }
 func (s *toolThenText) Models(context.Context) ([]llm.ModelInfo, error) { return nil, nil }
 
 func (s *toolThenText) Chat(context.Context, llm.Request, func(llm.Event)) (*llm.Response, error) {
-	return &llm.Response{Text: "Results so far.", StopReason: "tool_calls", Usage: s.usage,
-		ToolCalls: []llm.ToolCall{{ID: "c", Name: "calculator", Args: json.RawMessage(`{"expression":"1+1"}`)}}}, nil
+	return &llm.Response{
+		Text: "Results so far.", StopReason: "tool_calls", Usage: s.usage,
+		ToolCalls: []llm.ToolCall{{ID: "c", Name: "calculator", Args: json.RawMessage(`{"expression":"1+1"}`)}},
+	}, nil
 }
 
 func TestFinalRunDropsToolCalls(t *testing.T) {
 	calc, _ := tools.Builtin("calculator")
 	obs := &nopObserver{}
-	r := &Run{Provider: &toolThenText{}, Model: "m", Tools: tools.NewSet(calc), Observer: obs, Final: true,
-		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart("wrap up")}}}}
+	r := &Run{
+		Provider: &toolThenText{}, Model: "m", Tools: tools.NewSet(calc), Observer: obs, Final: true,
+		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart("wrap up")}}},
+	}
 	out, err := r.Execute(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -182,8 +192,10 @@ func TestFinalRunDropsToolCalls(t *testing.T) {
 func TestBudgetHoldsWithoutReportedUsage(t *testing.T) {
 	calc, _ := tools.Builtin("calculator")
 	big := strings.Repeat("x", 40000) // about 10k tokens a step
-	r := &Run{Provider: &toolThenText{}, Model: "m", Tools: tools.NewSet(calc), Observer: &nopObserver{}, MaxSteps: 50, TokenBudget: 30000,
-		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart(big)}}}}
+	r := &Run{
+		Provider: &toolThenText{}, Model: "m", Tools: tools.NewSet(calc), Observer: &nopObserver{}, MaxSteps: 50, TokenBudget: 30000,
+		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart(big)}}},
+	}
 	out, err := r.Execute(context.Background())
 	if !errors.Is(err, ErrTokenBudget) || len(out) > 8 {
 		t.Fatalf("err=%v after %d messages", err, len(out))
@@ -191,8 +203,10 @@ func TestBudgetHoldsWithoutReportedUsage(t *testing.T) {
 }
 
 func TestSystemPromptListsSkillsAndLimits(t *testing.T) {
-	p := SystemPrompt(SystemPromptInput{Mode: store.ModeAgent, MaxSteps: 30, TokenBudget: 500000,
-		Skills: [][2]string{{"pdf", "Use for PDFs."}}})
+	p := SystemPrompt(SystemPromptInput{
+		Mode: store.ModeAgent, MaxSteps: 30, TokenBudget: 500000,
+		Skills: [][2]string{{"pdf", "Use for PDFs."}},
+	})
 	p += SystemPrompt(SystemPromptInput{Mode: store.ModeAgent})
 	for _, want := range []string{"- pdf: Use for PDFs.", "call use_skill", "at most 30 steps", "about 500k tokens", "call update_plan"} {
 		if !strings.Contains(p, want) {
@@ -219,15 +233,19 @@ func (s *recorder) Chat(_ context.Context, req llm.Request, _ func(llm.Event)) (
 	if s.steps > 4 {
 		return &llm.Response{Text: "done", StopReason: "stop"}, nil
 	}
-	return &llm.Response{StopReason: "tool_calls", Usage: llm.Usage{InputTokens: 100},
-		ToolCalls: []llm.ToolCall{{ID: fmt.Sprint("c", s.steps), Name: "calculator", Args: json.RawMessage(`{"expression":"1+1"}`)}}}, nil
+	return &llm.Response{
+		StopReason: "tool_calls", Usage: llm.Usage{InputTokens: 100},
+		ToolCalls: []llm.ToolCall{{ID: fmt.Sprint("c", s.steps), Name: "calculator", Args: json.RawMessage(`{"expression":"1+1"}`)}},
+	}, nil
 }
 
 func TestRunCompressesEarlierSteps(t *testing.T) {
 	calc, _ := tools.Builtin("calculator")
 	p := &recorder{}
-	r := &Run{Provider: p, Model: "m", Tools: tools.NewSet(calc), Observer: &nopObserver{}, MaxSteps: 10, CompressAt: 1,
-		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart("task")}}}}
+	r := &Run{
+		Provider: p, Model: "m", Tools: tools.NewSet(calc), Observer: &nopObserver{}, MaxSteps: 10, CompressAt: 1,
+		Messages: []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart("task")}}},
+	}
 	if _, err := r.Execute(context.Background()); err != nil {
 		t.Fatal(err)
 	}

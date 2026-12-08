@@ -18,13 +18,10 @@ import (
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 )
 
-// markdown renders text as Markdown; key identifies its chunks. Put it
-// in a SelectionArea to make it selectable.
-// Long text is rendered in separately memoized chunks (see chunkSize).
-func (a *App) markdown(key, text string) widgets.El { return a.markdownDoc(key, text, "") }
-
-// markdownDoc is markdown for a document whose relative image paths are
-// files in dir.
+// markdownDoc renders a document as Markdown; key identifies its chunks,
+// and relative image paths are files in dir. Put it in a SelectionArea
+// to make it selectable. Long text is rendered in separately memoized
+// chunks (see chunkSize).
 func (a *App) markdownDoc(key, text, dir string) widgets.El {
 	scale := a.settings.FontScale
 	if scale == 0 {
@@ -41,10 +38,6 @@ func (a *App) markdownDoc(key, text, dir string) widgets.El {
 		kids[i] = giode.Memo("md/"+ckey, func() widgets.El { return a.markdownIn(ckey, chunk, size, dir) }, chunk, size, dir)
 	}
 	return widgets.Col(widgets.St{Gap: 12, Width: -1}, kids...)
-}
-
-func (a *App) markdownChunk(key, text string, size float32) widgets.El {
-	return a.markdownIn(key, text, size, "")
 }
 
 // markdownIn renders Markdown whose relative image paths are files in

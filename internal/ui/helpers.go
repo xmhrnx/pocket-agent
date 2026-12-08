@@ -4,11 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"image"
 	"mime"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -47,18 +47,13 @@ func (a *App) workspaceFiles(c *store.Conversation) []string {
 	var out []string
 	_ = filepath.Walk(dir, func(p string, info os.FileInfo, err error) error {
 		if err != nil || info.IsDir() {
-			return nil
+			return nil //nolint:nilerr // unreadable entries are left out of the listing
 		}
 		rel, _ := filepath.Rel(dir, p)
 		out = append(out, filepath.ToSlash(rel))
 		return nil
 	})
 	return out
-}
-
-// dp converts a window size from pixels to dp.
-func dpSize(px image.Point) image.Point {
-	return image.Pt(int(giode.PxToDp(px.X)), int(giode.PxToDp(px.Y)))
 }
 
 func greeting() string {
@@ -83,7 +78,7 @@ func compactNum(n int) string {
 	case n >= 1000:
 		return fmt.Sprintf("%.1fk", float64(n)/1000)
 	}
-	return fmt.Sprint(n)
+	return strconv.Itoa(n)
 }
 
 func ifStr(c bool, a, b string) string {

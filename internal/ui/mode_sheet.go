@@ -35,7 +35,6 @@ func (a *App) openModeSheet() {
 	a.openSheet("mode", tr("Mode"), func() widgets.El {
 		agentRows := []widgets.El{}
 		for _, ag := range a.agents {
-			ag := ag
 			agentRows = append(agentRows, widgets.ListRow("mode/agent/"+ag.ID, ag.Icon, ag.Color, agentName(ag), agentDescription(ag),
 				check(cur == store.ModeAgent && curAgent == ag.ID), func() { set(store.ModeAgent, ag.ID) }))
 		}

@@ -48,13 +48,12 @@ func (v *chatView) emptyState(compact bool) widgets.El {
 			tr("Write a regex that validates ISO 8601 dates"),
 		}
 	}
-	var mark widgets.El = widgets.LogoMark(52)
+	mark := widgets.LogoMark(52)
 	if icon != "" {
 		mark = widgets.IconTile(icon, accent, 52)
 	}
 	var sugg []widgets.El
 	for i, s := range suggestions {
-		s := s
 		sugg = append(sugg, widgets.Tap(fmt.Sprintf("sugg/%d/%s", i, s), s, func(st giode.PressState) widgets.El {
 			return widgets.Row(widgets.St{
 				Gap: 12, Padding: giode.SymmetricInset(14, 12), BorderRadius: 14, Width: -1,

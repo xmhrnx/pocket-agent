@@ -198,7 +198,7 @@ func (p *Gemini) Chat(ctx context.Context, req Request, onEvent func(Event)) (*R
 			} `json:"error"`
 		}
 		if err := json.Unmarshal([]byte(data), &chunk); err != nil {
-			return nil
+			return nil //nolint:nilerr // a line that isn't JSON (keep-alive) is skipped, not an error
 		}
 		if chunk.Error != nil {
 			return &APIError{Provider: "Gemini", Message: chunk.Error.Message}

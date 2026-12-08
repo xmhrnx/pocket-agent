@@ -26,7 +26,6 @@ func (a *App) toolsBody() widgets.El {
 	for _, g := range order {
 		var rows []widgets.El
 		for _, t := range groups[g] {
-			t := t
 			rows = append(rows, widgets.ListRow("tool/"+t.Name, t.Icon, "#a78bfa", tr(t.Title), toolSummary(t), widgets.Toggle("tool/t/"+t.Name, inChat[t.Name], func(v bool) {
 				a.setChatTool(t.Name, v)
 			}), nil))
@@ -49,7 +48,6 @@ func (a *App) toolsBody() widgets.El {
 		}
 	}
 	for _, t := range approvalTools {
-		t := t
 		apRows = append(apRows, widgets.ListRow("ap/"+t.Name, t.Icon, theme.T.Warning, t.Title, ifStr(a.settings.AutoApprove[t.Name], tr("Runs without asking"), tr("Asks before running")), widgets.Toggle("ap/t/"+t.Name, !a.settings.AutoApprove[t.Name], func(v bool) {
 			if v {
 				delete(a.settings.AutoApprove, t.Name)

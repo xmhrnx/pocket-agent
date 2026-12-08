@@ -61,7 +61,8 @@ func keptFrom(msgs []*store.Message, from int) int {
 // msgs are the conversation's messages before the reply. It runs off
 // the UI goroutine; the conversation is updated through Post.
 func (a *App) compressHistory(ctx context.Context, c *store.Conversation, reply *store.Message, prov llm.Provider, model string, vision bool,
-	msgs []*store.Message, from int, summary string, prompts agent.Prompts, limit int, obs *observer) ([]llm.Message, string) {
+	msgs []*store.Message, from int, summary string, prompts agent.Prompts, limit int, obs *observer,
+) ([]llm.Message, string) {
 	history := agent.BuildHistory(a.st, msgs[from:], vision)
 	if limit <= 0 || agent.EstimateTokens(summary, history) <= limit {
 		return history, summary

@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
+	"net/http"
 	"strings"
 
 	"github.com/anthropics/anthropic-sdk-go"
@@ -214,7 +216,8 @@ func (p *Anthropic) Chat(ctx context.Context, req Request, onEvent func(Event)) 
 
 func anthropicError(err error) error {
 	var apiErr *anthropic.Error
-	if ae, ok := err.(*anthropic.Error); ok {
+	ae := &anthropic.Error{}
+	if errors.As(err, &ae) {
 		apiErr = ae
 	}
 	if apiErr == nil {
@@ -225,9 +228,9 @@ func anthropicError(err error) error {
 		msg = apiErr.Error()
 	}
 	switch apiErr.StatusCode {
-	case 401, 403:
+	case http.StatusUnauthorized, http.StatusForbidden:
 		msg = "authentication failed - check the API key (" + msg + ")"
-	case 429:
+	case http.StatusTooManyRequests:
 		msg = "rate limited - " + msg
 	case 529:
 		msg = "the API is overloaded - try again shortly"
