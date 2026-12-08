@@ -112,14 +112,14 @@ func openStore() (*store.Store, error) {
 // overrides it.
 func dataDir() (string, error) {
 	if d := os.Getenv("POCKET_AGENT_DATA"); d != "" {
-		return d, os.MkdirAll(d, 0o755)
+		return d, os.MkdirAll(d, 0o700) //nolint:gosec // G703: the user chose this directory
 	}
 	base, err := app.DataDir()
 	if err != nil {
 		return "", err
 	}
 	d := filepath.Join(base, "pocket-agent")
-	return d, os.MkdirAll(d, 0o755)
+	return d, os.MkdirAll(d, 0o700)
 }
 
 // secretStore is the platform's credential store, as the store package

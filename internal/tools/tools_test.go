@@ -3,6 +3,8 @@ package tools
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -43,6 +45,10 @@ func TestJavaScriptAndWorkspace(t *testing.T) {
 	if res.Text != "hi" {
 		t.Fatalf("read_file escaped or failed: %+v", res)
 	}
+	res = set.Run(context.Background(), env, llm.ToolCall{Name: "list_files", Args: json.RawMessage(`{}`)})
+	if res.Text != "a/\na/b.txt (2 B)" {
+		t.Fatalf("list_files: %+v", res)
+	}
 	res = set.Run(context.Background(), env, llm.ToolCall{Name: "write_file", Args: json.RawMessage(`{"path":"x.md"}`)})
 	if !res.IsError || !strings.Contains(res.Text, "content") {
 		t.Fatalf("missing arg not reported: %+v", res)
@@ -50,5 +56,45 @@ func TestJavaScriptAndWorkspace(t *testing.T) {
 	res = set.Run(context.Background(), env, llm.ToolCall{Name: "run_javascript", Args: json.RawMessage(`{"code":"while(true){}"`)})
 	if !res.IsError || !strings.Contains(res.Text, "INVALID_JSON") {
 		t.Fatalf("invalid json not reported: %+v", res)
+	}
+}
+
+func TestWorkspaceSymlinkEscape(t *testing.T) {
+	outside := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outside, "secret.txt"), []byte("s3cret"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	env := &Env{Workspace: t.TempDir()}
+	if err := os.Symlink(outside, filepath.Join(env.Workspace, "link")); err != nil {
+		t.Skip("no symlinks here:", err)
+	}
+	set := NewSet(Builtins()...)
+	run := func(name, args string) Result {
+		return set.Run(context.Background(), env, llm.ToolCall{Name: name, Args: json.RawMessage(args)})
+	}
+	if res := run("read_file", `{"path":"link/secret.txt"}`); !res.IsError || strings.Contains(res.Text, "s3cret") {
+		t.Fatalf("read through a symlink out of the workspace: %+v", res)
+	}
+	if res := run("write_file", `{"path":"link/new.txt","content":"x"}`); !res.IsError {
+		t.Fatalf("wrote through a symlink out of the workspace: %+v", res)
+	}
+	if _, err := os.Stat(filepath.Join(outside, "new.txt")); err == nil {
+		t.Fatal("file created outside the workspace")
+	}
+	if res := run("run_javascript", `{"code":"readFile('link/secret.txt')"}`); !res.IsError {
+		t.Fatalf("javascript read through a symlink: %+v", res)
+	}
+	if res := run("delete_file", `{"path":"/"}`); !res.IsError {
+		t.Fatalf("deleted the workspace: %+v", res)
+	}
+}
+
+func TestRequiredFromDecodedSchema(t *testing.T) {
+	var schema map[string]any
+	if err := json.Unmarshal([]byte(`{"type":"object","required":["q"]}`), &schema); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkRequired(schema, json.RawMessage(`{}`)); err == nil || !strings.Contains(err.Error(), "q") {
+		t.Fatalf("missing key not reported: %v", err)
 	}
 }

@@ -59,93 +59,122 @@ func main() {
 		if strings.HasSuffix(path, "_test.go") {
 			continue
 		}
-		src, err := os.ReadFile(path)
+		n, err := process(path, *write)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		fset := token.NewFileSet()
-		f, err := parser.ParseFile(fset, path, src, parser.ParseComments)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
-		var hits []hit
-		var stack []ast.Node
-		ast.Inspect(f, func(n ast.Node) bool {
-			if n == nil {
-				stack = stack[:len(stack)-1]
-				return true
-			}
-			stack = append(stack, n)
-			lit, ok := n.(*ast.BasicLit)
-			if !ok || lit.Kind != token.STRING {
-				return true
-			}
-			s, err := strconv.Unquote(lit.Value)
-			if err != nil || !visible(s) {
-				return true
-			}
-			note := ""
-			for i := len(stack) - 2; i >= 0; i-- {
-				switch p := stack[i].(type) {
-				case *ast.ImportSpec, *ast.Field:
-					return true
-				case *ast.CaseClause:
-					for _, e := range p.List {
-						if e == stack[i+1] {
-							return true
-						}
-					}
-					i = -1
-				case *ast.BinaryExpr:
-					if p.Op == token.EQL || p.Op == token.NEQ {
-						return true
-					}
-				case *ast.CallExpr:
-					name := ""
-					switch fn := p.Fun.(type) {
-					case *ast.Ident:
-						name = fn.Name
-					case *ast.SelectorExpr:
-						name = fn.Sel.Name
-					}
-					if skipCalls[name] && i == len(stack)-2 {
-						return true
-					}
-				case *ast.GenDecl:
-					if p.Tok == token.CONST || p.Tok == token.VAR {
-						note = "package-level " + p.Tok.String()
-					}
-				case *ast.FuncDecl:
-					i = -1
-				}
-			}
-			hits = append(hits, hit{pos: fset.Position(lit.Pos()).Offset, end: fset.Position(lit.End()).Offset, line: fset.Position(lit.Pos()).Line, text: s, note: note})
-			return true
-		})
-		for _, h := range hits {
-			total++
-			fmt.Printf("%s:%d\t%q", path, h.line, h.text)
-			if h.note != "" {
-				fmt.Printf("\t[%s]", h.note)
-			}
-			fmt.Println()
-		}
-		if *write && len(hits) > 0 {
-			sort.Slice(hits, func(i, j int) bool { return hits[i].pos > hits[j].pos })
-			out := src
-			for _, h := range hits {
-				if h.note != "" {
-					continue
-				}
-				out = append(out[:h.pos:h.pos], append([]byte("tr("+string(src[h.pos:h.end])+")"), out[h.end:]...)...)
-			}
-			if err := os.WriteFile(path, out, 0o644); err != nil {
-				fmt.Fprintln(os.Stderr, err)
-				os.Exit(1)
-			}
-		}
+		total += n
 	}
 	fmt.Fprintln(os.Stderr, total, "strings")
+}
+
+// process reports the visible strings of the file at path, wrapping
+// them when write is set, and returns how many it found.
+func process(path string, write bool) (int, error) {
+	src, err := os.ReadFile(path)
+	if err != nil {
+		return 0, err
+	}
+	hits, err := findHits(path, src)
+	if err != nil {
+		return 0, err
+	}
+	for _, h := range hits {
+		fmt.Printf("%s:%d\t%q", path, h.line, h.text)
+		if h.note != "" {
+			fmt.Printf("\t[%s]", h.note)
+		}
+		fmt.Println()
+	}
+	if !write || len(hits) == 0 {
+		return len(hits), nil
+	}
+	sort.Slice(hits, func(i, j int) bool { return hits[i].pos > hits[j].pos })
+	out := src
+	for _, h := range hits {
+		if h.note != "" {
+			continue
+		}
+		out = append(out[:h.pos:h.pos], append([]byte("tr("+string(src[h.pos:h.end])+")"), out[h.end:]...)...)
+	}
+	// The file exists, so WriteFile keeps its mode; 0o644 suits source.
+	return len(hits), os.WriteFile(path, out, 0o644) //nolint:gosec // G306: rewriting a source file, not private data
+}
+
+// findHits lists the string literals in src that read as UI text.
+func findHits(path string, src []byte) ([]hit, error) {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, path, src, parser.ParseComments)
+	if err != nil {
+		return nil, err
+	}
+	var hits []hit
+	var stack []ast.Node
+	ast.Inspect(f, func(n ast.Node) bool {
+		if n == nil {
+			stack = stack[:len(stack)-1]
+			return true
+		}
+		stack = append(stack, n)
+		lit, ok := n.(*ast.BasicLit)
+		if !ok || lit.Kind != token.STRING {
+			return true
+		}
+		s, err := strconv.Unquote(lit.Value)
+		if err != nil || !visible(s) {
+			return true
+		}
+		note, skip := literalContext(stack)
+		if !skip {
+			hits = append(hits, hit{pos: fset.Position(lit.Pos()).Offset, end: fset.Position(lit.End()).Offset, line: fset.Position(lit.Pos()).Line, text: s, note: note})
+		}
+		return true
+	})
+	return hits, nil
+}
+
+// literalContext looks at the nodes enclosing the literal ending stack: skip
+// is set where it can't be UI text (imports, struct tags, case labels,
+// comparisons, arguments to skipCalls), and note marks package-level
+// declarations, which tr() can't wrap.
+func literalContext(stack []ast.Node) (note string, skip bool) {
+	for i := len(stack) - 2; i >= 0; i-- {
+		switch p := stack[i].(type) {
+		case *ast.ImportSpec, *ast.Field:
+			return "", true
+		case *ast.CaseClause:
+			for _, e := range p.List {
+				if e == stack[i+1] {
+					return "", true
+				}
+			}
+			return note, false
+		case *ast.BinaryExpr:
+			if p.Op == token.EQL || p.Op == token.NEQ {
+				return "", true
+			}
+		case *ast.CallExpr:
+			if skipCalls[callName(p)] && i == len(stack)-2 {
+				return "", true
+			}
+		case *ast.GenDecl:
+			if p.Tok == token.CONST || p.Tok == token.VAR {
+				note = "package-level " + p.Tok.String()
+			}
+		case *ast.FuncDecl:
+			return note, false
+		}
+	}
+	return note, false
+}
+
+func callName(c *ast.CallExpr) string {
+	switch fn := c.Fun.(type) {
+	case *ast.Ident:
+		return fn.Name
+	case *ast.SelectorExpr:
+		return fn.Sel.Name
+	}
+	return ""
 }
