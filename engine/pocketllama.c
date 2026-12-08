@@ -21,6 +21,8 @@ struct pa_model {
 	 * decodes what's new; it holds up to n_ctx tokens. */
 	llama_token *cached;
 	int32_t n_cached;
+	/* batch carries tokens to llama_process, reused between calls. */
+	struct llama_batch_ext *batch;
 };
 
 static bool pa_abort_cb(void *data) { return *(volatile int32_t *)data != 0; }
@@ -134,6 +136,7 @@ pa_model *pa_load(const char *path, const pa_load_params *in, volatile int32_t *
 	m->n_ctx = (int32_t)llama_n_ctx(ctx);
 	m->abort = abort;
 	m->cached = malloc(sizeof(llama_token) * (size_t)m->n_ctx);
+	m->batch = llama_batch_ext_init(ctx);
 	return m;
 }
 
@@ -141,6 +144,7 @@ void pa_free(pa_model *m) {
 	if (!m) {
 		return;
 	}
+	llama_batch_ext_free(m->batch);
 	llama_free(m->ctx);
 	llama_model_free(m->model);
 	free(m->cached);
@@ -196,10 +200,33 @@ int32_t pa_count_tokens(pa_model *m, const char *text, int32_t len) {
 	return n;
 }
 
-static int32_t decode(pa_model *m, llama_token *toks, int32_t n, char *err, int32_t errlen) {
-	for (int32_t i = 0; i < n; i += 512) {
-		int32_t k = n - i < 512 ? n - i : 512;
-		int32_t rc = llama_decode(m->ctx, llama_batch_get_one(toks + i, k));
+/* process decodes n tokens at positions pos, pos+1, ... in one batch,
+ * with logits for the last; it returns llama_process's code. */
+static int32_t process(pa_model *m, const llama_token *toks, int32_t n, llama_pos pos) {
+	llama_batch_ext_clear(m->batch);
+	int32_t idx = -1;
+	for (int32_t i = 0; i < n; i++) {
+		idx = llama_batch_ext_add_token(m->batch, 0, toks[i]);
+		if (idx < 0) {
+			return -1;
+		}
+		llama_pos p = pos + i;
+		llama_batch_ext_set_pos(m->batch, idx, &p);
+	}
+	llama_batch_ext_set_output_logits(m->batch, idx, true);
+	return llama_process(m->ctx, LLAMA_PROCESS_TYPE_DECODE, m->batch);
+}
+
+/* decode feeds n tokens that follow the first pos in the cache, a batch
+ * at a time. */
+static int32_t decode(pa_model *m, llama_token *toks, int32_t n, llama_pos pos, char *err, int32_t errlen) {
+	int32_t chunk = (int32_t)llama_n_batch(m->ctx);
+	if (chunk <= 0 || chunk > 512) {
+		chunk = 512;
+	}
+	for (int32_t i = 0; i < n; i += chunk) {
+		int32_t k = n - i < chunk ? n - i : chunk;
+		int32_t rc = process(m, toks + i, k, pos + i);
 		if (rc == 2) {
 			return PA_CANCELED;
 		}
@@ -315,7 +342,7 @@ int32_t pa_generate(pa_model *m, const char *prompt, int32_t len, const pa_param
 	}
 	m->n_cached = keep;
 	st->reused_tokens = keep;
-	int32_t rc = decode(m, toks + keep, n - keep, err, errlen);
+	int32_t rc = decode(m, toks + keep, n - keep, keep, err, errlen);
 	if (rc != PA_OK) {
 		free(toks);
 		m->n_cached = 0;
@@ -356,7 +383,7 @@ int32_t pa_generate(pa_model *m, const char *prompt, int32_t len, const pa_param
 		if (!more) {
 			break;
 		}
-		rc = llama_decode(m->ctx, llama_batch_get_one(&tok, 1));
+		rc = process(m, &tok, 1, m->n_cached);
 		if (rc == 2) {
 			result = PA_CANCELED;
 			break;

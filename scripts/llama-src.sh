@@ -4,7 +4,7 @@
 LLAMA_REPO=${LLAMA_REPO:-https://github.com/ggml-org/llama.cpp}
 # The commit engine/pocketllama.c was written against. Newer commits
 # usually work; llama.h changes occasionally.
-LLAMA_COMMIT=${LLAMA_COMMIT:-63b4b303bd87456adc2f09d56c7e1f74e9e26673}
+LLAMA_COMMIT=${LLAMA_COMMIT:-aa16847d7c49c1094d076dc8e1cdd2413b485a98}
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SRC=$ROOT/third_party/llama.cpp
