@@ -1,0 +1,22 @@
+package agents
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+)
+
+// List shows the available agents and their edit and start actions.
+func List(items []*store.Agent, edit, start func(string)) widgets.El {
+	var cards []widgets.El
+	for _, ag := range items {
+		cards = append(cards, card(ag, edit, start))
+	}
+	return <stack style={widgets.St{Gap: 12, Width: -1}}>
+		<widgets.Text props={i18n.T("Agents plan multi-step tasks and carry them out with tools - searching, reading, running code and writing files to a private workspace you can share from."), theme.SizeFootnote, theme.T.Muted} />
+		<stack style={widgets.St{Gap: 10, Width: -1}}>
+			{...cards}
+		</stack>
+	</stack>
+}

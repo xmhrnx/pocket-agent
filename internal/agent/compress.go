@@ -67,7 +67,7 @@ func Summarize(ctx context.Context, p llm.Provider, model, system, prior string,
 	}
 	b.WriteString("Conversation to condense:\n\n" + transcript(msgs))
 	b.WriteString("\nWrite the condensed summary now.")
-	resp, err := chat(ctx, p, llm.Request{
+	resp, err := TimedChat(ctx, p, llm.Request{
 		Model:     model,
 		System:    system,
 		Messages:  []llm.Message{{Role: llm.RoleUser, Parts: []llm.Part{llm.TextPart(b.String())}}},

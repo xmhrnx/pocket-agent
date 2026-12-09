@@ -74,7 +74,7 @@ Website: [xmhrnx.github.io/pocket-agent](https://xmhrnx.github.io/pocket-agent/)
   French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Norwegian, Polish, Portuguese,
   Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian, following the system
   language or chosen in Settings. Translations live in `locales/`, keyed by the English text;
-  `UPDATE_LOCALES=1 giode test ./internal/ui -run TestEnglishMessages` refreshes `en.json` after
+  `UPDATE_LOCALES=1 giode test ./internal/ui/app -run TestEnglishMessages` refreshes `en.json` after
   UI text changes, and `TestTranslations` reports what each language is missing.
 - A full-screen editor for long messages; folders for conversations (one level).
 - Regenerate, edit and resend, copy, share, export to Markdown, rename, pin, search, per-chat
@@ -139,12 +139,18 @@ assets/                 fonts (Inter, JetBrains Mono), Lucide icons, app icon
 internal/llm            provider-neutral messages + Anthropic, OpenAI-compatible, Gemini adapters
 engine/                 the on-device engine: a C interface over llama.cpp, built as a shared library
 internal/local          engine loader and updater, model catalog, downloader
-internal/agent          tool loop, history building, system prompt, deep research pipeline
+internal/local/gguf     on-device model metadata
+internal/agent          tool loop, history building, system prompts
+internal/agent/research deep research planning, searches, and reports
 internal/tools          built-in tools, web search engines, JavaScript sandbox, MCP client
+internal/tools/calculator   expression lexer and evaluator
 internal/skills         installed skills: SKILL.md parsing, zip and link installs
 internal/docs           attachment extraction (PDF, Office, HTML, images)
+internal/docs/office    Word, PowerPoint, and Excel extraction
 internal/store          data model and JSON persistence
-internal/ui             screens - one view per file
+internal/ui/app         app state, navigation, and screen wiring
+internal/ui/{agents,models,settings,conversation}  feature views
+internal/ui/{chattext,media,format}                shared presentation helpers
 internal/ui/widgets     component kit - one component per file
 internal/ui/theme       design tokens, fonts, icons
 scripts/                engine builds (build-engine.sh, build-llama.sh for iOS), manifest, app icon

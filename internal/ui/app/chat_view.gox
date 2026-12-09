@@ -1,0 +1,40 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (v *chatView) view(compact bool) widgets.El {
+	a := v.a
+	if a.composer.full {
+		return a.composer.fullView()
+	}
+	header := v.header(compact)
+	if a.current == nil || len(a.current.Messages) == 0 {
+		return <stack style={widgets.St{Width: -1, Height: -1}}>
+			{header}
+			<box style={widgets.St{FlexGrow: 1, Width: -1, FlexDirection: giode.FlexDirectionColumn}}>
+				{v.emptyState(compact)}
+			</box>
+			{a.composer.view(compact)}
+		</stack>
+	}
+	// The composer floats over the messages, which stay visible around
+	// its edges; the list leaves room under its last row to scroll it
+	// clear.
+	a.composer.floating = true
+	composer := widgets.Measure(a.composer.view(compact), func(dp float32) { v.composerH = dp })
+	a.composer.floating = false
+	return <stack style={widgets.St{Width: -1, Height: -1}}>
+		{header}
+		<box style={widgets.St{FlexGrow: 1, Width: -1, FlexDirection: giode.FlexDirectionColumn}}>
+			<box style={widgets.St{FlexGrow: 1, Width: -1, FlexDirection: giode.FlexDirectionColumn}}>
+				{v.listView()}
+			</box>
+			<box style={widgets.St{Position: giode.PositionAbsolute, Left: giode.Flush, Right: giode.Flush, Bottom: giode.Flush}}>
+				{composer}
+			</box>
+		</box>
+	</stack>
+}

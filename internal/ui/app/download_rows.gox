@@ -1,0 +1,52 @@
+package app
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"time"
+
+	"github.com/mehran9675/pocket-agent/internal/local"
+	"github.com/mehran9675/pocket-agent/internal/tools"
+	"github.com/mehran9675/pocket-agent/internal/ui/format"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// downloadRows lists the downloads in progress, in a steady order.
+func (a *App) downloadRows(dls map[string]local.Download) []widgets.El {
+	var rows []widgets.El
+	for _, file := range slices.Sorted(maps.Keys(dls)) {
+		d := dls[file]
+		detail := fmt.Sprintf(tr("%s of %s"), tools.HumanBytes(d.Done), tools.HumanBytes(d.Total))
+		if d.Speed > 0 {
+			detail += fmt.Sprintf(tr(" · %s/s"), tools.HumanBytes(int64(d.Speed)))
+			if rem := d.Total - d.Done; rem > 0 {
+				detail += " · " + format.Duration(time.Duration(float64(rem)/d.Speed)*time.Second)
+			}
+		}
+		action := <widgets.IconButton props={"dl/cancel/"+file, "x", tr("Cancel download"), 16, theme.T.Muted, func() { a.models.Cancel(file) }} />
+		var bar widgets.El = <giode.Progress props={d.Progress(), widgets.St{Color: "#34d399", Background: theme.T.Surface2, Height: 5}} />
+		if d.Err != nil {
+			detail = d.Err.Error()
+			action = <widgets.Row style={widgets.St{Gap: 4}}>
+				<widgets.Button props={"dl/retry/"+file, tr("Retry"), "", widgets.BtnSecondary, func() { a.retryDownload(file) }} />
+				<widgets.IconButton props={"dl/dismiss/"+file, "x", tr("Dismiss"), 16, theme.T.Muted, func() { a.models.Dismiss(file) }} />
+			</widgets.Row>
+			bar = <box style={widgets.St{}} />
+		}
+		rows = append(rows, <stack style={widgets.St{Gap: 8, Padding: giode.UniformInset(12), Width: -1}}>
+			<widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+				<widgets.Icon props={"cloud-download", 18, "#34d399"} />
+				<stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
+					<widgets.Line props={d.Name, theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
+					<widgets.Line props={detail, theme.SizeCaption, ifStr(d.Err != nil, theme.T.Danger, theme.T.Muted)} />
+				</stack>
+				{action}
+			</widgets.Row>
+			{bar}
+		</stack>)
+	}
+	return rows
+}

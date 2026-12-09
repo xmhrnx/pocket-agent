@@ -1,0 +1,46 @@
+package models
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/tools"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+)
+
+// localModelSection lists the installed on-device models matching q,
+// or offers to get one when there are none and no search.
+func (picker *Picker) localModelSection(q string, row modelRowFunc) []widgets.El {
+	var rows []widgets.El
+	if picker.EngineAvailable() {
+		for _, m := range picker.Installed() {
+			if !Matches(q, m.Name, m.File) {
+				continue
+			}
+			var bs []widgets.El
+			if m.Reasoning {
+				bs = append(bs, <widgets.Badge props={i18n.T("Thinking"), theme.T.Text2, theme.T.Surface2} />)
+			}
+			rows = append(rows, row(store.ModelRef{Provider: store.LocalProviderID, Model: m.File}, m.Name, i18n.T("{size} · private, offline", "size", tools.HumanBytes(m.Size)), bs...))
+		}
+	}
+	if len(rows) == 0 && q != "" {
+		return nil
+	}
+	if len(rows) == 0 {
+		sub := i18n.T("Download a model to chat offline")
+		if !picker.EngineAvailable() {
+			sub = i18n.T("Not available on this device")
+			if picker.EngineSupported() {
+				sub = i18n.T("Install the engine and a model")
+			}
+		}
+		rows = append(rows, <widgets.ListRow props={"models/getlocal", "download", "#34d399", i18n.T("Get an on-device model"), sub, nil, func() {
+			picker.OpenLibrary()
+		}} />)
+	}
+	return []widgets.El{
+		providerHeader("cpu", "#34d399", i18n.T("On this device"), ""),
+		modelPickerRows(rows),
+	}
+}

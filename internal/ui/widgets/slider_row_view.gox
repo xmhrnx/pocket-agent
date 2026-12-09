@@ -3,10 +3,9 @@ package widgets
 import (
 	"math"
 
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/ui/components/slider"
-
-	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 )
 
 // SliderRow is a labeled slider kept under key, over [lo, hi] in steps

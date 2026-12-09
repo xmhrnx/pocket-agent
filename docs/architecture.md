@@ -66,8 +66,10 @@ reasoning or a `ToolRun`) persisted as JSON files in the app's private directory
 queued and coalesced on a background goroutine; `Flush` runs when the app goes to the
 background.
 
-**`internal/ui`** is the Giode interface. Screens are methods on `App`, one view per file;
-reusable components are in `widgets` (one per file), design tokens and fonts in `theme`.
+**`internal/ui`** is the Giode interface. `app` owns navigation and session state.
+Feature folders such as `agents`, `models`, `settings`, and `conversation` hold GOX
+components, one per file. Reusable controls live in `widgets`, design tokens and
+fonts in `theme`, and sheet behavior in `sheets`.
 Markdown, sheets, the drawer, pickers, dictation, secure storage and haptics come from Giode.
 
 ## Threading

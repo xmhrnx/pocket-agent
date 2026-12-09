@@ -1,0 +1,126 @@
+package app
+
+import (
+	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/llm"
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/models"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+// providerBody sets up the provider id: its key, address and models.
+func (a *App) providerBody(id string) widgets.El {
+	pre, _ := llm.PresetByID(id)
+	cfg := a.settings.Provider(id)
+	keyIn := a.input("prov/key/"+id, tr("API key"), func() string {
+		if cfg != nil {
+			return cfg.APIKey
+		}
+		return ""
+	}(), func(i *input.Input) { i.Password(true) })
+	baseIn := a.input("prov/base/"+id, tr("Base URL"), func() string {
+		if cfg != nil && cfg.BaseURL != "" {
+			return cfg.BaseURL
+		}
+		return pre.BaseURL
+	}(), func(i *input.Input) { i.Keyboard(giode.KeyboardURL) })
+	nameIn := a.input("prov/name/"+id, tr("Display name"), func() string {
+		if cfg != nil {
+			return cfg.Name
+		}
+		return pre.Name
+	}())
+	showBase := pre.Kind == llm.KindOpenAI
+	save := func() {
+		c := a.settings.Provider(id)
+		if c == nil {
+			c = &store.ProviderConfig{ID: id, Preset: id}
+			a.settings.Providers = append(a.settings.Providers, c)
+		}
+		c.Name = strings.TrimSpace(nameIn.Text())
+		if c.Name == "" {
+			c.Name = pre.Name
+		}
+		c.APIKey = strings.TrimSpace(keyIn.Text())
+		if showBase {
+			// Only a changed address is saved, so fixes to the preset's
+			// address reach existing connections.
+			c.BaseURL = strings.TrimSpace(baseIn.Text())
+			if strings.TrimRight(c.BaseURL, "/") == strings.TrimRight(pre.BaseURL, "/") {
+				c.BaseURL = ""
+			}
+		}
+		c.Enabled = true
+		a.saveSettings()
+		a.refreshModels(c)
+	}
+	status := a.providerStatus[id]
+	var statusEl widgets.El = <box style={widgets.St{}} />
+	if a.refresh[id] {
+		statusEl = <widgets.Row style={widgets.St{Gap: 8}}>
+			<giode.Spinner style={widgets.St{Width: 14, Height: 14, Color: theme.T.Primary}} />
+			<widgets.Text props={tr("Connecting…"), theme.SizeFootnote, theme.T.Muted} />
+		</widgets.Row>
+	} else if status != "" {
+		color, icon := theme.T.Success, "circle-check"
+		if !a.providerOK[id] {
+			color, icon = theme.T.Danger, "triangle-alert"
+		}
+		statusEl = <widgets.Row style={widgets.St{Gap: 8, Align: giode.AlignStart}}>
+			<widgets.Icon props={icon, 16, color} />
+			<box style={widgets.St{FlexGrow: 1}}>
+				<widgets.Text props={status, theme.SizeFootnote, color} />
+			</box>
+		</widgets.Row>
+	}
+	formRow := func(label string, el widgets.El, hint string) widgets.El {
+		kids := []widgets.El{<widgets.Text props={label, theme.SizeFootnote, theme.T.Text2, giode.FontWeightMedium} />, el}
+		if hint != "" {
+			kids = append(kids, <widgets.Text props={hint, theme.SizeCaption, theme.T.Muted} />)
+		}
+		return <stack style={widgets.St{Gap: 6, Width: -1}}>
+			{...kids}
+		</stack>
+	}
+	keyHint := pre.KeyHint
+	if pre.KeyOptional {
+		keyHint = tr("Optional for local servers. {hint}", "hint", pre.KeyHint)
+	}
+	kids := []widgets.El{
+		<widgets.Row style={widgets.St{Gap: 14, Width: -1}}>
+			<widgets.IconTile props={models.ProviderIcon(id), models.ProviderColor(id), 48} />
+			<stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
+				<widgets.Text props={pre.Name, theme.SizeTitle, theme.T.Text, giode.FontWeightSemiBold} />
+				<widgets.Text props={map[llm.Kind]string{llm.KindAnthropic: tr("Claude models via the Anthropic API"), llm.KindGemini: tr("Gemini models via Google AI Studio"), llm.KindOpenAI: tr("OpenAI-compatible API")}[pre.Kind], theme.SizeFootnote, theme.T.Muted} />
+			</stack>
+		</widgets.Row>,
+		<widgets.Card style={widgets.St{Gap: 16}}>
+			{formRow(tr("API key"), keyIn, keyHint)}
+			{widgets.When(showBase, func() widgets.El {
+				hint := ""
+				if pre.LAN {
+					hint = tr("Use your computer's IP address on the local network, e.g. http://192.168.1.20:11434/v1")
+				}
+				return formRow(tr("Server URL"), baseIn, hint)
+			})}
+			{formRow(tr("Display name"), nameIn, "")}
+			{statusEl}
+			<widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+				<widgets.Button props={"prov/save/"+id, ifStr(cfg != nil, tr("Save & refresh models"), tr("Connect")), "plug", widgets.BtnPrimary, save, widgets.St{FlexGrow: 1}} />
+			</widgets.Row>
+		</widgets.Card>,
+	}
+	if cfg != nil {
+		if len(cfg.Models) > 0 {
+			kids = append(kids, a.providerModelList(id, cfg))
+		}
+		kids = append(kids, a.providerActions(id, cfg))
+	}
+	return <stack style={widgets.St{Gap: 18, Width: -1}}>
+		{...kids}
+	</stack>
+}

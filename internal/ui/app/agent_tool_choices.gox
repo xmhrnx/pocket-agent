@@ -1,0 +1,33 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/tools"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func (a *App) agentToolChoices(k string, ag *store.Agent) []widgets.El {
+	enabled := map[string]bool{}
+	for _, t := range ag.Tools {
+		enabled[t] = true
+	}
+	setTool := func(name string, on bool) {
+		var out []string
+		for _, t := range ag.Tools {
+			if t != name {
+				out = append(out, t)
+			}
+		}
+		if on {
+			out = append(out, name)
+		}
+		ag.Tools = out
+		a.st.SaveAgents(a.agents)
+	}
+	var toolRows []widgets.El
+	for _, t := range tools.Builtins() {
+		toolRows = append(toolRows, <widgets.ListRow props={k+"tool/"+t.Name, t.Icon, ag.Color, tr(t.Title), toolSummary(t), <widgets.Toggle props={k+"tt/"+t.Name, enabled[t.Name], func(v bool) { setTool(t.Name, v) }} />, nil} />)
+	}
+
+	return toolRows
+}

@@ -1,0 +1,46 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (a *App) engineBody() widgets.El {
+	ls := &a.settings.Local
+	unload := func() {
+		a.engine.Unload()
+		a.toast(giode.ToastInfo, tr("Model unloaded"))
+	}
+	status := tr("No model loaded")
+	if p := a.engine.Loaded(); p != "" {
+		status = tr("Loaded: {model}", "model", lastPathElem(p))
+	}
+	card := a.engineCard()
+	if !a.engine.Available() && card != nil {
+		return card
+	}
+	if card == nil {
+		card = <box style={widgets.St{Display: giode.DisplayNone}} />
+	}
+	return <stack style={widgets.St{Gap: 16, Width: -1}}>
+		{card}
+		<widgets.Card style={widgets.St{}}>
+			<widgets.Row style={widgets.St{Gap: 10}}>
+				<widgets.IconTile props={"cpu", "#34d399", 34} />
+				<stack style={widgets.St{Gap: 2}}>
+					<widgets.Text props={a.engineLabel(), theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
+					<widgets.Text props={status, theme.SizeFootnote, theme.T.Muted} />
+				</stack>
+			</widgets.Row>
+			{widgets.When(a.engine.Loaded() != "", func() widgets.El {
+				return <widgets.Button props={"eng/unload", tr("Unload model"), "", widgets.BtnSecondary, unload} />
+			})}
+		</widgets.Card>
+		{a.contextPicker(ls)}
+		<widgets.Group>
+			<widgets.ListRow props={"eng/sampling", "sliders-horizontal", "#f59e0b", tr("Sampling"), samplingSummary(ls), nil, func() { a.navigate("settings/local/sampling") }} />
+			<widgets.ListRow props={"eng/perf", "gauge", "#34d399", tr("Performance & memory"), perfSummary(ls), nil, func() { a.navigate("settings/local/perf") }} />
+		</widgets.Group>
+	</stack>
+}

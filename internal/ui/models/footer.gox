@@ -1,0 +1,17 @@
+package models
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+)
+
+func (picker *Picker) Footer() widgets.El {
+	return <widgets.Row style={{Gap: 10, Width: "fill"}}>
+		<widgets.Button props={"models/providers", i18n.T("Providers"), "key-round", widgets.BtnSecondary, func() {
+			picker.OpenProviders()
+		}} />
+		<widgets.Button props={"models/library", i18n.T("On-device"), "hard-drive", widgets.BtnSecondary, func() {
+			picker.OpenLibrary()
+		}} />
+	</widgets.Row>
+}

@@ -1,0 +1,22 @@
+package app
+
+import (
+	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/ui/media"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+// mediaCard stands for a video or audio file: a tap hands it to an app
+// that plays it.
+func (a *App) mediaCard(key, kind, src, alt, dir string) widgets.El {
+	icon, label := "play", tr("Video")
+	if kind == media.Audio {
+		icon, label = "music", tr("Audio")
+	}
+	title := firstNonEmpty(alt, lastPathElem(strings.SplitN(src, "?", 2)[0]))
+	return <widgets.ListRow props={key, icon, theme.T.Primary, title, label+" · "+tr("Opens in another app"), <widgets.Icon props={"external-link", 16, theme.T.Faint} />, func() {
+		a.openMedia(src, dir)
+	}} />
+}

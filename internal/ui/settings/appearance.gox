@@ -1,0 +1,36 @@
+package settings
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+)
+
+func (v Home) settingsAppearanceSection(swatches []widgets.El) widgets.El {
+	themeIdx := map[store.Theme]int{"system": 0, store.ThemeLight: 1, store.ThemeDark: 2}[v.Config.Theme]
+	return <stack style={widgets.St{Gap: 0, Width: -1}}>
+		<widgets.SectionLabel props={i18n.T("Appearance")} />
+		<widgets.Card style={widgets.St{Gap: 16}}>
+			<stack style={widgets.St{Gap: 8, Width: -1}}>
+				<widgets.Text props={i18n.T("Theme"), theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
+				<widgets.Segmented props={"theme", []string{i18n.T("System"), i18n.T("Light"), i18n.T("Dark")}, []string{"smartphone", "sun", "moon"}, themeIdx, func(i int) {
+					v.SetTheme([]store.Theme{"system", store.ThemeLight, store.ThemeDark}[i])
+				}} />
+			</stack>
+			<stack style={widgets.St{Gap: 10, Width: -1}}>
+				<widgets.Text props={i18n.T("Accent color"), theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
+				<row style={widgets.St{Gap: 10, Wrap: giode.WrapWrap}}>
+					{...swatches}
+				</row>
+			</stack>
+			<stack style={widgets.St{Gap: 8, Width: -1}}>
+				<widgets.Text props={i18n.T("Message text size"), theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
+				<widgets.Segmented props={"fontscale", []string{i18n.T("Small"), i18n.T("Default"), i18n.T("Large")}, nil, v.FontScaleIndex, func(i int) {
+					v.SetFontScale([]float64{0.92, 1, 1.12}[i])
+				}} />
+			</stack>
+		</widgets.Card>
+	</stack>
+}

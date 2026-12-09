@@ -1,0 +1,37 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+// openMoveToFolder lets the user pick c's folder.
+func (a *App) openMoveToFolder(c *store.Conversation) {
+	a.openSheet("movefolder", tr("Move to folder"), func() widgets.El {
+		check := func(on bool) widgets.El {
+			if on {
+				return <widgets.Icon props={"check", 18, theme.T.Primary} />
+			}
+			return nil
+		}
+		rows := []widgets.El{
+			<widgets.ListRow props={"move/none", "message-square", theme.T.Muted, tr("No folder"), tr("Show it in the main list"), check(c.Folder == ""), func() {
+				a.closeSheet()
+				a.moveToFolder(c, "")
+			}} />,
+		}
+		for _, f := range a.settings.Folders {
+			rows = append(rows, <widgets.ListRow props={"move/"+f.ID, "folder", theme.T.Primary, f.Name, "", check(c.Folder == f.ID), func() {
+				a.closeSheet()
+				a.moveToFolder(c, f.ID)
+			}} />)
+		}
+		rows = append(rows, <widgets.ListRow props={"move/new", "folder-plus", theme.T.Primary, tr("New folder…"), "", nil, func() {
+			a.openFolderName(nil, func(f *store.Folder) { a.moveToFolder(c, f.ID) })
+		}} />)
+		return <widgets.Group>
+			{...rows}
+		</widgets.Group>
+	})
+}

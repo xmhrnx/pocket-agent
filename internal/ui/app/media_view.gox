@@ -1,0 +1,36 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// chatImage shows an image from a reply, fitted to the column; a tap
+// opens it full screen.
+func (a *App) chatImage(key, src, alt, dir string) widgets.El {
+	it := a.image(src, dir)
+	a.images.mu.Lock()
+	img, err, done := it.img, it.err, it.done
+	a.images.mu.Unlock()
+	frame := widgets.St{Width: -1, MaxHeight: 420, BorderRadius: 12, Background: theme.T.Surface, BorderWidth: 1, BorderColor: theme.T.Border}
+	switch {
+	case !done:
+		frame.Height, frame.Justify, frame.Align = 160, giode.JustifyCenter, giode.AlignCenter
+		return <box style={frame}>
+			<giode.Spinner style={widgets.St{Width: 20, Height: 20, Color: theme.T.Muted}} />
+		</box>
+	case err != nil:
+		return <widgets.Row style={widgets.St{Gap: 8, Padding: giode.UniformInset(12), BorderRadius: 12, Background: theme.T.Surface, Width: -1}}>
+			<widgets.Icon props={"image", 16, theme.T.Muted} />
+			<box style={widgets.St{FlexGrow: 1}}>
+				<widgets.Text props={firstNonEmpty(alt, lastPathElem(src))+" - "+tr("couldn't load the image"), theme.SizeFootnote, theme.T.Muted} />
+			</box>
+		</widgets.Row>
+	}
+	return <widgets.Tap props={key, firstNonEmpty(alt, tr("Image")), func(giode.PressState) widgets.El {
+		return <box style={widgets.St{Width: -1, MaxHeight: 420, Justify: giode.JustifyStart}}>
+			<image props={img} style={giode.Styles{BorderRadius: 12, Fit: giode.FitContain}} />
+		</box>
+	}, func() { a.openViewer(src, dir, alt) }} />
+}

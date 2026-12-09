@@ -1,0 +1,67 @@
+package conversation
+
+import (
+	"fmt"
+
+	"github.com/mehran9675/pocket-agent/internal/tools"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+)
+
+func PlanCard(plan []tools.PlanItem, live bool) widgets.El {
+	done := 0
+	for _, p := range plan {
+		if p.Status == "completed" {
+			done++
+		}
+	}
+	var rows []widgets.El
+	for _, p := range plan {
+		var icon widgets.El
+		color := theme.T.Text2
+		switch p.Status {
+		case "completed":
+			icon = <widgets.Icon props={"circle-check", 17, theme.T.Success} />
+			color = theme.T.Muted
+		case "in_progress":
+			if live {
+				icon = <giode.Spinner style={widgets.St{Width: 15, Height: 15, Color: theme.T.Primary}} />
+			} else {
+				icon = <widgets.Icon props={"circle-dashed", 17, theme.T.Primary} />
+			}
+			color = theme.T.Text
+		default:
+			icon = <widgets.Icon props={"circle", 17, theme.T.Faint} />
+		}
+		st := widgets.TextStyle(theme.SizeFootnote, color)
+		if p.Status == "completed" {
+			st.TextDecoration = giode.TextDecorationLineThrough
+		}
+		rows = append(rows, <widgets.Row style={widgets.St{Gap: 10, Align: giode.AlignStart, Width: -1}}>
+			<box style={widgets.St{Padding: giode.Inset{Top: 1}}}>
+				{icon}
+			</box>
+			<box style={widgets.St{FlexGrow: 1}}>
+				<text props={p.Step} style={st} />
+			</box>
+		</widgets.Row>)
+	}
+	progress := float32(0)
+	if len(plan) > 0 {
+		progress = float32(done) / float32(len(plan))
+	}
+	return <widgets.Card style={widgets.St{Gap: 12}}>
+		<widgets.Row style={widgets.St{Gap: 8, Width: -1}}>
+			<widgets.Icon props={"list-todo", 16, theme.T.Primary} />
+			<widgets.Text props={i18n.T("Plan"), theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
+			<widgets.Spacer />
+			<widgets.Text props={fmt.Sprintf(i18n.T("%d of %d"), done, len(plan)), theme.SizeFootnote, theme.T.Muted} />
+		</widgets.Row>
+		<giode.Progress props={progress, widgets.St{Color: theme.T.Primary, Background: theme.T.Surface2, Height: 4}} />
+		<stack style={widgets.St{Gap: 8, Width: -1}}>
+			{...rows}
+		</stack>
+	</widgets.Card>
+}

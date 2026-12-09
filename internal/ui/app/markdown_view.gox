@@ -1,0 +1,29 @@
+package app
+
+import (
+	"fmt"
+
+	"github.com/mehran9675/pocket-agent/internal/ui/chattext"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// markdownDoc renders a document as Markdown; key identifies its chunks,
+// and relative image paths are files in dir. Put it in a SelectionArea
+// to make it selectable. Long text is rendered in separately memoized
+// chunks (see chattext.ChunkSize).
+func (a *App) markdownDoc(key, text, dir string) widgets.El {
+	size := a.textSize()
+	chunks := chattext.SplitMarkdown(text, chattext.ChunkSize)
+	if len(chunks) == 1 {
+		return a.markdownIn(key, text, size, dir)
+	}
+	kids := make([]widgets.El, len(chunks))
+	for i, chunk := range chunks {
+		ckey := fmt.Sprintf("%s/%d", key, i)
+		kids[i] = giode.Memo("md/"+ckey, func() widgets.El { return a.markdownIn(ckey, chunk, size, dir) }, chunk, size, dir)
+	}
+	return <stack style={widgets.St{Gap: 12, Width: -1}}>
+		{...kids}
+	</stack>
+}

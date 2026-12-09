@@ -1,0 +1,36 @@
+package app
+
+import (
+	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+func (a *App) openSystemPrompt(c *store.Conversation) {
+	key := "sys/" + c.ID
+	in := a.input(key, tr("e.g. You are a meticulous editor. Reply in British English."), c.System, func(i *input.Input) { i.Multiline(true) })
+	sh := a.openSheet("sysprompt", tr("Instructions for this chat"), func() widgets.El {
+		return <stack style={widgets.St{Gap: 10, Width: -1}}>
+			<widgets.Text props={tr("Replaces the default system prompt in this conversation only. Your global custom instructions and memory still apply."), theme.SizeFootnote, theme.T.Muted} />
+			<box style={widgets.St{Width: -1, MinHeight: 140}}>
+				{in}
+			</box>
+		</stack>
+	})
+	sh.footer = func() widgets.El {
+		return <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+			<widgets.Button props={"sys/clear", tr("Reset"), "", widgets.BtnGhost, func() { in.SetText("") }} />
+			<widgets.Spacer />
+			<widgets.Button props={"sys/save", tr("Save"), "", widgets.BtnPrimary, func() {
+				c.System = strings.TrimSpace(in.Text())
+				a.st.SaveConversation(c)
+				a.closeSheet()
+				a.toast(giode.ToastSuccess, tr("Instructions saved"))
+			}} />
+		</widgets.Row>
+	}
+}

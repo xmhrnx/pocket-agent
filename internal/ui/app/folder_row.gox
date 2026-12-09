@@ -1,0 +1,37 @@
+package app
+
+import (
+	"strconv"
+
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// folderRow is a folder in the sidebar: a tap opens or closes it, a long
+// press or right click opens its menu.
+func (s *sidebarView) folderRow(f *store.Folder, n int) widgets.El {
+	a := s.a
+	return <widgets.TapAlt props={"side/folder/"+f.ID, f.Name, func(st giode.PressState) widgets.El {
+		chev := "chevron-down"
+		if f.Collapsed {
+			chev = "chevron-right"
+		}
+		more := <widgets.Text props={strconv.Itoa(n), theme.SizeCaption, theme.T.Faint} />
+		if st.Hovered {
+			more = <widgets.IconButton props={"side/folder/more/"+f.ID, "ellipsis", tr("Folder options"), 16, theme.T.Muted, func() { a.openFolderMenu(f) }} />
+		}
+		return <widgets.Row style={widgets.St{Gap: 10, Padding: giode.Inset{Left: 12, Right: 8, Top: 4, Bottom: 4}, MinHeight: 38, BorderRadius: 10, Background: widgets.HoverBg(st, "transparent"), Width: -1}}>
+			<widgets.Icon props={"folder", 15, theme.T.Primary} />
+			<box style={widgets.St{FlexGrow: 1}}>
+				<widgets.Line props={f.Name, theme.SizeCallout, theme.T.Text2, giode.FontWeightMedium} />
+			</box>
+			{more}
+			<widgets.Icon props={chev, 14, theme.T.Faint} />
+		</widgets.Row>
+	}, func() {
+		f.Collapsed = !f.Collapsed
+		a.saveSettings()
+	}, func() { a.openFolderMenu(f) }} />
+}

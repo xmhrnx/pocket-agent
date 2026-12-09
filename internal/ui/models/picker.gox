@@ -1,0 +1,37 @@
+package models
+
+import (
+	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+// modelList is the model sheet's body: on-device models, then each
+// enabled provider's, filtered by query.
+func (picker *Picker) View(query string) widgets.El {
+	q := strings.ToLower(strings.TrimSpace(query))
+	cur := picker.Current()
+	search := picker.Search
+	kids := []widgets.El{modelPickerSearch(search)}
+	modelRow := func(ref store.ModelRef, name, sub string, badges ...widgets.El) widgets.El {
+		return picker.modelPickerRow(ref, ref == cur, name, sub, badges)
+	}
+	if picker.provider != "" {
+		if p := picker.Settings.Provider(picker.provider); p != nil {
+			return picker.providerModels(p, q, kids, modelRow)
+		}
+		picker.provider = ""
+	}
+
+	kids = append(kids, picker.localModelSection(q, modelRow)...)
+	for _, p := range picker.Settings.Providers {
+		if p.Enabled {
+			kids = append(kids, picker.providerSection(p, q, cur, modelRow)...)
+		}
+	}
+	if len(picker.Settings.Providers) == 0 {
+		kids = append(kids, <widgets.Gap props={0, 8} />, picker.modelPickerNoProviders())
+	}
+	return modelPickerList(kids)
+}

@@ -1,0 +1,86 @@
+package app
+
+import (
+	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (s *sidebarView) conversationList() widgets.El {
+	a := s.a
+	q := strings.ToLower(strings.TrimSpace(s.search.Text()))
+	var kids []widgets.El
+	header := func(label string, trail widgets.El) widgets.El {
+		if trail == nil {
+			trail = <box style={widgets.St{}} />
+		}
+		return <widgets.Row style={widgets.St{Width: -1, Padding: giode.Inset{Left: 12, Right: 4, Top: 14, Bottom: 4}}}>
+			<box style={widgets.St{FlexGrow: 1}}>
+				<widgets.Text props={label, theme.SizeCaption, theme.T.Muted, giode.FontWeightSemiBold} />
+			</box>
+			{trail}
+		</widgets.Row>
+	}
+
+	// Folders first, unless searching: then every match is listed by date.
+	inFolder := map[string]bool{}
+	if q == "" {
+		for _, f := range a.settings.Folders {
+			inFolder[f.ID] = true
+		}
+		kids = append(kids, header(tr("Folders"), <widgets.IconButton props={"side/newfolder", "folder-plus", tr("New folder"), 16, theme.T.Muted, func() { a.openFolderName(nil, nil) }} />))
+		for _, f := range a.settings.Folders {
+			var chats []*store.Conversation
+			for _, c := range a.convs {
+				if c.Folder == f.ID {
+					chats = append(chats, c)
+				}
+			}
+			kids = append(kids, s.folderRow(f, len(chats)))
+			if !f.Collapsed {
+				for _, c := range chats {
+					kids = append(kids, <box style={widgets.St{Width: -1, Padding: giode.Inset{Left: 16}}}>
+						{s.convRow(c)}
+					</box>)
+				}
+			}
+		}
+	}
+
+	last := ""
+	count := 0
+	for _, c := range a.convs {
+		if q != "" && !strings.Contains(strings.ToLower(c.Title), q) && !strings.Contains(strings.ToLower(c.Preview()), q) {
+			continue
+		}
+		if inFolder[c.Folder] {
+			count++
+			continue
+		}
+		bucket := dayBucket(c.Updated)
+		if c.Pinned {
+			bucket = tr("Pinned")
+		}
+		if bucket != last {
+			last = bucket
+			kids = append(kids, header(bucket, nil))
+		}
+		kids = append(kids, s.convRow(c))
+		count++
+	}
+	if count == 0 {
+		msg := tr("Your conversations will appear here.")
+		if q != "" {
+			msg = tr("No conversations match “{query}”.", "query", q)
+		}
+		kids = append(kids, <box style={widgets.St{Padding: giode.UniformInset(16)}}>
+			<widgets.Text props={msg, theme.SizeFootnote, theme.T.Muted} />
+		</box>)
+	}
+	return <stack style={widgets.St{Width: -1, Padding: giode.Inset{Left: 8, Right: 8, Bottom: 12}}}>
+		{...kids}
+	</stack>
+}

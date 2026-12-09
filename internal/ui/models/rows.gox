@@ -1,0 +1,9 @@
+package models
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func modelPickerRows(rows []widgets.El) widgets.El {
+	return <stack style={{Gap: 2, Width: "fill"}}>{...rows}</stack>
+}

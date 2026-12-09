@@ -1,0 +1,48 @@
+package models
+
+import (
+	"sort"
+
+	"github.com/mehran9675/pocket-agent/internal/llm"
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+)
+
+// providerModels is the picker's page for one provider: every model,
+// searchable, favorites first.
+func (picker *Picker) providerModels(p *store.ProviderConfig, q string, kids []widgets.El, row modelRowFunc) widgets.El {
+	pre, _ := llm.PresetByID(p.Preset)
+	models := p.Models
+	if len(models) == 0 {
+		models = pre.Models
+	}
+	pinned := map[string]bool{}
+	for _, id := range p.Pinned {
+		pinned[id] = true
+	}
+	ordered := append([]llm.ModelInfo(nil), models...)
+	sort.SliceStable(ordered, func(i, j int) bool { return pinned[ordered[i].ID] && !pinned[ordered[j].ID] })
+	kids = append([]widgets.El{picker.modelPickerProviderHeader(p, len(models))}, kids...)
+	var rows []widgets.El
+	for _, m := range ordered {
+		name := modelName(m)
+		if !Matches(q, name, m.ID) {
+			continue
+		}
+		var bs []widgets.El
+		if pinned[m.ID] {
+			bs = append(bs, <widgets.Icon props={"star", 14, theme.T.Warning} />)
+		}
+		rows = append(rows, row(store.ModelRef{Provider: p.ID, Model: m.ID}, name, modelSubtitle(m, name), bs...))
+	}
+	if len(rows) == 0 {
+		rows = append(rows, <box style={widgets.St{Padding: giode.SymmetricInset(12, 8)}}>
+			<widgets.Text props={i18n.T("No models match."), theme.SizeFootnote, theme.T.Muted} />
+		</box>)
+	}
+	kids = append(kids, modelPickerRows(rows))
+	return modelPickerList(kids)
+}

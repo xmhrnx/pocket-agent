@@ -2,8 +2,8 @@
 // with -w, wraps them in tr(...). It is a helper for translating the
 // UI: review its report before writing. Edit GOX strings in the .gox sources.
 //
-//	go run ./scripts/i18nwrap internal/ui/*.go        # report
-//	go run ./scripts/i18nwrap -w internal/ui/*.go     # rewrite
+//	go run ./scripts/i18nwrap internal/ui/app/*.go        # report
+//	go run ./scripts/i18nwrap -w internal/ui/app/*.go     # rewrite
 package main
 
 import (

@@ -1,0 +1,11 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func (c *composer) chipView() widgets.El {
+	return <widgets.Row style={widgets.St{Gap: 6}}>
+		{...c.chipEls}
+	</widgets.Row>
+}

@@ -1,0 +1,24 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+// openFolderMenu offers a folder's actions.
+func (a *App) openFolderMenu(f *store.Folder) {
+	a.openSheet("foldermenu", f.Name, func() widgets.El {
+		return <stack style={widgets.St{Gap: 12, Width: -1}}>
+			<widgets.Group>
+				<widgets.ListRow props={"fm/rename", "pencil", theme.T.Primary, tr("Rename"), "", nil, func() { a.openFolderName(f, nil) }} />
+			</widgets.Group>
+			<widgets.Group>
+				<widgets.ListRow props={"fm/delete", "trash-2", theme.T.Danger, tr("Delete folder"), tr("Its conversations move back to the list"), nil, func() {
+					a.closeSheet()
+					a.ask(tr("Delete “{name}”?", "name", f.Name), tr("The folder is removed; its conversations stay, in the main list."), tr("Delete folder"), true, func() { a.deleteFolder(f) })
+				}} />
+			</widgets.Group>
+		</stack>
+	})
+}

@@ -1,0 +1,9 @@
+package models
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func modelPickerList(children []widgets.El) widgets.El {
+	return <stack style={{Gap: 6, Width: "fill"}}>{...children}</stack>
+}

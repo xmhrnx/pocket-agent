@@ -1,0 +1,62 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (s *sidebarView) convRow(c *store.Conversation) widgets.El {
+	a := s.a
+	active := a.current == c && a.route == ""
+	running := a.isRunning(c)
+	row := <widgets.TapAlt props={"side/conv/"+c.ID, c.Title, func(st giode.PressState) widgets.El {
+		base := "transparent"
+		if isMobile() {
+			base = theme.T.Sidebar // opaque over the swipe actions
+		}
+		bg := widgets.HoverBg(st, base)
+		if active {
+			bg = theme.T.Hover
+		}
+		icon := "message-square"
+		color := theme.T.Muted
+		switch c.Mode {
+		case store.ModeAgent:
+			icon = "bot"
+			if ag := a.agentByID(c.AgentID); ag != nil {
+				icon, color = ag.Icon, ag.Color
+			}
+		case store.ModeResearch:
+			icon, color = "telescope", "#38bdf8"
+		case store.ModeChat:
+		}
+		var trail widgets.El
+		switch {
+		case running:
+			trail = <giode.Spinner style={widgets.St{Width: 14, Height: 14, Color: theme.T.Primary}} />
+		case active || st.Hovered:
+			trail = <widgets.IconButton props={"side/conv/more/"+c.ID, "ellipsis", tr("Options"), 16, theme.T.Muted, func() { a.openConversationMenu(c) }} />
+		case c.Pinned:
+			trail = <widgets.Icon props={"pin", 13, theme.T.Faint} />
+		default:
+			trail = <box style={widgets.St{}} />
+		}
+		fg := theme.T.Text2
+		if active {
+			fg = theme.T.Text
+		}
+		return <widgets.Row style={widgets.St{Gap: 10, Padding: giode.Inset{Left: 12, Right: 4, Top: 4, Bottom: 4}, MinHeight: 38, BorderRadius: 10, Background: bg, Width: -1}}>
+			<widgets.Icon props={icon, 15, color} />
+			<box style={widgets.St{FlexGrow: 1}}>
+				<widgets.Line props={c.Title, theme.SizeCallout, fg} />
+			</box>
+			{trail}
+		</widgets.Row>
+	}, func() { a.openConversation(c) }, func() { a.openConversationMenu(c) }} />
+	if !isMobile() {
+		return row
+	}
+	return s.swipeRow(c, row)
+}

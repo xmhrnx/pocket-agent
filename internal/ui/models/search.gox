@@ -1,0 +1,9 @@
+package models
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func modelPickerSearch(search widgets.El) widgets.El {
+	return <box style={{Width: "fill", Padding: "0 0 4 0"}}>{search}</box>
+}

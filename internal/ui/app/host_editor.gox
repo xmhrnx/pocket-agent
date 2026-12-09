@@ -1,0 +1,98 @@
+package app
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/term"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+// hostEditor adds or edits a saved SSH host.
+func (a *App) hostEditor(id string, compact bool) widgets.El {
+	creating := id == "new"
+	h := store.SSHHost{UseKey: a.sshPublicKey() != ""}
+	if !creating {
+		if found := a.settings.SSHHost(id); found != nil {
+			h = *found
+		}
+	}
+	k := "host/" + id + "/"
+	name := a.input(k+"name", tr("Name, e.g. Home server"), h.Name)
+	addr := a.input(k+"addr", tr("Address, e.g. 192.168.1.20 or example.com"), h.Addr, func(i *input.Input) { i.Keyboard(giode.KeyboardURL) })
+	port := a.input(k+"port", "22", portText(h.Port), func(i *input.Input) { i.Keyboard(giode.KeyboardNumeric) })
+	user := a.input(k+"user", tr("User name"), h.User)
+	pass := a.input(k+"pass", tr("Password (optional with a key)"), "", func(i *input.Input) { i.Password(true) })
+	useKey := a.hostUseKey(k, h.UseKey)
+	save := func() {
+		h.Name = strings.TrimSpace(name.Text())
+		h.Addr = strings.TrimSpace(addr.Text())
+		h.User = strings.TrimSpace(user.Text())
+		h.Port, _ = strconv.Atoi(strings.TrimSpace(port.Text()))
+		h.UseKey = *useKey
+		if h.Addr == "" || h.User == "" {
+			a.toast(giode.ToastWarning, tr("Enter the address and user name"))
+			return
+		}
+		if h.Name == "" {
+			h.Name = h.User + "@" + h.Addr
+		}
+		if creating {
+			h.ID = store.NewID()
+			a.settings.SSHHosts = append(a.settings.SSHHosts, h)
+		} else if found := a.settings.SSHHost(id); found != nil {
+			*found = h
+		}
+		if p := pass.Text(); p != "" {
+			if err := a.st.SetSecret("ssh/"+h.ID, []byte(p)); err != nil {
+				a.toast(giode.ToastError, err.Error())
+			}
+		}
+		a.saveSettings()
+		for _, f := range []string{"name", "addr", "port", "user", "pass", "key"} {
+			a.dropInput(k + f)
+		}
+		delete(a.hostKeys, k)
+		a.back()
+	}
+	kids := []widgets.El{
+		<widgets.Card style={widgets.St{Gap: 12}}>
+			{name}
+			{addr}
+			{port}
+			{user}
+			{pass}
+			<widgets.ListRow props={k+"usekey", "key-round", "#f59e0b", tr("Sign in with this device's SSH key"), tr("Set it up in the Terminal page"),
+				<widgets.Toggle props={k+"usekey/t", *useKey, func(v bool) { *useKey = v }} />, nil} />
+		</widgets.Card>,
+		<widgets.Button props={k+"save", ifStr(creating, tr("Add host"), tr("Save")), "check", widgets.BtnPrimary, save} />,
+	}
+	if !creating {
+		kids = append(kids,
+			<widgets.Button props={k+"forget", tr("Forget its key fingerprint"), "rotate-ccw", widgets.BtnSecondary, func() {
+				a.knownHosts().Forget(term.Host{Addr: h.Addr, Port: h.Port}.Address())
+				a.toast(giode.ToastSuccess, tr("You'll be asked to check its key on the next connection"))
+			}} />,
+			<widgets.Button props={k+"delete", tr("Remove host"), "trash-2", widgets.BtnDanger, func() {
+				a.ask(tr("Remove {name}?", "name", h.Name), tr("Its saved password is deleted from this device."), tr("Remove"), true, func() {
+					for i, x := range a.settings.SSHHosts {
+						if x.ID == h.ID {
+							a.settings.SSHHosts = append(a.settings.SSHHosts[:i], a.settings.SSHHosts[i+1:]...)
+							break
+						}
+					}
+					_ = a.st.SetSecret("ssh/"+h.ID, nil)
+					a.saveSettings()
+					a.back()
+				})
+			}} />)
+	}
+	return a.pageScaffold("terminal/host/"+id, ifStr(creating, tr("Add a host"), h.Name), compact, nil, func() widgets.El {
+		return <stack style={widgets.St{Gap: 14, Width: -1}}>
+			{...kids}
+		</stack>
+	})
+}

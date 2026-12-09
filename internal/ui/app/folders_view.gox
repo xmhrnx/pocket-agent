@@ -1,0 +1,50 @@
+package app
+
+import (
+	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+// openFolderName asks for a folder's name: a new folder when f is nil,
+// which done receives.
+func (a *App) openFolderName(f *store.Folder, done func(*store.Folder)) {
+	title, init, key := tr("New folder"), "", "folder/new"
+	if f != nil {
+		title, init, key = tr("Rename folder"), f.Name, "folder/rename/"+f.ID
+	}
+	in := a.input(key, tr("Folder name"), init)
+	in.SetText(init)
+	save := func() {
+		name := strings.TrimSpace(in.Text())
+		if name == "" {
+			return
+		}
+		if f == nil {
+			f = &store.Folder{ID: store.NewID(), Name: name}
+			a.settings.Folders = append(a.settings.Folders, f)
+		} else {
+			f.Name = name
+		}
+		a.saveSettings()
+		a.closeSheet()
+		if done != nil {
+			done(f)
+		}
+	}
+	in.Submit(func(string) { save() })
+	sh := a.openSheet("foldername", title, func() widgets.El {
+		return <stack style={widgets.St{Gap: 14, Width: -1}}>
+			{in}
+		</stack>
+	})
+	sh.footer = func() widgets.El {
+		return <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+			<widgets.Spacer />
+			<widgets.Button props={"folder/cancel", tr("Cancel"), "", widgets.BtnSecondary, a.closeSheet} />
+			<widgets.Button props={"folder/save", ifStr(f == nil, tr("Create"), tr("Save")), "", widgets.BtnPrimary, save} />
+		</widgets.Row>
+	}
+	in.Focus()
+}

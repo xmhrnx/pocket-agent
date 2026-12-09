@@ -1,0 +1,28 @@
+package app
+
+import (
+	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/agent"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func (a *App) promptsBody() widgets.El {
+	var rows []widgets.El
+	for _, d := range agent.PromptDefs {
+		id := string(d.ID)
+		sub := tr("Default")
+		if strings.TrimSpace(a.settings.Prompts[id]) != "" {
+			sub = tr("Customized")
+		}
+		rows = append(rows, <widgets.ListRow props={"prompt/"+id, "square-terminal", "#a78bfa", tr(d.Title), sub, nil, func() { a.navigate("settings/prompt/" + id) }} />)
+	}
+	return <stack style={widgets.St{Gap: 16, Width: -1}}>
+		<widgets.Text props={tr("The instructions Pocket Agent gives models behind the scenes. Rewrite them to change how it answers, works and researches; each can go back to its default."), theme.SizeFootnote, theme.T.Muted} />
+		<widgets.Group>
+			{...rows}
+		</widgets.Group>
+		<widgets.Text props={tr("Agents' own instructions are edited with each agent; custom instructions and per-chat instructions are added on top."), theme.SizeFootnote, theme.T.Muted} />
+	</stack>
+}

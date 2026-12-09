@@ -3,10 +3,9 @@ package widgets
 import (
 	"strings"
 
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/ui/components/dropdown"
-
-	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 )
 
 // SelectRow is a labeled dropdown kept under key; it opens as a bottom

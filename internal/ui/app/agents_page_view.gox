@@ -1,0 +1,27 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/agents"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func (a *App) agentsPage(compact bool) widgets.El {
+	return a.pageScaffold("agents", tr("Agents"), compact,
+		<widgets.Button props={"agents/new", ifStr(compact, tr("New"), tr("New agent")), "plus", widgets.BtnPrimary, func() {
+			ag := &store.Agent{
+				ID: store.NewID(), Name: tr("New agent"), Icon: "bot", Color: agentColors[len(a.agents)%len(agentColors)],
+				Description:  tr("Describe what this agent is for."),
+				Instructions: tr("You are a capable autonomous agent. Plan with update_plan, use your tools, and finish with a clear summary."),
+				Tools:        []string{"update_plan", "web_search", "fetch_url", "run_javascript", "write_file", "read_file", "list_files"},
+			}
+			a.agents = append(a.agents, ag)
+			a.st.SaveAgents(a.agents)
+			a.navigate("agents/edit/" + ag.ID)
+		}} />,
+		func() widgets.El {
+			return agents.List(a.agents,
+				func(id string) { a.navigate("agents/edit/" + id) },
+				func(id string) { a.newChat(store.ModeAgent, id) })
+		})
+}

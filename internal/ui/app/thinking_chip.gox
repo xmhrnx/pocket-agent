@@ -1,0 +1,17 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/llm"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+// thinkingChip is the composer's thinking control, shown for reasoning
+// models.
+func (a *App) thinkingChip(compact bool) widgets.El {
+	t := a.thinking()
+	label := tr(t.Label())
+	if !compact {
+		label = tr("Thinking: {level}", "level", label)
+	}
+	return <widgets.Chip props={"composer/think", label, "brain", t != llm.ThinkingAuto, a.openThinkingSheet} />
+}

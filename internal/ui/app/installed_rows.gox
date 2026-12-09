@@ -1,0 +1,42 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/local"
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/tools"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// installedRows lists the installed models.
+func (a *App) installedRows(inst []local.Installed) []widgets.El {
+	var rows []widgets.El
+	for _, m := range inst {
+		ref := store.ModelRef{Provider: store.LocalProviderID, Model: m.File}
+		var use widgets.El
+		if a.settings.DefaultModel == ref {
+			use = <widgets.Badge props={tr("Default"), theme.T.PrimaryText, theme.T.PrimarySoft} />
+		} else {
+			use = <widgets.Button props={"lib/use/"+m.File, tr("Use"), "", widgets.BtnSecondary, func() {
+				a.settings.DefaultModel = ref
+				a.draft.model = ref
+				if a.current != nil {
+					a.current.Model = ref
+				}
+				a.saveSettings()
+				a.toast(giode.ToastSuccess, tr("{name} is now the default", "name", m.Name))
+			}} />
+		}
+		rows = append(rows, <widgets.Row style={widgets.St{Gap: 12, Padding: giode.SymmetricInset(12, 10), Width: -1}}>
+			<widgets.IconTile props={"cpu", "#34d399", 34} />
+			<stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
+				<widgets.Line props={m.Name, theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
+				<widgets.Line props={tools.HumanBytes(m.Size)+" · "+m.File, theme.SizeCaption, theme.T.Muted} />
+			</stack>
+			{use}
+			<widgets.IconButton props={"lib/rm/"+m.File, "trash-2", tr("Delete model"), 16, theme.T.Muted, func() { a.askDeleteModel(m, ref) }} />
+		</widgets.Row>)
+	}
+	return rows
+}

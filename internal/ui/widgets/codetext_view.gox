@@ -2,10 +2,8 @@ package widgets
 
 import (
 	"gioui.org/unit"
-
-	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
-
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // CodeText renders selectable monospace text with 4-column tab stops.

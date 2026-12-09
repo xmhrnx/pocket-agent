@@ -1,0 +1,32 @@
+package conversation
+
+import (
+	"fmt"
+
+	"github.com/mehran9675/pocket-agent/internal/ui/chattext"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// PlainText renders long plain text in separately memoized chunks
+// (see chattext.ChunkSize), optionally selectable.
+func PlainText(key, text string, st widgets.St, selectable bool) widgets.El {
+	chunks := chattext.SplitPlain(text, chattext.ChunkSize)
+	render := func(i int, s string) widgets.El {
+		t := <text props={s} style={st} />
+		if selectable {
+			t = t.Selectable(fmt.Sprintf("%s/%d", key, i))
+		}
+		return t
+	}
+	if len(chunks) == 1 {
+		return render(0, text)
+	}
+	kids := make([]widgets.El, len(chunks))
+	for i, chunk := range chunks {
+		kids[i] = giode.Memo(fmt.Sprintf("txt/%s/%d", key, i), func() widgets.El { return render(i, chunk) }, chunk)
+	}
+	return <stack style={widgets.St{Width: -1}}>
+		{...kids}
+	</stack>
+}

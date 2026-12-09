@@ -1,0 +1,12 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func (a *App) libraryPage(compact bool) widgets.El {
+	return a.pageScaffold("library", tr("On-device models"), compact,
+		<widgets.IconButton props={"lib/engine", "sliders-horizontal", tr("Engine settings"), 19, theme.T.Text2, func() { a.navigate("settings/local") }} />,
+		a.libraryBody)
+}

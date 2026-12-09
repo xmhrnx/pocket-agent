@@ -1,0 +1,118 @@
+package app
+
+import (
+	"fmt"
+
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/conversation"
+	"github.com/mehran9675/pocket-agent/internal/ui/media"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// assistantRows lays a reply out as rows for the message list: cards,
+// each tool group, and long text and thinking in chunks, so only the
+// parts on screen are laid out (see widgets.VirtualColumn).
+func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) []msgRow {
+	running := a.isRunning(c)
+	// state changes with anything that may change a non-text row.
+	state := fmt.Sprint(m.Version, last, running, a.expandedSig(m), a.loadingLLM != "", a.textEnv())
+	var rows []msgRow
+	// Only the reply's own text can be selected; add wraps interface
+	// rows (cards, statuses, the footer) to keep them out.
+	addText := func(key, token string, build func() widgets.El) {
+		rows = append(rows, msgRow{Key: m.ID + "/" + key, Token: token, Gap: 12, Build: build})
+	}
+	add := func(key, token string, build func() widgets.El) {
+		addText(key, token, func() widgets.El { return <widgets.Unselectable>
+			{build()}
+		</widgets.Unselectable> })
+	}
+	if m.Compacted {
+		add("compacted", state, func() widgets.El {
+			return <widgets.Row style={widgets.St{Gap: 6}}>
+				<widgets.Icon props={"layers", 13, theme.T.Faint} />
+				<widgets.Text props={tr("Earlier messages were summarized to save context"), theme.SizeFootnote, theme.T.Faint} />
+			</widgets.Row>
+		})
+	}
+	if m.Research != nil {
+		add("research", state, func() widgets.El { return a.researchCard(m) })
+	}
+	if len(m.Plan) > 0 {
+		add("plan", state, func() widgets.El { return conversation.PlanCard(m.Plan, m.Streaming) })
+	}
+	size := a.textSize()
+	env := a.textEnv()
+	// Files that text names are in the conversation's workspace.
+	dir := ""
+	if c.Mode == store.ModeAgent {
+		dir = a.st.Workspace(c.ID)
+	}
+	// Group consecutive tool calls so a burst of searches reads as one
+	// step.
+	for i := 0; i < len(m.Blocks); i++ {
+		b := m.Blocks[i]
+		switch b.Kind {
+		case store.BlockReasoning:
+			a.reasoningRows(m, i, b.Text, m.Streaming && i == len(m.Blocks)-1, add, addText)
+		case store.BlockText:
+			// Images, video and audio on lines of their own show as
+			// media.
+			for _, part := range a.textParts(m.ID, i, b.Text) {
+				key := part.key
+				switch part.Kind {
+				case "":
+					addText(key, part.token+env, func() widgets.El { return a.markdownIn(m.ID+"/"+key, part.Text, size, dir) })
+				case media.Image:
+					it := a.image(part.Source, dir)
+					add(key, part.Source+it.state(&a.images), func() widgets.El { return a.chatImage(m.ID+"/"+key, part.Source, part.Alt, dir) })
+				default:
+					add(key, part.Source, func() widgets.El { return a.mediaCard(m.ID+"/"+key, part.Kind, part.Source, part.Alt, dir) })
+				}
+			}
+		case store.BlockTool:
+			start := i
+			var group []*store.ToolRun
+			for ; i < len(m.Blocks) && m.Blocks[i].Kind == store.BlockTool; i++ {
+				group = append(group, m.Blocks[i].Tool)
+			}
+			i--
+			add(fmt.Sprintf("tools%d", start), state, func() widgets.El { return a.toolGroup(c, m, group) })
+		}
+	}
+	if m.Streaming && (len(m.Blocks) == 0 || m.Blocks[len(m.Blocks)-1].Kind == store.BlockTool) && m.Research == nil && !awaitingApproval(m) {
+		label := tr("Thinking")
+		if a.loadingLLM != "" {
+			label = tr("Loading model into memory")
+		}
+		add("spinner", label, func() widgets.El {
+			return <widgets.Row style={widgets.St{Gap: 10, Padding: giode.Inset{Top: 2}}}>
+				<giode.Spinner style={widgets.St{Width: 16, Height: 16, Color: theme.T.Primary}} />
+				<widgets.Text props={label, theme.SizeCallout, theme.T.Muted} />
+			</widgets.Row>
+		})
+	}
+	if files := m.Files(); len(files) > 0 && !m.Streaming {
+		add("files", state, func() widgets.El { return a.filesCard(c, files) })
+	}
+	if srcs := m.Sources(); len(srcs) > 0 && !m.Streaming {
+		add("sources", state, func() widgets.El { return a.sourcesRow(m.ID, srcs) })
+	}
+	if m.Error != "" {
+		add("error", state, func() widgets.El { return a.replyError(c, m, last, running) })
+	}
+	if m.Stopped {
+		add("stopped", state, func() widgets.El {
+			return <widgets.Row style={widgets.St{Gap: 6}}>
+				<widgets.Icon props={"square", 13, theme.T.Faint} />
+				<widgets.Text props={tr("Stopped"), theme.SizeFootnote, theme.T.Faint} />
+			</widgets.Row>
+		})
+	}
+	if !m.Streaming {
+		add("footer", state, func() widgets.El { return a.messageFooter(c, m, last) })
+	}
+	return rows
+}

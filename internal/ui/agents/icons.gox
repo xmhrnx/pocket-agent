@@ -1,0 +1,25 @@
+package agents
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// Icons builds choices for the agent editor.
+func Icons(k string, ag *store.Agent, choices []string, save func()) []widgets.El {
+	var icons []widgets.El
+	for _, ic := range choices {
+		icons = append(icons, <widgets.Tap props={k+"icon/"+ic, ic, func(s giode.PressState) widgets.El {
+			border := "transparent"
+			if ag.Icon == ic {
+				border = ag.Color
+			}
+			return <box style={widgets.St{Width: 40, Height: 40, BorderRadius: 12, BorderWidth: 2, BorderColor: border, Background: widgets.HoverBg(s, theme.T.Surface2), Align: giode.AlignCenter, Justify: giode.JustifyCenter}}>
+				<widgets.Icon props={ic, 20, ag.Color} />
+			</box>
+		}, func() { ag.Icon = ic; save() }} />)
+	}
+	return icons
+}

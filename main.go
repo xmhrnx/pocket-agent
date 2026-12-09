@@ -20,7 +20,7 @@ import (
 	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/pocket-agent/internal/store"
-	"github.com/mehran9675/pocket-agent/internal/ui"
+	ui "github.com/mehran9675/pocket-agent/internal/ui/app"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 )
 

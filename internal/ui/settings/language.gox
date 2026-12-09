@@ -1,0 +1,13 @@
+package settings
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+)
+
+func (v Home) settingsLanguageSection() widgets.El {
+	return <widgets.Group>
+		<widgets.ListRow props={"s/language", "globe", theme.T.Primary, i18n.T("Language"), v.Language, nil, v.SelectLanguage} />
+	</widgets.Group>
+}

@@ -1,0 +1,68 @@
+package models
+
+import (
+	"sort"
+
+	"github.com/mehran9675/pocket-agent/internal/llm"
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+)
+
+// providerSection lists p's models matching q, favorites first; without
+// a search, long lists are cut short with a link to the rest.
+func (picker *Picker) providerSection(p *store.ProviderConfig, q string, cur store.ModelRef, row modelRowFunc) []widgets.El {
+	pre, _ := llm.PresetByID(p.Preset)
+	models := p.Models
+	if len(models) == 0 {
+		models = pre.Models
+	}
+	pinned := map[string]bool{}
+	for _, id := range p.Pinned {
+		pinned[id] = true
+	}
+	ordered := append([]llm.ModelInfo(nil), models...)
+	sort.SliceStable(ordered, func(i, j int) bool { return pinned[ordered[i].ID] && !pinned[ordered[j].ID] })
+	var rows []widgets.El
+	shown := 0
+	for _, m := range ordered {
+		name := modelName(m)
+		if !Matches(q, name, m.ID, p.Name) {
+			continue
+		}
+		if q == "" && shown >= pickerPreview && !pinned[m.ID] && cur.Model != m.ID {
+			continue
+		}
+		shown++
+		var bs []widgets.El
+		if pinned[m.ID] {
+			bs = append(bs, <widgets.Icon props={"star", 14, theme.T.Warning} />)
+		}
+		rows = append(rows, row(store.ModelRef{Provider: p.ID, Model: m.ID}, name, modelSubtitle(m, name), bs...))
+	}
+	if len(rows) == 0 && q != "" {
+		return nil
+	}
+	status := ""
+	if picker.Refreshing[p.ID] {
+		status = i18n.T("Loading…")
+	}
+	// The rest of a long list is on the provider's own page.
+	if len(models) > len(rows) {
+		id := p.ID
+		rows = append(rows, <widgets.ListRow props={"models/all/"+id, "list-checks", theme.T.Muted, i18n.N("See all {n} models", len(models)), "", nil, func() {
+			picker.provider = id
+		}} />)
+	}
+	if len(rows) == 0 {
+		rows = append(rows, <box style={widgets.St{Padding: giode.SymmetricInset(12, 8)}}>
+			<widgets.Text props={i18n.T("No models yet - check the provider's settings."), theme.SizeFootnote, theme.T.Muted} />
+		</box>)
+	}
+	return []widgets.El{
+		providerHeader(ProviderIcon(p.Preset), ProviderColor(p.Preset), p.Name, status),
+		modelPickerRows(rows),
+	}
+}

@@ -1,0 +1,35 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (a *App) imageViewer(compact bool) widgets.El {
+	v := a.viewer
+	it := a.image(v.src, v.dir)
+	a.images.mu.Lock()
+	img, file := it.img, it.file
+	a.images.mu.Unlock()
+	actions := <widgets.Row style={widgets.St{Gap: 2}}>
+		{widgets.When(file != "", func() widgets.El {
+			return <widgets.IconButton props={"viewer/share", "share", tr("Share"), 18, theme.T.Text2, func() { a.shareFile(file, mimeOf(file)) }} />
+		})}
+	</widgets.Row>
+	return a.pageScaffold("viewer", firstNonEmpty(v.alt, tr("Image")), compact, actions, func() widgets.El {
+		if img == nil {
+			return <box style={widgets.St{Width: -1, Height: 200, Justify: giode.JustifyCenter, Align: giode.AlignCenter}}>
+				<giode.Spinner style={widgets.St{Width: 22, Height: 22, Color: theme.T.Muted}} />
+			</box>
+		}
+		if a.viewerZoom == nil {
+			a.viewerZoom = giode.Zoomable(func() giode.Element {
+				return <image props={img} style={giode.Styles{Width: -1}} />
+			}).Limits(1, 8)
+		}
+		return <box style={widgets.St{Width: -1, Height: 560}}>
+			{a.viewerZoom}
+		</box>
+	})
+}

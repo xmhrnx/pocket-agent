@@ -1,0 +1,44 @@
+package conversation
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
+)
+
+// ResearchQueries are the rows for the research's searches, each with
+// its state.
+func ResearchQueries(r *store.Research, finished bool) []widgets.El {
+	var qs []widgets.El
+	for _, q := range r.Queries {
+		var icon widgets.El
+		switch q.Status {
+		case "done":
+			icon = <widgets.Icon props={"check", 14, theme.T.Success} />
+		case "failed":
+			icon = <widgets.Icon props={"circle-x", 14, theme.T.Danger} />
+		case "pending":
+			icon = <widgets.Icon props={"circle", 14, theme.T.Faint} />
+		default:
+			if finished {
+				icon = <widgets.Icon props={"circle", 14, theme.T.Faint} />
+			} else {
+				icon = <giode.Spinner style={widgets.St{Width: 13, Height: 13, Color: "#38bdf8"}} />
+			}
+		}
+		detail := ""
+		if q.Found > 0 {
+			detail = i18n.N("{n} read", q.Read)
+		}
+		qs = append(qs, <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+			{icon}
+			<box style={widgets.St{FlexGrow: 1}}>
+				<widgets.Line props={q.Query, theme.SizeFootnote, theme.T.Text2} />
+			</box>
+			<widgets.Text props={detail, theme.SizeCaption, theme.T.Faint} />
+		</widgets.Row>)
+	}
+	return qs
+}

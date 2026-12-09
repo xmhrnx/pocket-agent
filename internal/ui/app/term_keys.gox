@@ -1,0 +1,60 @@
+package app
+
+import (
+	"fmt"
+
+	gkey "gioui.org/io/key"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/terminal"
+)
+
+// termKeys are the keys phone keyboards lack; Ctrl shows the usual
+// Ctrl combinations in their place.
+func (a *App) termKeys(tab *termTab) widgets.El {
+	t := tab.t
+	press := func(name gkey.Name) func() {
+		return func() {
+			t.Send(terminal.EncodeKey(gkey.Event{Name: name, State: gkey.Press}, t.Emulator().Modes()))
+			t.Focus()
+		}
+	}
+	send := func(s string) func() {
+		return func() {
+			t.Send([]byte(s))
+			t.Focus()
+		}
+	}
+	keys := []widgets.El{<widgets.Chip props={"tk/ctrl", "Ctrl", "", tab.ctrl, func() { tab.ctrl = !tab.ctrl }} />}
+	if tab.ctrl {
+		for _, c := range "CDZLRAEUWK" {
+			keys = append(keys, <widgets.Chip props={fmt.Sprintf("tk/c%c", c), fmt.Sprintf("^%c", c), "", false, func() {
+				send(string(c & 0x1f))()
+				tab.ctrl = false
+			}} />)
+		}
+	} else {
+		keys = append(keys,
+			<widgets.Chip props={"tk/esc", "Esc", "", false, send("\x1b")} />,
+			<widgets.Chip props={"tk/tab", "Tab", "", false, send("\t")} />,
+			<widgets.Chip props={"tk/up", "↑", "", false, press(gkey.NameUpArrow)} />,
+			<widgets.Chip props={"tk/down", "↓", "", false, press(gkey.NameDownArrow)} />,
+			<widgets.Chip props={"tk/left", "←", "", false, press(gkey.NameLeftArrow)} />,
+			<widgets.Chip props={"tk/right", "→", "", false, press(gkey.NameRightArrow)} />,
+			<widgets.Chip props={"tk/home", "Home", "", false, press(gkey.NameHome)} />,
+			<widgets.Chip props={"tk/end", "End", "", false, press(gkey.NameEnd)} />,
+			<widgets.Chip props={"tk/pgup", "PgUp", "", false, press(gkey.NamePageUp)} />,
+			<widgets.Chip props={"tk/pgdn", "PgDn", "", false, press(gkey.NamePageDown)} />)
+		for _, s := range []string{"|", "/", "-", "~", "$", "&", ">", "*"} {
+			keys = append(keys, <widgets.Chip props={"tk/"+s, s, "", false, send(s)} />)
+		}
+	}
+	sc := a.hscroll("term/keys", func() widgets.El { return <widgets.Row style={widgets.St{Gap: 6}}>
+		{...keys}
+	</widgets.Row> })
+	return <widgets.Unselectable>
+		<box style={widgets.St{Width: -1, Padding: giode.SymmetricInset(8, 6)}}>
+			{sc}
+		</box>
+	</widgets.Unselectable>
+}

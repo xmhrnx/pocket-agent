@@ -1,0 +1,21 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// listView lays out the message list. Text across messages selects as
+// one, like a web page.
+func (v *chatView) listView() widgets.El {
+	v.rows = v.messageRows()
+	if v.jumpToBottom {
+		v.jumpToBottom = false
+		v.list.ScrollToBottom()
+	}
+	return <giode.SelectionArea props={"chat/"+v.a.current.ID}>
+		<box style={widgets.St{Width: -1, FlexGrow: 1, FlexDirection: giode.FlexDirectionColumn}}>
+			{v.list}
+		</box>
+	</giode.SelectionArea>
+}

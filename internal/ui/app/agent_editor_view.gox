@@ -1,0 +1,16 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/agents"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func (a *App) agentEditor(id string, compact bool) widgets.El {
+	ag := a.agentByID(id)
+	if ag == nil {
+		return a.agentsPage(compact)
+	}
+	return a.pageScaffold("agentedit/"+id, agents.Name(ag), compact,
+		<widgets.Button props={"agentedit/save/"+id, tr("Save"), "check", widgets.BtnPrimary, func() { a.saveAgent(ag) }} />,
+		func() widgets.El { return a.agentEditorBody(ag) })
+}
