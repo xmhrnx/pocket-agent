@@ -8,7 +8,7 @@ import (
 // space and paint over the window while open.
 func (a *App) overlays() widgets.El {
 	return <box style={widgets.St{}}>
-		{a.sheetView()}
-		{a.confirmView()}
-	</box>
+		       {a.sheetView()}
+		       {a.confirmView()}
+	       </box>
 }

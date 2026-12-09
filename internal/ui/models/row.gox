@@ -14,17 +14,17 @@ func (picker *Picker) modelPickerRow(ref store.ModelRef, selected bool, name, su
 			bg = theme.T.PrimarySoft
 		}
 		return <widgets.Row style={{Gap: 10, Padding: "10 12", BorderRadius: 12, Background: bg, Width: "fill"}}>
-			<stack style={{Gap: 2, FlexGrow: 1}}>
-				<widgets.Line props={name, theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
-				<visible if={sub != ""}>
-					<widgets.Line props={sub, theme.SizeCaption, theme.T.Muted} />
-				</visible>
-			</stack>
-			{...badges}
-			<visible if={selected}>
-				<widgets.Icon props={"check", 18, theme.T.Primary} />
-			</visible>
-		</widgets.Row>
+			       <stack style={{Gap: 2, FlexGrow: 1}}>
+				       <widgets.Line props={name, theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
+				       <visible if={sub != ""}>
+					       <widgets.Line props={sub, theme.SizeCaption, theme.T.Muted} />
+				       </visible>
+			       </stack>
+			       {...badges}
+			       <visible if={selected}>
+				       <widgets.Icon props={"check", 18, theme.T.Primary} />
+			       </visible>
+		       </widgets.Row>
 	}, func() {
 		picker.Choose(ref)
 	})

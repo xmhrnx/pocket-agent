@@ -8,7 +8,7 @@ import (
 
 func stat(label, value string) widgets.El {
 	return <stack style={widgets.St{Gap: 2}}>
-		<widgets.Text props={label, theme.SizeCaption, theme.T.Muted} />
-		<widgets.Text props={value, theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
-	</stack>
+		       <widgets.Text props={label, theme.SizeCaption, theme.T.Muted} />
+		       <widgets.Text props={value, theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
+	       </stack>
 }

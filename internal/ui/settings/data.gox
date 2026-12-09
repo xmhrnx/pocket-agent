@@ -8,10 +8,10 @@ import (
 
 func (v Home) settingsDataSection() widgets.El {
 	return <stack style={widgets.St{Gap: 0, Width: -1}}>
-		<widgets.SectionLabel props={i18n.T("Data")} />
-		<widgets.Group>
-			<widgets.ListRow props={"s/exportall", "download", "#34d399", i18n.T("Export all conversations"), i18n.T("Save everything as one Markdown file"), nil, v.Export} />
-			<widgets.ListRow props={"s/deleteall", "trash-2", theme.T.Danger, i18n.T("Delete all conversations"), i18n.T("Removes chats, attachments and agent files"), nil, v.DeleteAll} />
-		</widgets.Group>
-	</stack>
+		       <widgets.SectionLabel props={i18n.T("Data")} />
+		       <widgets.Group>
+			       <widgets.ListRow props={"s/exportall", "download", "#34d399", i18n.T("Export all conversations"), i18n.T("Save everything as one Markdown file"), nil, v.Export} />
+			       <widgets.ListRow props={"s/deleteall", "trash-2", theme.T.Danger, i18n.T("Delete all conversations"), i18n.T("Removes chats, attachments and agent files"), nil, v.DeleteAll} />
+		       </widgets.Group>
+	       </stack>
 }

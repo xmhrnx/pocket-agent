@@ -18,19 +18,19 @@ func (a *App) libraryBody() widgets.El {
 	}
 	inst := a.models.Installed()
 	header := <widgets.Card style={widgets.St{Gap: 12, BackgroundGradient: giode.Linear(135, theme.Tint("#34d399", 0.12), theme.T.Surface), BorderColor: theme.Tint("#34d399", 0.3)}}>
-		<widgets.Row style={widgets.St{Gap: 12, Width: -1}}>
-			<widgets.IconTile props={"shield-check", "#34d399", 40} />
-			<stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
-				<widgets.Text props={tr("Private by design"), theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold} />
-				<widgets.Text props={ifStr(isMobile(), tr("On-device models run entirely on this device. Nothing you type leaves it, and they work offline."), tr("On-device models run entirely on this computer. Nothing you type leaves it, and they work offline.")), theme.SizeFootnote, theme.T.Text2} />
-			</stack>
-		</widgets.Row>
-		<widgets.Row style={widgets.St{Gap: 16}}>
-			{stat(tr("RAM"), ram)}
-			{stat(tr("Engine"), a.engineLabel())}
-			{stat(tr("Installed"), strconv.Itoa(len(inst)))}
-		</widgets.Row>
-	</widgets.Card>
+		          <widgets.Row style={widgets.St{Gap: 12, Width: -1}}>
+			          <widgets.IconTile props={"shield-check", "#34d399", 40} />
+			          <stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
+				          <widgets.Text props={tr("Private by design"), theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold} />
+				          <widgets.Text props={ifStr(isMobile(), tr("On-device models run entirely on this device. Nothing you type leaves it, and they work offline."), tr("On-device models run entirely on this computer. Nothing you type leaves it, and they work offline.")), theme.SizeFootnote, theme.T.Text2} />
+			          </stack>
+		          </widgets.Row>
+		          <widgets.Row style={widgets.St{Gap: 16}}>
+			          {stat(tr("RAM"), ram)}
+			          {stat(tr("Engine"), a.engineLabel())}
+			          {stat(tr("Installed"), strconv.Itoa(len(inst)))}
+		          </widgets.Row>
+	          </widgets.Card>
 	kids = append(kids, header)
 	if card := a.engineCard(); card != nil {
 		kids = append(kids, card)
@@ -39,19 +39,19 @@ func (a *App) libraryBody() widgets.El {
 	dls := a.models.Downloads()
 	if len(dls) > 0 {
 		kids = append(kids, <stack style={widgets.St{Gap: 0, Width: -1}}>
-			<widgets.SectionLabel props={tr("Downloading")} />
-			<widgets.Card style={widgets.St{Padding: giode.UniformInset(0), Gap: 0}}>
-				{...a.downloadRows(dls)}
-			</widgets.Card>
-		</stack>)
+			                    <widgets.SectionLabel props={tr("Downloading")} />
+			                    <widgets.Card style={widgets.St{Padding: giode.UniformInset(0), Gap: 0}}>
+				                    {...a.downloadRows(dls)}
+			                    </widgets.Card>
+		                    </stack>)
 	}
 	if len(inst) > 0 {
 		kids = append(kids, <stack style={widgets.St{Gap: 0, Width: -1}}>
-			<widgets.SectionLabel props={tr("Installed")} />
-			<widgets.Card style={widgets.St{Padding: giode.UniformInset(0), Gap: 0}}>
-				{...a.installedRows(inst)}
-			</widgets.Card>
-		</stack>)
+			                    <widgets.SectionLabel props={tr("Installed")} />
+			                    <widgets.Card style={widgets.St{Padding: giode.UniformInset(0), Gap: 0}}>
+				                    {...a.installedRows(inst)}
+			                    </widgets.Card>
+		                    </stack>)
 	}
 
 	// Catalog
@@ -64,19 +64,19 @@ func (a *App) libraryBody() widgets.El {
 		cards = append(cards, a.catalogCard(m, installed[m.File], dls))
 	}
 	kids = append(kids, <stack style={widgets.St{Gap: 0, Width: -1}}>
-		<widgets.SectionLabel props={tr("Recommended for mobile")} />
-		<stack style={widgets.St{Gap: 10, Width: -1}}>
-			{...cards}
-		</stack>
-	</stack>)
+		                    <widgets.SectionLabel props={tr("Recommended for mobile")} />
+		                    <stack style={widgets.St{Gap: 10, Width: -1}}>
+			                    {...cards}
+		                    </stack>
+	                    </stack>)
 
 	// Hugging Face
 	kids = append(kids, <stack style={widgets.St{Gap: 0, Width: -1}}>
-		<widgets.SectionLabel props={tr("More models")} />
-		{a.hfSearch()}
-	</stack>)
+		                    <widgets.SectionLabel props={tr("More models")} />
+		                    {a.hfSearch()}
+	                    </stack>)
 	kids = append(kids, <widgets.Button props={"lib/import", tr("Import a GGUF file"), "upload", widgets.BtnSecondary, a.importModel, widgets.St{Width: -1}} />)
 	return <stack style={widgets.St{Gap: 18, Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

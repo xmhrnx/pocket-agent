@@ -35,29 +35,31 @@ func (a *App) providerModelList(id string, cfg *store.ProviderConfig) widgets.El
 			color = theme.T.Warning
 		}
 		rows = append(rows, <widgets.Row style={widgets.St{Gap: 10, Padding: giode.Inset{Left: 14, Right: 6, Top: 4, Bottom: 4}, Width: -1}}>
-			<stack style={widgets.St{Gap: 1, FlexGrow: 1}}>
-				<widgets.Line props={firstNonEmpty(m.Name, m.ID), theme.SizeCallout, theme.T.Text} />
-				{widgets.When(m.Name != "" && m.Name != m.ID, func() widgets.El { return <widgets.Line props={m.ID, theme.SizeCaption, theme.T.Muted} /> })}
-			</stack>
-			<widgets.IconButton props={"pin/"+id+"/"+m.ID, "star", tr("Favorite"), 17, color, func() {
-				if pinned[m.ID] {
-					cfg.Pinned = slices.DeleteFunc(cfg.Pinned, func(p string) bool { return p == m.ID })
-				} else {
-					cfg.Pinned = append(cfg.Pinned, m.ID)
-				}
-				a.saveSettings()
-			}} />
-		</widgets.Row>)
+			                    <stack style={widgets.St{Gap: 1, FlexGrow: 1}}>
+				                    <widgets.Line props={firstNonEmpty(m.Name, m.ID), theme.SizeCallout, theme.T.Text} />
+				                    {widgets.When(m.Name != "" && m.Name != m.ID, func() widgets.El { return <widgets.Line props={m.ID, theme.SizeCaption, theme.T.Muted} /> })}
+			                    </stack>
+			                    <widgets.IconButton props={"pin/"+id+"/"+m.ID, "star", tr("Favorite"), 17, color, func() {
+				                    if pinned[m.ID] {
+					                    cfg.Pinned = slices.DeleteFunc(cfg.Pinned, func(p string) bool { return p == m.ID })
+				                    } else {
+					                    cfg.Pinned = append(cfg.Pinned, m.ID)
+				                    }
+				                    a.saveSettings()
+			                    }} />
+		                    </widgets.Row>)
 	}
 	return <stack style={widgets.St{Gap: 0, Width: -1}}>
-		<widgets.SectionLabel props={fmt.Sprintf(tr("Models · %d"), len(cfg.Models))} />
-		<widgets.Text props={tr("Star models to keep them at the top of the picker."), theme.SizeCaption, theme.T.Muted} />
-		<widgets.Gap props={0, 8} />
-		{search}
-		<widgets.Gap props={0, 8} />
-		{widgets.When(len(rows) == 0, func() widgets.El { return <widgets.Text props={tr("No models match."), theme.SizeFootnote, theme.T.Muted} /> })}
-		{widgets.When(len(rows) > 0, func() widgets.El { return <widgets.Card style={widgets.St{Padding: giode.UniformInset(4), Gap: 0}}>
-			{...rows}
-		</widgets.Card> })}
-	</stack>
+		       <widgets.SectionLabel props={fmt.Sprintf(tr("Models · %d"), len(cfg.Models))} />
+		       <widgets.Text props={tr("Star models to keep them at the top of the picker."), theme.SizeCaption, theme.T.Muted} />
+		       <widgets.Gap props={0, 8} />
+		       {search}
+		       <widgets.Gap props={0, 8} />
+		       {widgets.When(len(rows) == 0, func() widgets.El { return <widgets.Text props={tr("No models match."), theme.SizeFootnote, theme.T.Muted} /> })}
+		       {widgets.When(len(rows) > 0, func() widgets.El {
+			       return <widgets.Card style={widgets.St{Padding: giode.UniformInset(4), Gap: 0}}>
+				              {...rows}
+			              </widgets.Card>
+		       })}
+	       </stack>
 }

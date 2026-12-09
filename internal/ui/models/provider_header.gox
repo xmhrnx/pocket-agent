@@ -10,9 +10,9 @@ import (
 
 func providerHeader(icon, color, name, status string) widgets.El {
 	return <widgets.Row style={widgets.St{Gap: 8, Width: -1, Padding: giode.Inset{Left: 4, Top: 12, Bottom: 4}}}>
-		<widgets.Icon props={icon, 14, color} />
-		<widgets.Text props={strings.ToUpper(name), theme.SizeMicro, theme.T.Muted, giode.FontWeightSemiBold} />
-		<widgets.Spacer />
-		<widgets.Text props={status, theme.SizeCaption, theme.T.Faint} />
-	</widgets.Row>
+		       <widgets.Icon props={icon, 14, color} />
+		       <widgets.Text props={strings.ToUpper(name), theme.SizeMicro, theme.T.Muted, giode.FontWeightSemiBold} />
+		       <widgets.Spacer />
+		       <widgets.Text props={status, theme.SizeCaption, theme.T.Faint} />
+	       </widgets.Row>
 }

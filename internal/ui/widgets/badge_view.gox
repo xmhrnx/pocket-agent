@@ -8,6 +8,6 @@ import (
 // Badge is a small static label.
 func Badge(label, fg, bg string) El {
 	return <box style={St{Padding: giode.SymmetricInset(7, 2), BorderRadius: 6, Background: bg}}>
-		{Text(label, theme.SizeMicro, fg, giode.FontWeightMedium)}
-	</box>
+		       {Text(label, theme.SizeMicro, fg, giode.FontWeightMedium)}
+	       </box>
 }

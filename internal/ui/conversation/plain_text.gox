@@ -27,6 +27,6 @@ func PlainText(key, text string, st widgets.St, selectable bool) widgets.El {
 		kids[i] = giode.Memo(fmt.Sprintf("txt/%s/%d", key, i), func() widgets.El { return render(i, chunk) }, chunk)
 	}
 	return <stack style={widgets.St{Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

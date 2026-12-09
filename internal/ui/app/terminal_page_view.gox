@@ -25,18 +25,18 @@ func (a *App) terminalPage(compact bool) widgets.El {
 					}
 				}
 				rows = append(rows, <widgets.ListRow props={fmt.Sprintf("term/open/%d", tab.id), "square-terminal", "#34d399", tab.title, sub,
-					<widgets.IconButton props={fmt.Sprintf("term/close/%d", tab.id), "x", tr("Close"), 16, theme.T.Muted, func() { a.closeTerm(tab) }} />,
-					func() {
-						a.navigate(fmt.Sprintf("terminal/session/%d", tab.id))
-						tab.t.Focus()
-					}} />)
+					                    <widgets.IconButton props={fmt.Sprintf("term/close/%d", tab.id), "x", tr("Close"), 16, theme.T.Muted, func() { a.closeTerm(tab) }} />,
+					                    func() {
+						                    a.navigate(fmt.Sprintf("terminal/session/%d", tab.id))
+						                    tab.t.Focus()
+					                    }} />)
 			}
 			kids = append(kids, <stack style={widgets.St{Gap: 0, Width: -1}}>
-				<widgets.SectionLabel props={tr("Open sessions")} />
-				<widgets.Group>
-					{...rows}
-				</widgets.Group>
-			</stack>)
+				                    <widgets.SectionLabel props={tr("Open sessions")} />
+				                    <widgets.Group>
+					                    {...rows}
+				                    </widgets.Group>
+			                    </stack>)
 		}
 		var rows []widgets.El
 		if term.LocalShell {
@@ -44,22 +44,22 @@ func (a *App) terminalPage(compact bool) widgets.El {
 		}
 		for _, h := range a.settings.SSHHosts {
 			rows = append(rows, <widgets.ListRow props={"term/host/"+h.ID, "server", "#38bdf8", h.Name, h.User+"@"+h.Addr+portSuffix(h.Port),
-				<widgets.IconButton props={"term/edit/"+h.ID, "pencil", tr("Edit"), 16, theme.T.Muted, func() { a.navigate("terminal/host/" + h.ID) }} />,
-				func() { a.connectHost(h) }} />)
+				                    <widgets.IconButton props={"term/edit/"+h.ID, "pencil", tr("Edit"), 16, theme.T.Muted, func() { a.navigate("terminal/host/" + h.ID) }} />,
+				                    func() { a.connectHost(h) }} />)
 		}
 		if len(rows) == 0 {
 			rows = append(rows, <widgets.ListRow props={"term/first", "plus", theme.T.Primary, tr("Add a host"), tr("A computer or server to reach over SSH"), nil, func() { a.navigate("terminal/host/new") }} />)
 		}
 		kids = append(kids, <stack style={widgets.St{Gap: 0, Width: -1}}>
-			<widgets.SectionLabel props={tr("Connect")} />
-			<widgets.Group>
-				{...rows}
-			</widgets.Group>
-		</stack>)
+			                    <widgets.SectionLabel props={tr("Connect")} />
+			                    <widgets.Group>
+				                    {...rows}
+			                    </widgets.Group>
+		                    </stack>)
 		kids = append(kids, a.sshKeyCard())
 		kids = append(kids, <widgets.Text props={tr("Agents can run commands on these hosts with the SSH tool, after asking you."), theme.SizeFootnote, theme.T.Muted} />)
 		return <stack style={widgets.St{Gap: 18, Width: -1}}>
-			{...kids}
-		</stack>
+			       {...kids}
+		       </stack>
 	})
 }

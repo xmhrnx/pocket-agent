@@ -8,6 +8,6 @@ import (
 
 func (v Home) settingsLanguageSection() widgets.El {
 	return <widgets.Group>
-		<widgets.ListRow props={"s/language", "globe", theme.T.Primary, i18n.T("Language"), v.Language, nil, v.SelectLanguage} />
-	</widgets.Group>
+		       <widgets.ListRow props={"s/language", "globe", theme.T.Primary, i18n.T("Language"), v.Language, nil, v.SelectLanguage} />
+	       </widgets.Group>
 }

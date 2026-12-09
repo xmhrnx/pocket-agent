@@ -23,14 +23,14 @@ func (a *App) fileViewer(spec string, compact bool) widgets.El {
 	}
 	full := filepath.Join(a.st.Workspace(convID), filepath.FromSlash(rel))
 	actions := <widgets.Row style={widgets.St{Gap: 2}}>
-		<widgets.IconButton props={"fv/copy", "copy", tr("Copy"), 18, theme.T.Text2, func() {
-			if b, err := os.ReadFile(full); err == nil {
-				a.copyText(string(b))
-			}
-		}} />
-		<widgets.IconButton props={"fv/open", "external-link", tr("Open in another app"), 18, theme.T.Text2, func() { a.openFile(full) }} />
-		<widgets.IconButton props={"fv/share", "share", tr("Share"), 18, theme.T.Text2, func() { a.shareFile(full, mimeOf(rel)) }} />
-	</widgets.Row>
+		           <widgets.IconButton props={"fv/copy", "copy", tr("Copy"), 18, theme.T.Text2, func() {
+			           if b, err := os.ReadFile(full); err == nil {
+				           a.copyText(string(b))
+			           }
+		           }} />
+		           <widgets.IconButton props={"fv/open", "external-link", tr("Open in another app"), 18, theme.T.Text2, func() { a.openFile(full) }} />
+		           <widgets.IconButton props={"fv/share", "share", tr("Share"), 18, theme.T.Text2, func() { a.shareFile(full, mimeOf(rel)) }} />
+	           </widgets.Row>
 	return a.pageScaffold("file/"+spec, lastPathElem(rel), compact, actions, func() widgets.El {
 		switch kind := media.Kind(rel); kind {
 		case media.Image:
@@ -46,17 +46,17 @@ func (a *App) fileViewer(spec string, compact bool) widgets.El {
 		var body widgets.El
 		if strings.HasSuffix(strings.ToLower(rel), ".md") {
 			dir := filepath.Dir(full)
-			body = <giode.SelectionArea props={"file/"+spec}>
-				{a.markdownDoc("file/"+spec, v.text, dir)}
-			</giode.SelectionArea>
+			body = <giode.SelectionArea props={"file/" + spec}>
+				       {a.markdownDoc("file/"+spec, v.text, dir)}
+			       </giode.SelectionArea>
 		} else {
 			body = <box style={widgets.St{Width: -1, Padding: giode.UniformInset(14), BorderRadius: 12, Background: theme.T.CodeBg, BorderWidth: 1, BorderColor: theme.T.CodeBorder}}>
-				<widgets.CodeText props={"file/"+spec, v.text, 13, theme.T.Text} />
-			</box>
+				       <widgets.CodeText props={"file/"+spec, v.text, 13, theme.T.Text} />
+			       </box>
 		}
 		return <stack style={widgets.St{Gap: 14, Width: -1}}>
-			<widgets.Text props={info, theme.SizeCaption, theme.T.Muted} />
-			{body}
-		</stack>
+			       <widgets.Text props={info, theme.SizeCaption, theme.T.Muted} />
+			       {body}
+		       </stack>
 	})
 }

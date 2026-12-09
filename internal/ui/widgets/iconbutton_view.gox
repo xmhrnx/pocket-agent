@@ -7,14 +7,14 @@ import (
 // IconButton is a borderless icon button with a hover/press plate.
 func IconButton(key, icon, label string, size int, color string, onClick func()) El {
 	return <Tap props={key, label, func(s giode.PressState) El {
-		pad := max((size*2-size)/2, 6)
-		return <box style={St{
-			Padding:      giode.UniformInset(pad),
-			BorderRadius: 10,
-			Background:   HoverBg(s, "transparent"),
-			Align:        giode.AlignCenter, Justify: giode.JustifyCenter,
-		}}>
-			{Icon(icon, size, color)}
-		</box>
-	}, onClick} />
+		       pad := max((size*2-size)/2, 6)
+		       return <box style={St{
+			              Padding:      giode.UniformInset(pad),
+			              BorderRadius: 10,
+			              Background:   HoverBg(s, "transparent"),
+			              Align:        giode.AlignCenter, Justify: giode.JustifyCenter,
+		              }}>
+			              {Icon(icon, size, color)}
+		              </box>
+	       }, onClick} />
 }

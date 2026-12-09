@@ -33,12 +33,12 @@ func ResearchQueries(r *store.Research, finished bool) []widgets.El {
 			detail = i18n.N("{n} read", q.Read)
 		}
 		qs = append(qs, <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
-			{icon}
-			<box style={widgets.St{FlexGrow: 1}}>
-				<widgets.Line props={q.Query, theme.SizeFootnote, theme.T.Text2} />
-			</box>
-			<widgets.Text props={detail, theme.SizeCaption, theme.T.Faint} />
-		</widgets.Row>)
+			                {icon}
+			                <box style={widgets.St{FlexGrow: 1}}>
+				                <widgets.Line props={q.Query, theme.SizeFootnote, theme.T.Text2} />
+			                </box>
+			                <widgets.Text props={detail, theme.SizeCaption, theme.T.Faint} />
+		                </widgets.Row>)
 	}
 	return qs
 }

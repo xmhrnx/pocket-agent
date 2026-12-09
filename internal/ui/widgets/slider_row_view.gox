@@ -38,6 +38,6 @@ func SliderRow(key, label, hint string, value, lo, hi, step float64, format func
 		kids = append(kids, Text(hint, theme.SizeCaption, theme.T.Muted))
 	}
 	return <stack style={St{Gap: 6, Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

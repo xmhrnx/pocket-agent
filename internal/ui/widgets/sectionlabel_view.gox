@@ -10,6 +10,6 @@ import (
 // SectionLabel is a small caps heading above grouped content.
 func SectionLabel(s string) El {
 	return <box style={St{Padding: giode.Inset{Left: 4, Bottom: 6, Top: 4}}}>
-		<text props={strings.ToUpper(s)} style={St{FontSize: theme.SizeMicro, Color: theme.T.Muted, FontWeight: giode.FontWeightSemiBold}} />
-	</box>
+		       <text props={strings.ToUpper(s)} style={St{FontSize: theme.SizeMicro, Color: theme.T.Muted, FontWeight: giode.FontWeightSemiBold}} />
+	       </box>
 }

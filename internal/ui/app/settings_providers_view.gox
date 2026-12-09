@@ -19,15 +19,15 @@ func (a *App) providersBody() widgets.El {
 				sub = trn("Connected · {n} models", len(cfg.Models))
 			}
 			trail = <widgets.Row style={widgets.St{Gap: 8}}>
-				<widgets.Dot props={theme.T.Success, 8} />
-				<widgets.Icon props={"chevron-right", 18, theme.T.Faint} />
-			</widgets.Row>
+				        <widgets.Dot props={theme.T.Success, 8} />
+				        <widgets.Icon props={"chevron-right", 18, theme.T.Faint} />
+			        </widgets.Row>
 		} else if pre.LAN {
 			sub = tr("Runs on a computer on your network")
 		}
 		groups[pre.Group] = append(groups[pre.Group], <widgets.ListRow props={"prov/"+pre.ID, models.ProviderIcon(pre.ID), models.ProviderColor(pre.ID), pre.Name, sub, trail, func() {
-			a.navigate("settings/provider/" + pre.ID)
-		}} />)
+			                                              a.navigate("settings/provider/" + pre.ID)
+		                                              }} />)
 	}
 	kids := []widgets.El{
 		<widgets.Text props={tr("Bring your own API keys. Keys stay in this device's secure storage and are sent only to the provider they belong to."), theme.SizeFootnote, theme.T.Muted} />,
@@ -39,11 +39,11 @@ func (a *App) providersBody() widgets.El {
 	} {
 		if rows := groups[g.id]; len(rows) > 0 {
 			kids = append(kids, <widgets.SectionLabel props={g.title} />, <widgets.Group>
-				{...rows}
-			</widgets.Group>)
+				                                                              {...rows}
+			                                                              </widgets.Group>)
 		}
 	}
 	return <stack style={widgets.St{Gap: 10, Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

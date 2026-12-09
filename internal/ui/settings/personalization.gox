@@ -11,13 +11,13 @@ func (v Home) settingsPersonalizationSection() widgets.El {
 		instructions = i18n.T("On")
 	}
 	return <stack style={widgets.St{Gap: 0, Width: -1}}>
-		<widgets.SectionLabel props={i18n.T("Personalization")} />
-		<widgets.Group>
-			<widgets.ListRow props={"s/instructions", "pen-line", "#f59e0b", i18n.T("Custom instructions"), instructions, nil, func() { v.Navigate("settings/instructions") }} />
-			<widgets.ListRow props={"s/prompts", "square-terminal", "#a78bfa", i18n.T("System prompts"), i18n.T("How models are instructed"), nil, func() { v.Navigate("settings/prompts") }} />
-			<widgets.ListRow props={"s/compression", "layers", "#38bdf8", i18n.T("Context compression"), v.CompressionSummary, nil, func() { v.Navigate("settings/compression") }} />
-			<widgets.ListRow props={"s/memory", "brain", "#f59e0b", i18n.T("Memory"), i18n.N("{n} memories", v.MemoryCount), nil, func() { v.Navigate("settings/memory") }} />
-			<widgets.ListRow props={"s/reasoning", "lightbulb", "#f59e0b", i18n.T("Show thinking"), i18n.T("Display reasoning from models that think"), <widgets.Toggle props={"t/reasoning", v.Config.ShowReasoning, v.SetReasoning} />, nil} />
-		</widgets.Group>
-	</stack>
+		       <widgets.SectionLabel props={i18n.T("Personalization")} />
+		       <widgets.Group>
+			       <widgets.ListRow props={"s/instructions", "pen-line", "#f59e0b", i18n.T("Custom instructions"), instructions, nil, func() { v.Navigate("settings/instructions") }} />
+			       <widgets.ListRow props={"s/prompts", "square-terminal", "#a78bfa", i18n.T("System prompts"), i18n.T("How models are instructed"), nil, func() { v.Navigate("settings/prompts") }} />
+			       <widgets.ListRow props={"s/compression", "layers", "#38bdf8", i18n.T("Context compression"), v.CompressionSummary, nil, func() { v.Navigate("settings/compression") }} />
+			       <widgets.ListRow props={"s/memory", "brain", "#f59e0b", i18n.T("Memory"), i18n.N("{n} memories", v.MemoryCount), nil, func() { v.Navigate("settings/memory") }} />
+			       <widgets.ListRow props={"s/reasoning", "lightbulb", "#f59e0b", i18n.T("Show thinking"), i18n.T("Display reasoning from models that think"), <widgets.Toggle props={"t/reasoning", v.Config.ShowReasoning, v.SetReasoning} />, nil} />
+		       </widgets.Group>
+	       </stack>
 }

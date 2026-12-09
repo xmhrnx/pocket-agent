@@ -28,9 +28,9 @@ func (a *App) openDepthSheet() {
 	}
 	a.openSheet("depth", tr("Research depth"), func() widgets.El {
 		return <widgets.Group>
-			{depthRow(store.DepthQuick, tr("Quick"), tr("4 questions · 1 round · a few minutes"))}
-			{depthRow(store.DepthStandard, tr("Standard"), tr("6 questions · up to 3 rounds · about 20 sources"))}
-			{depthRow(store.DepthDeep, tr("Deep"), tr("8 questions · up to 5 rounds · 40+ sources and a long report"))}
-		</widgets.Group>
+			       {depthRow(store.DepthQuick, tr("Quick"), tr("4 questions · 1 round · a few minutes"))}
+			       {depthRow(store.DepthStandard, tr("Standard"), tr("6 questions · up to 3 rounds · about 20 sources"))}
+			       {depthRow(store.DepthDeep, tr("Deep"), tr("8 questions · up to 5 rounds · 40+ sources and a long report"))}
+		       </widgets.Group>
 	})
 }

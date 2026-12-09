@@ -40,8 +40,8 @@ func (a *App) researchCard(m *store.Message) widgets.El {
 			color, fg = theme.T.Primary, theme.T.OnPrimary
 		}
 		steps = append(steps, <box style={widgets.St{FlexGrow: 1, Padding: giode.SymmetricInset(0, 5), BorderRadius: 8, Background: color, Justify: giode.JustifyCenter}}>
-			<widgets.Text props={ph.label, theme.SizeCaption, fg, giode.FontWeightMedium} />
-		</box>)
+			                      <widgets.Text props={ph.label, theme.SizeCaption, fg, giode.FontWeightMedium} />
+		                      </box>)
 	}
 	status := map[store.ResearchPhase]string{
 		store.PhasePlanning: tr("Planning the research"), store.PhaseSearching: tr("Searching the web"),
@@ -55,38 +55,38 @@ func (a *App) researchCard(m *store.Message) widgets.El {
 	}
 	summary := trn("{n} sources", len(r.Sources)) + " · " + trn("{n} notes", r.Notes) + " · " + format.Duration(elapsed.Round(time.Second))
 	head := <widgets.Tap props={key, tr("Research progress"), func(giode.PressState) widgets.El {
-		var lead widgets.El = <giode.Spinner style={widgets.St{Width: 18, Height: 18, Color: "#38bdf8"}} />
-		if finished {
-			lead = <widgets.IconTile props={"telescope", "#38bdf8", 30} />
-		}
-		chev := "chevron-down"
-		if open {
-			chev = "chevron-up"
-		}
-		return <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
-			{lead}
-			<stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
-				<widgets.Text props={status, theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
-				<widgets.Line props={summary, theme.SizeFootnote, theme.T.Muted} />
-			</stack>
-			{widgets.When(finished, func() widgets.El { return <widgets.Icon props={chev, 16, theme.T.Faint} /> })}
-		</widgets.Row>
-	}, func() { a.expanded[key] = !a.expanded[key] }} />
+		        var lead widgets.El = <giode.Spinner style={widgets.St{Width: 18, Height: 18, Color: "#38bdf8"}} />
+		        if finished {
+			        lead = <widgets.IconTile props={"telescope", "#38bdf8", 30} />
+		        }
+		        chev := "chevron-down"
+		        if open {
+			        chev = "chevron-up"
+		        }
+		        return <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+			               {lead}
+			               <stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
+				               <widgets.Text props={status, theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
+				               <widgets.Line props={summary, theme.SizeFootnote, theme.T.Muted} />
+			               </stack>
+			               {widgets.When(finished, func() widgets.El { return <widgets.Icon props={chev, 16, theme.T.Faint} /> })}
+		               </widgets.Row>
+	        }, func() { a.expanded[key] = !a.expanded[key] }} />
 	kids := []widgets.El{head}
 	if open {
 		kids = append(kids, <widgets.Row style={widgets.St{Gap: 4, Width: -1}}>
-			{...steps}
-		</widgets.Row>)
+			                    {...steps}
+		                    </widgets.Row>)
 		if r.Goal != "" {
 			kids = append(kids, <widgets.Text props={r.Goal, theme.SizeFootnote, theme.T.Text2} />)
 		}
 		if qs := conversation.ResearchQueries(r, finished); len(qs) > 0 {
 			kids = append(kids, <stack style={widgets.St{Gap: 7, Width: -1, Padding: giode.Inset{Top: 2}}}>
-				{...qs}
-			</stack>)
+				                    {...qs}
+			                    </stack>)
 		}
 	}
 	return <widgets.Card style={widgets.St{Gap: 12, BorderColor: theme.Tint("#38bdf8", 0.25)}}>
-		{...kids}
-	</widgets.Card>
+		       {...kids}
+	       </widgets.Card>
 }

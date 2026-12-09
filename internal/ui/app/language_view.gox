@@ -12,9 +12,9 @@ func (a *App) openLanguageSheet() {
 			check = <widgets.Icon props={"check", 18, theme.T.Primary} />
 		}
 		return <widgets.ListRow props={"lang/"+ifStr(code == "", "system", code), "globe", theme.T.Primary, name, sub, check, func() {
-			a.closeSheet()
-			a.setLanguage(code)
-		}} />
+			       a.closeSheet()
+			       a.setLanguage(code)
+		       }} />
 	}
 	a.openSheet("language", tr("Language"), func() widgets.El {
 		rows := []widgets.El{row("", tr("System"), tr("Follow the device's language"))}
@@ -22,7 +22,7 @@ func (a *App) openLanguageSheet() {
 			rows = append(rows, row(l.code, l.name, ""))
 		}
 		return <widgets.Group>
-			{...rows}
-		</widgets.Group>
+			       {...rows}
+		       </widgets.Group>
 	})
 }

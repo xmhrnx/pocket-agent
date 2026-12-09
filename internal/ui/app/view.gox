@@ -35,14 +35,14 @@ func (c *composer) view(compact bool) widgets.El {
 	}
 	if mode == store.ModeChat {
 		tools = append(tools, <widgets.Chip props={"composer/web", ifStr(compact, "", tr("Web")), "globe", web, func() {
-			if conv != nil {
-				conv.WebSearch = !conv.WebSearch
-				conv.Version++
-				a.st.SaveConversation(conv)
-			} else {
-				a.draft.web = !a.draft.web
-			}
-		}} />)
+			                      if conv != nil {
+				                      conv.WebSearch = !conv.WebSearch
+				                      conv.Version++
+				                      a.st.SaveConversation(conv)
+			                      } else {
+				                      a.draft.web = !a.draft.web
+			                      }
+		                      }} />)
 	}
 	if mode == store.ModeResearch {
 		labels := map[store.ResearchDepth]string{store.DepthQuick: tr("Quick"), store.DepthStandard: tr("Standard"), store.DepthDeep: tr("Deep")}
@@ -58,31 +58,31 @@ func (c *composer) view(compact bool) widgets.El {
 	var action widgets.El
 	if running {
 		action = <widgets.Tap props={"composer/stop", tr("Stop"), func(giode.PressState) widgets.El {
-			return <box style={widgets.St{Width: 36, Height: 36, BorderRadius: 18, Background: theme.T.Text, Align: giode.AlignCenter, Justify: giode.JustifyCenter}}>
-				<box style={widgets.St{Width: 12, Height: 12, BorderRadius: 3, Background: theme.T.Bg}} />
-			</box>
-		}, func() { a.stop(conv) }} />
+			         return <box style={widgets.St{Width: 36, Height: 36, BorderRadius: 18, Background: theme.T.Text, Align: giode.AlignCenter, Justify: giode.JustifyCenter}}>
+				                <box style={widgets.St{Width: 12, Height: 12, BorderRadius: 3, Background: theme.T.Bg}} />
+			                </box>
+		         }, func() { a.stop(conv) }} />
 	} else {
 		action = <widgets.Tap props={"composer/send", tr("Send"), func(s giode.PressState) widgets.El {
-			bg, fg := theme.T.Primary, theme.T.OnPrimary
-			if !canSend {
-				bg, fg = theme.T.Surface2, theme.T.Faint
-			}
-			st := widgets.St{Width: 36, Height: 36, BorderRadius: 18, Background: bg, Align: giode.AlignCenter, Justify: giode.JustifyCenter}
-			if s.Pressed && canSend {
-				st.Opacity = 0.8
-			}
-			return <box style={st}>
-				<widgets.Icon props={"arrow-up", 20, fg} />
-			</box>
-		}, c.submit} />
+			         bg, fg := theme.T.Primary, theme.T.OnPrimary
+			         if !canSend {
+				         bg, fg = theme.T.Surface2, theme.T.Faint
+			         }
+			         st := widgets.St{Width: 36, Height: 36, BorderRadius: 18, Background: bg, Align: giode.AlignCenter, Justify: giode.JustifyCenter}
+			         if s.Pressed && canSend {
+				         st.Opacity = 0.8
+			         }
+			         return <box style={st}>
+				                <widgets.Icon props={"arrow-up", 20, fg} />
+			                </box>
+		         }, c.submit} />
 	}
 
 	boxKids := []widgets.El{}
 	if len(atts) > 0 {
 		boxKids = append(boxKids, <row style={widgets.St{Gap: 8, Wrap: giode.WrapWrap, Padding: giode.Inset{Bottom: 4}}}>
-			{...atts}
-		</row>)
+			                          {...atts}
+		                          </row>)
 	}
 	c.in.Placeholder(placeholder)
 	c.chipEls = tools
@@ -118,8 +118,8 @@ func (c *composer) view(compact bool) widgets.El {
 		st.BoxShadow = giode.BoxShadow{Y: 4, Blur: 16, Color: theme.T.Shadow}
 	}
 	box := <box style={st}>
-		{...boxKids}
-	</box>
+		       {...boxKids}
+	       </box>
 	hint := tr("Pocket Agent can make mistakes. Check important info.")
 	if a.loadingLLM != "" {
 		hint = tr("Loading the on-device model…")
@@ -135,22 +135,22 @@ func (c *composer) view(compact bool) widgets.El {
 		side = 6
 	}
 	body := <box style={widgets.St{Width: -1, Padding: giode.Inset{Left: side, Right: side, Bottom: 8}}}>
-		<widgets.Centered props={780}>
-			<stack style={widgets.St{Width: -1, Gap: 6, Align: giode.AlignCenter}}>
-				{box}
-				{hintEl}
-			</stack>
-		</widgets.Centered>
-	</box>
+		        <widgets.Centered props={780}>
+			        <stack style={widgets.St{Width: -1, Gap: 6, Align: giode.AlignCenter}}>
+				        {box}
+				        {hintEl}
+			        </stack>
+		        </widgets.Centered>
+	        </box>
 	if !c.floating {
 		return body
 	}
 	// Over a conversation: the messages fade out above the composer
 	// instead of being cut off at its edge.
 	return <stack style={widgets.St{Width: -1}}>
-		<box style={widgets.St{Width: -1, Height: 28, BackgroundGradient: giode.Linear(180, theme.T.Bg+"00", theme.T.Bg)}} />
-		<box style={widgets.St{Width: -1, Background: theme.T.Bg}}>
-			{body}
-		</box>
-	</stack>
+		       <box style={widgets.St{Width: -1, Height: 28, BackgroundGradient: giode.Linear(180, theme.T.Bg+"00", theme.T.Bg)}} />
+		       <box style={widgets.St{Width: -1, Background: theme.T.Bg}}>
+			       {body}
+		       </box>
+	       </stack>
 }

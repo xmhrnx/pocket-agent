@@ -23,15 +23,15 @@ func (a *App) openMoveToFolder(c *store.Conversation) {
 		}
 		for _, f := range a.settings.Folders {
 			rows = append(rows, <widgets.ListRow props={"move/"+f.ID, "folder", theme.T.Primary, f.Name, "", check(c.Folder == f.ID), func() {
-				a.closeSheet()
-				a.moveToFolder(c, f.ID)
-			}} />)
+				                    a.closeSheet()
+				                    a.moveToFolder(c, f.ID)
+			                    }} />)
 		}
 		rows = append(rows, <widgets.ListRow props={"move/new", "folder-plus", theme.T.Primary, tr("New folder…"), "", nil, func() {
-			a.openFolderName(nil, func(f *store.Folder) { a.moveToFolder(c, f.ID) })
-		}} />)
+			                    a.openFolderName(nil, func(f *store.Folder) { a.moveToFolder(c, f.ID) })
+		                    }} />)
 		return <widgets.Group>
-			{...rows}
-		</widgets.Group>
+			       {...rows}
+		       </widgets.Group>
 	})
 }

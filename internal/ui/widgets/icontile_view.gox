@@ -12,9 +12,9 @@ func IconTile(icon, color string, size int) El {
 		color = theme.T.Primary
 	}
 	return <box style={St{
-		Width: pr.Width(size), Height: pr.Height(size), BorderRadius: pr.BorderRadius(size / 4),
-		Background: theme.Tint(color, 0.16), Align: giode.AlignCenter, Justify: giode.JustifyCenter,
-	}}>
-		{Icon(icon, size*3/5, color)}
-	</box>
+		       Width: pr.Width(size), Height: pr.Height(size), BorderRadius: pr.BorderRadius(size / 4),
+		       Background: theme.Tint(color, 0.16), Align: giode.AlignCenter, Justify: giode.JustifyCenter,
+	       }}>
+		       {Icon(icon, size*3/5, color)}
+	       </box>
 }

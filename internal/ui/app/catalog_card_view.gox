@@ -25,17 +25,17 @@ func (a *App) catalogCard(m local.CatalogModel, installed bool, dls map[string]l
 	switch {
 	case installed:
 		action = <widgets.Row style={widgets.St{Gap: 6}}>
-			<widgets.Icon props={"circle-check", 16, theme.T.Success} />
-			<widgets.Text props={tr("Installed"), theme.SizeFootnote, theme.T.Success, giode.FontWeightMedium} />
-		</widgets.Row>
+			         <widgets.Icon props={"circle-check", 16, theme.T.Success} />
+			         <widgets.Text props={tr("Installed"), theme.SizeFootnote, theme.T.Success, giode.FontWeightMedium} />
+		         </widgets.Row>
 	case downloading && dl.Err != nil:
 		action = <widgets.Text props={tr("Failed"), theme.SizeFootnote, theme.T.Danger} />
 	case downloading:
 		action = <widgets.Text props={fmt.Sprintf("%.0f%%", dl.Progress()*100), theme.SizeFootnote, theme.T.Muted} />
 	default:
 		action = <widgets.Button props={"cat/dl/"+m.ID, tr("Get"), "download", widgets.BtnSecondary, func() {
-			a.models.Start(local.Installed{File: m.File, Name: m.Name, Repo: m.Repo, Size: m.Size, Context: m.Context, Reasoning: m.Reasoning}, m.URL())
-		}} />
+			         a.models.Start(local.Installed{File: m.File, Name: m.Name, Repo: m.Repo, Size: m.Size, Context: m.Context, Reasoning: m.Reasoning}, m.URL())
+		         }} />
 	}
 	tags := []widgets.El{<widgets.Badge props={m.Params, theme.T.Text2, theme.T.Surface2} />, <widgets.Badge props={m.Quant, theme.T.Text2, theme.T.Surface2} />, fitBadge}
 	if m.Reasoning {
@@ -45,19 +45,19 @@ func (a *App) catalogCard(m local.CatalogModel, installed bool, dls map[string]l
 		tags = append(tags, <widgets.Badge props={tr("Tools"), theme.T.Text2, theme.T.Surface2} />)
 	}
 	return <widgets.Card style={widgets.St{Gap: 10}}>
-		<widgets.Row style={widgets.St{Gap: 12, Width: -1, Align: giode.AlignStart}}>
-			<widgets.Avatar props={m.Vendor, 36} />
-			<stack style={widgets.St{Gap: 3, FlexGrow: 1}}>
-				<widgets.Row style={widgets.St{Gap: 8}}>
-					<widgets.Text props={m.Name, theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
-				</widgets.Row>
-				<widgets.Text props={m.Vendor+" · "+tools.HumanBytes(m.Size)+" · "+m.License, theme.SizeCaption, theme.T.Muted} />
-			</stack>
-			{action}
-		</widgets.Row>
-		<widgets.Text props={tr(m.Description), theme.SizeFootnote, theme.T.Text2} />
-		<row style={widgets.St{Gap: 6, Wrap: giode.WrapWrap, Width: -1}}>
-			{...tags}
-		</row>
-	</widgets.Card>
+		       <widgets.Row style={widgets.St{Gap: 12, Width: -1, Align: giode.AlignStart}}>
+			       <widgets.Avatar props={m.Vendor, 36} />
+			       <stack style={widgets.St{Gap: 3, FlexGrow: 1}}>
+				       <widgets.Row style={widgets.St{Gap: 8}}>
+					       <widgets.Text props={m.Name, theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
+				       </widgets.Row>
+				       <widgets.Text props={m.Vendor+" · "+tools.HumanBytes(m.Size)+" · "+m.License, theme.SizeCaption, theme.T.Muted} />
+			       </stack>
+			       {action}
+		       </widgets.Row>
+		       <widgets.Text props={tr(m.Description), theme.SizeFootnote, theme.T.Text2} />
+		       <row style={widgets.St{Gap: 6, Wrap: giode.WrapWrap, Width: -1}}>
+			       {...tags}
+		       </row>
+	       </widgets.Card>
 }

@@ -20,6 +20,6 @@ func (a *App) toolGroup(c *store.Conversation, m *store.Message, runs []*store.T
 		return <box style={widgets.St{}} />
 	}
 	return <stack style={widgets.St{Gap: 2, Width: -1, Padding: giode.Inset{Left: 2}}}>
-		{...rows}
-	</stack>
+		       {...rows}
+	       </stack>
 }

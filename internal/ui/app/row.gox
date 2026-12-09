@@ -10,8 +10,8 @@ func (v *chatView) row(i int) giode.Element {
 	r := v.rows[i]
 	pad := giode.Inset{Left: 16, Right: 16, Top: r.Gap, Bottom: v.bottomPad(i == len(v.rows)-1)}
 	return <box style={widgets.St{Width: -1, Padding: pad}}>
-		<widgets.Centered props={780}>
-			{r.Build()}
-		</widgets.Centered>
-	</box>
+		       <widgets.Centered props={780}>
+			       {r.Build()}
+		       </widgets.Centered>
+	       </box>
 }

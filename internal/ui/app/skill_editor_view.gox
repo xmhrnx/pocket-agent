@@ -65,26 +65,26 @@ func (a *App) skillEditorBody(name string) widgets.El {
 			rows = append(rows, <widgets.ListRow props={"skill/f/"+f, "file-text", theme.T.Muted, f, "", nil, nil} />)
 		}
 		kids = append(kids, <stack style={widgets.St{Gap: 0, Width: -1}}>
-			<widgets.SectionLabel props={tr("Files")} />
-			<widgets.Group>
-				{...rows}
-			</widgets.Group>
-		</stack>)
+			                    <widgets.SectionLabel props={tr("Files")} />
+			                    <widgets.Group>
+				                    {...rows}
+			                    </widgets.Group>
+		                    </stack>)
 	}
 	if !creating {
 		kids = append(kids, <widgets.Button props={"skill/rm", tr("Remove skill"), "trash-2", widgets.BtnDanger, func() {
-			a.ask(tr("Remove {name}?", "name", name), tr("The skill and its files are deleted from this device."), tr("Remove"), true, func() {
-				if err := a.skills.Delete(name); err != nil {
-					a.toast(giode.ToastError, err.Error())
-					return
-				}
-				a.setSkillEnabled(name, true)
-				a.dropInput(key)
-				a.back()
-			})
-		}} />)
+			                    a.ask(tr("Remove {name}?", "name", name), tr("The skill and its files are deleted from this device."), tr("Remove"), true, func() {
+				                    if err := a.skills.Delete(name); err != nil {
+					                    a.toast(giode.ToastError, err.Error())
+					                    return
+				                    }
+				                    a.setSkillEnabled(name, true)
+				                    a.dropInput(key)
+				                    a.back()
+			                    })
+		                    }} />)
 	}
 	return <stack style={widgets.St{Gap: 14, Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

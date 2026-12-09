@@ -13,33 +13,33 @@ func (a *App) sshKeyCard() widgets.El {
 	pub := a.sshPublicKey()
 	if pub == "" {
 		return <stack style={widgets.St{Gap: 0, Width: -1}}>
-			<widgets.SectionLabel props={tr("SSH key")} />
-			<widgets.Card style={widgets.St{Gap: 10}}>
-				<widgets.Text props={tr("Sign in without a password: make a key, then add its public half to the server's ~/.ssh/authorized_keys."), theme.SizeFootnote, theme.T.Muted} />
-				<widgets.Button props={"term/keygen", tr("Make a key"), "key-round", widgets.BtnPrimary, func() {
-					priv, _, err := term.NewKey("pocket-agent")
-					if err == nil {
-						err = a.st.SetSecret(store.SSHKeyName, priv)
-						a.sshPub = nil
-					}
-					if err != nil {
-						a.toast(giode.ToastError, err.Error())
-					}
-				}} />
-			</widgets.Card>
-		</stack>
+			       <widgets.SectionLabel props={tr("SSH key")} />
+			       <widgets.Card style={widgets.St{Gap: 10}}>
+				       <widgets.Text props={tr("Sign in without a password: make a key, then add its public half to the server's ~/.ssh/authorized_keys."), theme.SizeFootnote, theme.T.Muted} />
+				       <widgets.Button props={"term/keygen", tr("Make a key"), "key-round", widgets.BtnPrimary, func() {
+					       priv, _, err := term.NewKey("pocket-agent")
+					       if err == nil {
+						       err = a.st.SetSecret(store.SSHKeyName, priv)
+						       a.sshPub = nil
+					       }
+					       if err != nil {
+						       a.toast(giode.ToastError, err.Error())
+					       }
+				       }} />
+			       </widgets.Card>
+		       </stack>
 	}
 	return <stack style={widgets.St{Gap: 0, Width: -1}}>
-		<widgets.SectionLabel props={tr("SSH key")} />
-		<widgets.Card style={widgets.St{Gap: 10}}>
-			<widgets.Text props={tr("Add this line to ~/.ssh/authorized_keys on each server that should let this device in. The private key stays in this device's secure storage."), theme.SizeFootnote, theme.T.Muted} />
-			<box style={widgets.St{Width: -1, Padding: giode.UniformInset(10), BorderRadius: 10, Background: theme.T.CodeBg}}>
-				<widgets.CodeText props={"term/pub", pub, 12, theme.T.Text} />
-			</box>
-			<widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
-				<widgets.Button props={"term/copykey", tr("Copy"), "copy", widgets.BtnSecondary, func() { a.copyText(pub) }} />
-				<widgets.Button props={"term/sharekey", tr("Share"), "share", widgets.BtnSecondary, func() { a.shareText(pub, "") }} />
-			</widgets.Row>
-		</widgets.Card>
-	</stack>
+		       <widgets.SectionLabel props={tr("SSH key")} />
+		       <widgets.Card style={widgets.St{Gap: 10}}>
+			       <widgets.Text props={tr("Add this line to ~/.ssh/authorized_keys on each server that should let this device in. The private key stays in this device's secure storage."), theme.SizeFootnote, theme.T.Muted} />
+			       <box style={widgets.St{Width: -1, Padding: giode.UniformInset(10), BorderRadius: 10, Background: theme.T.CodeBg}}>
+				       <widgets.CodeText props={"term/pub", pub, 12, theme.T.Text} />
+			       </box>
+			       <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+				       <widgets.Button props={"term/copykey", tr("Copy"), "copy", widgets.BtnSecondary, func() { a.copyText(pub) }} />
+				       <widgets.Button props={"term/sharekey", tr("Share"), "share", widgets.BtnSecondary, func() { a.shareText(pub, "") }} />
+			       </widgets.Row>
+		       </widgets.Card>
+	       </stack>
 }

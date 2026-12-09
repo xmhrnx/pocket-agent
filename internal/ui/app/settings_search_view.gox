@@ -28,9 +28,9 @@ func (a *App) searchBody() widgets.El {
 			check = <widgets.Icon props={"check", 18, theme.T.Primary} />
 		}
 		rows = append(rows, <widgets.ListRow props={"eng/"+string(e.id), "globe", "#38bdf8", e.name, e.desc, check, func() {
-			cfg.Engine = e.id
-			a.saveSettings()
-		}} />)
+			                    cfg.Engine = e.id
+			                    a.saveSettings()
+		                    }} />)
 	}
 	kids := []widgets.El{
 		<widgets.Text props={tr("Used by the web_search tool in chat, by agents and by deep research."), theme.SizeFootnote, theme.T.Muted} />,
@@ -44,28 +44,28 @@ func (a *App) searchBody() widgets.El {
 	case tools.SearchBrave, tools.SearchTavily:
 		in := a.input("search/key/"+string(cfg.Engine), tr("API key"), cfg.APIKey, func(i *input.Input) { i.Password(true) })
 		kids = append(kids, <widgets.Card style={widgets.St{}}>
-			<widgets.Text props={tr("API key"), theme.SizeFootnote, theme.T.Text2, giode.FontWeightMedium} />
-			{in}
-			<widgets.Button props={"search/savekey", tr("Save"), "", widgets.BtnPrimary, func() {
-				cfg.APIKey = strings.TrimSpace(in.Text())
-				a.saveSettings()
-				a.toast(giode.ToastSuccess, tr("Saved"))
-			}} />
-		</widgets.Card>)
+			                    <widgets.Text props={tr("API key"), theme.SizeFootnote, theme.T.Text2, giode.FontWeightMedium} />
+			                    {in}
+			                    <widgets.Button props={"search/savekey", tr("Save"), "", widgets.BtnPrimary, func() {
+				                    cfg.APIKey = strings.TrimSpace(in.Text())
+				                    a.saveSettings()
+				                    a.toast(giode.ToastSuccess, tr("Saved"))
+			                    }} />
+		                    </widgets.Card>)
 	case tools.SearchSearXNG:
 		in := a.input("search/base", "https://searx.example.org", cfg.BaseURL, func(i *input.Input) { i.Keyboard(giode.KeyboardURL) })
 		kids = append(kids, <widgets.Card style={widgets.St{}}>
-			<widgets.Text props={tr("Instance URL"), theme.SizeFootnote, theme.T.Text2, giode.FontWeightMedium} />
-			{in}
-			<widgets.Text props={tr("The instance must allow the JSON output format."), theme.SizeCaption, theme.T.Muted} />
-			<widgets.Button props={"search/savebase", tr("Save"), "", widgets.BtnPrimary, func() {
-				cfg.BaseURL = strings.TrimSpace(in.Text())
-				a.saveSettings()
-				a.toast(giode.ToastSuccess, tr("Saved"))
-			}} />
-		</widgets.Card>)
+			                    <widgets.Text props={tr("Instance URL"), theme.SizeFootnote, theme.T.Text2, giode.FontWeightMedium} />
+			                    {in}
+			                    <widgets.Text props={tr("The instance must allow the JSON output format."), theme.SizeCaption, theme.T.Muted} />
+			                    <widgets.Button props={"search/savebase", tr("Save"), "", widgets.BtnPrimary, func() {
+				                    cfg.BaseURL = strings.TrimSpace(in.Text())
+				                    a.saveSettings()
+				                    a.toast(giode.ToastSuccess, tr("Saved"))
+			                    }} />
+		                    </widgets.Card>)
 	}
 	return <stack style={widgets.St{Gap: 16, Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

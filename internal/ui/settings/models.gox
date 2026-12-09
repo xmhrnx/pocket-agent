@@ -18,12 +18,12 @@ func (v Home) settingsModelsSection() widgets.El {
 		}
 	}
 	return <stack style={widgets.St{Gap: 0, Width: -1}}>
-		<widgets.SectionLabel props={i18n.T("Models")} />
-		<widgets.Group>
-			<widgets.ListRow props={"s/default", "sparkles", theme.T.Primary, i18n.T("Default model"), name, nil, v.SelectModel} />
-			<widgets.ListRow props={"s/providers", "key-round", "#d97757", i18n.T("Cloud providers"), i18n.N("{n} connected", connected), nil, func() { v.Navigate("settings/providers") }} />
-			<widgets.ListRow props={"s/library", "hard-drive", "#34d399", i18n.T("On-device models"), i18n.N("{n} installed", v.InstalledModels), nil, func() { v.Navigate("library") }} />
-			<widgets.ListRow props={"s/engine", "cpu", "#34d399", i18n.T("On-device engine"), v.EngineSummary, nil, func() { v.Navigate("settings/local") }} />
-		</widgets.Group>
-	</stack>
+		       <widgets.SectionLabel props={i18n.T("Models")} />
+		       <widgets.Group>
+			       <widgets.ListRow props={"s/default", "sparkles", theme.T.Primary, i18n.T("Default model"), name, nil, v.SelectModel} />
+			       <widgets.ListRow props={"s/providers", "key-round", "#d97757", i18n.T("Cloud providers"), i18n.N("{n} connected", connected), nil, func() { v.Navigate("settings/providers") }} />
+			       <widgets.ListRow props={"s/library", "hard-drive", "#34d399", i18n.T("On-device models"), i18n.N("{n} installed", v.InstalledModels), nil, func() { v.Navigate("library") }} />
+			       <widgets.ListRow props={"s/engine", "cpu", "#34d399", i18n.T("On-device engine"), v.EngineSummary, nil, func() { v.Navigate("settings/local") }} />
+		       </widgets.Group>
+	       </stack>
 }

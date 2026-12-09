@@ -10,12 +10,12 @@ import (
 
 func (picker *Picker) modelPickerProviderHeader(p *store.ProviderConfig, count int) widgets.El {
 	return <widgets.Row style={{Gap: 6, Width: "fill", Align: "center"}}>
-		<widgets.IconButton props={"models/back", "arrow-left", i18n.T("Back"), 18, theme.T.Text, func() {
-			picker.provider = ""
-		}} />
-		<widgets.Icon props={ProviderIcon(p.Preset), 16, ProviderColor(p.Preset)} />
-		<widgets.Text props={p.Name, theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold} />
-		<widgets.Spacer />
-		<widgets.Text props={i18n.N("{n} models", count), theme.SizeCaption, theme.T.Faint} />
-	</widgets.Row>
+		       <widgets.IconButton props={"models/back", "arrow-left", i18n.T("Back"), 18, theme.T.Text, func() {
+			       picker.provider = ""
+		       }} />
+		       <widgets.Icon props={ProviderIcon(p.Preset), 16, ProviderColor(p.Preset)} />
+		       <widgets.Text props={p.Name, theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold} />
+		       <widgets.Spacer />
+		       <widgets.Text props={i18n.N("{n} models", count), theme.SizeCaption, theme.T.Faint} />
+	       </widgets.Row>
 }

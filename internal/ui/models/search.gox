@@ -5,5 +5,7 @@ import (
 )
 
 func modelPickerSearch(search widgets.El) widgets.El {
-	return <box style={{Width: "fill", Padding: "0 0 4 0"}}>{search}</box>
+	return <box style={{Width: "fill", Padding: "0 0 4 0"}}>
+		       {search}
+	       </box>
 }

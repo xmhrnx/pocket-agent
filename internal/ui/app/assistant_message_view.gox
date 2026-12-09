@@ -25,16 +25,18 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 		rows = append(rows, msgRow{Key: m.ID + "/" + key, Token: token, Gap: 12, Build: build})
 	}
 	add := func(key, token string, build func() widgets.El) {
-		addText(key, token, func() widgets.El { return <widgets.Unselectable>
-			{build()}
-		</widgets.Unselectable> })
+		addText(key, token, func() widgets.El {
+			return <widgets.Unselectable>
+				       {build()}
+			       </widgets.Unselectable>
+		})
 	}
 	if m.Compacted {
 		add("compacted", state, func() widgets.El {
 			return <widgets.Row style={widgets.St{Gap: 6}}>
-				<widgets.Icon props={"layers", 13, theme.T.Faint} />
-				<widgets.Text props={tr("Earlier messages were summarized to save context"), theme.SizeFootnote, theme.T.Faint} />
-			</widgets.Row>
+				       <widgets.Icon props={"layers", 13, theme.T.Faint} />
+				       <widgets.Text props={tr("Earlier messages were summarized to save context"), theme.SizeFootnote, theme.T.Faint} />
+			       </widgets.Row>
 		})
 	}
 	if m.Research != nil {
@@ -89,9 +91,9 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 		}
 		add("spinner", label, func() widgets.El {
 			return <widgets.Row style={widgets.St{Gap: 10, Padding: giode.Inset{Top: 2}}}>
-				<giode.Spinner style={widgets.St{Width: 16, Height: 16, Color: theme.T.Primary}} />
-				<widgets.Text props={label, theme.SizeCallout, theme.T.Muted} />
-			</widgets.Row>
+				       <giode.Spinner style={widgets.St{Width: 16, Height: 16, Color: theme.T.Primary}} />
+				       <widgets.Text props={label, theme.SizeCallout, theme.T.Muted} />
+			       </widgets.Row>
 		})
 	}
 	if files := m.Files(); len(files) > 0 && !m.Streaming {
@@ -106,9 +108,9 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 	if m.Stopped {
 		add("stopped", state, func() widgets.El {
 			return <widgets.Row style={widgets.St{Gap: 6}}>
-				<widgets.Icon props={"square", 13, theme.T.Faint} />
-				<widgets.Text props={tr("Stopped"), theme.SizeFootnote, theme.T.Faint} />
-			</widgets.Row>
+				       <widgets.Icon props={"square", 13, theme.T.Faint} />
+				       <widgets.Text props={tr("Stopped"), theme.SizeFootnote, theme.T.Faint} />
+			       </widgets.Row>
 		})
 	}
 	if !m.Streaming {

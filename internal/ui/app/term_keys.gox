@@ -29,9 +29,9 @@ func (a *App) termKeys(tab *termTab) widgets.El {
 	if tab.ctrl {
 		for _, c := range "CDZLRAEUWK" {
 			keys = append(keys, <widgets.Chip props={fmt.Sprintf("tk/c%c", c), fmt.Sprintf("^%c", c), "", false, func() {
-				send(string(c & 0x1f))()
-				tab.ctrl = false
-			}} />)
+				                    send(string(c & 0x1f))()
+				                    tab.ctrl = false
+			                    }} />)
 		}
 	} else {
 		keys = append(keys,
@@ -49,12 +49,14 @@ func (a *App) termKeys(tab *termTab) widgets.El {
 			keys = append(keys, <widgets.Chip props={"tk/"+s, s, "", false, send(s)} />)
 		}
 	}
-	sc := a.hscroll("term/keys", func() widgets.El { return <widgets.Row style={widgets.St{Gap: 6}}>
-		{...keys}
-	</widgets.Row> })
+	sc := a.hscroll("term/keys", func() widgets.El {
+		return <widgets.Row style={widgets.St{Gap: 6}}>
+			       {...keys}
+		       </widgets.Row>
+	})
 	return <widgets.Unselectable>
-		<box style={widgets.St{Width: -1, Padding: giode.SymmetricInset(8, 6)}}>
-			{sc}
-		</box>
-	</widgets.Unselectable>
+		       <box style={widgets.St{Width: -1, Padding: giode.SymmetricInset(8, 6)}}>
+			       {sc}
+		       </box>
+	       </widgets.Unselectable>
 }

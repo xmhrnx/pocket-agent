@@ -14,9 +14,9 @@ func List(items []*store.Agent, edit, start func(string)) widgets.El {
 		cards = append(cards, card(ag, edit, start))
 	}
 	return <stack style={widgets.St{Gap: 12, Width: -1}}>
-		<widgets.Text props={i18n.T("Agents plan multi-step tasks and carry them out with tools - searching, reading, running code and writing files to a private workspace you can share from."), theme.SizeFootnote, theme.T.Muted} />
-		<stack style={widgets.St{Gap: 10, Width: -1}}>
-			{...cards}
-		</stack>
-	</stack>
+		       <widgets.Text props={i18n.T("Agents plan multi-step tasks and carry them out with tools - searching, reading, running code and writing files to a private workspace you can share from."), theme.SizeFootnote, theme.T.Muted} />
+		       <stack style={widgets.St{Gap: 10, Width: -1}}>
+			       {...cards}
+		       </stack>
+	       </stack>
 }

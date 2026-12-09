@@ -29,29 +29,29 @@ func (a *App) reasoningRows(m *store.Message, idx int, text string, active bool,
 	}
 	add(fmt.Sprintf("think%d", idx), fmt.Sprint(open, active, tail), func() widgets.El {
 		header := <widgets.Tap props={key, label, func(s giode.PressState) widgets.El {
-			lead := <widgets.Icon props={"brain", 15, theme.T.Muted} />
-			if active {
-				lead = <giode.Spinner style={widgets.St{Width: 14, Height: 14, Color: theme.T.Muted}} />
-			}
-			chev := "chevron-right"
-			if open {
-				chev = "chevron-down"
-			}
-			return <widgets.Row style={widgets.St{Gap: 8, Padding: giode.SymmetricInset(10, 6), BorderRadius: 10, Background: widgets.HoverBg(s, "transparent")}}>
-				{lead}
-				<widgets.Text props={label, theme.SizeFootnote, theme.T.Muted, giode.FontWeightMedium} />
-				<widgets.Icon props={chev, 14, theme.T.Faint} />
-			</widgets.Row>
-		}, func() { a.expanded[key] = !open }} />
+			          lead := <widgets.Icon props={"brain", 15, theme.T.Muted} />
+			          if active {
+				          lead = <giode.Spinner style={widgets.St{Width: 14, Height: 14, Color: theme.T.Muted}} />
+			          }
+			          chev := "chevron-right"
+			          if open {
+				          chev = "chevron-down"
+			          }
+			          return <widgets.Row style={widgets.St{Gap: 8, Padding: giode.SymmetricInset(10, 6), BorderRadius: 10, Background: widgets.HoverBg(s, "transparent")}}>
+				                 {lead}
+				                 <widgets.Text props={label, theme.SizeFootnote, theme.T.Muted, giode.FontWeightMedium} />
+				                 <widgets.Icon props={chev, 14, theme.T.Faint} />
+			                 </widgets.Row>
+		          }, func() { a.expanded[key] = !open }} />
 		if tail == "" {
 			return header
 		}
 		return <stack style={widgets.St{Gap: 2}}>
-			{header}
-			<box style={widgets.St{Padding: giode.Inset{Left: 12}}}>
-				<widgets.Line props={tail, theme.SizeFootnote, theme.T.Faint} />
-			</box>
-		</stack>
+			       {header}
+			       <box style={widgets.St{Padding: giode.Inset{Left: 12}}}>
+				       <widgets.Line props={tail, theme.SizeFootnote, theme.T.Faint} />
+			       </box>
+		       </stack>
 	})
 	if !open {
 		return
@@ -61,11 +61,11 @@ func (a *App) reasoningRows(m *store.Message, idx int, text string, active bool,
 		rows := fmt.Sprintf("think%d/%d", idx, j)
 		addText(rows, chattext.Token(chunk)+a.textEnv(), func() widgets.El {
 			return <widgets.Row style={widgets.St{Gap: 12, Align: giode.AlignStart, Padding: giode.Inset{Left: 12}, Width: -1}}>
-				<box style={widgets.St{Width: 2, Height: -1, MinHeight: 16, Background: theme.T.Border}} />
-				<box style={widgets.St{FlexGrow: 1}}>
-					<text props={chunk} style={st} />
-				</box>
-			</widgets.Row>
+				       <box style={widgets.St{Width: 2, Height: -1, MinHeight: 16, Background: theme.T.Border}} />
+				       <box style={widgets.St{FlexGrow: 1}}>
+					       <text props={chunk} style={st} />
+				       </box>
+			       </widgets.Row>
 		})
 	}
 }

@@ -10,13 +10,13 @@ func (v Home) settingsCapabilitiesSection() widgets.El {
 	engines := map[tools.SearchEngine]string{tools.SearchDuckDuckGo: "DuckDuckGo", tools.SearchBrave: "Brave Search", tools.SearchTavily: "Tavily", tools.SearchSearXNG: "SearXNG"}
 	mcpCount := len(v.Config.MCPServers)
 	return <stack style={widgets.St{Gap: 0, Width: -1}}>
-		<widgets.SectionLabel props={i18n.T("Capabilities")} />
-		<widgets.Group>
-			<widgets.ListRow props={"s/search", "globe", "#38bdf8", i18n.T("Web search"), engines[v.Config.Search.Engine], nil, func() { v.Navigate("settings/search") }} />
-			<widgets.ListRow props={"s/tools", "wrench", "#a78bfa", i18n.T("Tools & permissions"), i18n.N("{n} tools in chat", len(v.Config.ChatTools)), nil, func() { v.Navigate("settings/tools") }} />
-			<widgets.ListRow props={"s/mcp", "plug", "#f472b6", i18n.T("MCP servers"), i18n.N("{n} configured", mcpCount), nil, func() { v.Navigate("settings/mcp") }} />
-			<widgets.ListRow props={"s/skills", "book-open", "#a78bfa", i18n.T("Skills"), v.SkillsSummary, nil, func() { v.Navigate("settings/skills") }} />
-			<widgets.ListRow props={"s/agents", "bot", "#7c83ff", i18n.T("Agents"), i18n.N("{n} agents", v.AgentCount), nil, func() { v.Navigate("agents") }} />
-		</widgets.Group>
-	</stack>
+		       <widgets.SectionLabel props={i18n.T("Capabilities")} />
+		       <widgets.Group>
+			       <widgets.ListRow props={"s/search", "globe", "#38bdf8", i18n.T("Web search"), engines[v.Config.Search.Engine], nil, func() { v.Navigate("settings/search") }} />
+			       <widgets.ListRow props={"s/tools", "wrench", "#a78bfa", i18n.T("Tools & permissions"), i18n.N("{n} tools in chat", len(v.Config.ChatTools)), nil, func() { v.Navigate("settings/tools") }} />
+			       <widgets.ListRow props={"s/mcp", "plug", "#f472b6", i18n.T("MCP servers"), i18n.N("{n} configured", mcpCount), nil, func() { v.Navigate("settings/mcp") }} />
+			       <widgets.ListRow props={"s/skills", "book-open", "#a78bfa", i18n.T("Skills"), v.SkillsSummary, nil, func() { v.Navigate("settings/skills") }} />
+			       <widgets.ListRow props={"s/agents", "bot", "#7c83ff", i18n.T("Agents"), i18n.N("{n} agents", v.AgentCount), nil, func() { v.Navigate("agents") }} />
+		       </widgets.Group>
+	       </stack>
 }

@@ -89,9 +89,9 @@ func (a *App) agentEditorBody(ag *store.Agent) widgets.El {
 		</stack>,
 		<widgets.Group>
 			<widgets.ListRow props={k+"auto", "shield-check", theme.T.Warning, tr("Run without asking"), tr("Skip approval for actions like deleting files and MCP writes"), <widgets.Toggle props={k+"autot", ag.AutoApprove, func(v bool) {
-				ag.AutoApprove = v
-				a.st.SaveAgents(a.agents)
-			}} />, nil} />
+				                                                                                                                                                                 ag.AutoApprove = v
+				                                                                                                                                                                 a.st.SaveAgents(a.agents)
+			                                                                                                                                                                 }} />, nil} />
 		</widgets.Group>,
 	}
 	if ag.Builtin {
@@ -106,23 +106,23 @@ func (a *App) agentEditorBody(ag *store.Agent) widgets.El {
 			}} />)
 	} else {
 		kids = append(kids, <widgets.Button props={k+"delete", tr("Delete agent"), "trash-2", widgets.BtnDanger, func() {
-			a.ask(tr("Delete {name}?", "name", agents.Name(ag)), tr("Conversations with it are kept."), tr("Delete"), true, func() {
-				for i, x := range a.agents {
-					if x == ag {
-						a.agents = append(a.agents[:i], a.agents[i+1:]...)
-						break
-					}
-				}
-				a.st.SaveAgents(a.agents)
-				a.back()
-			})
-		}} />)
+			                    a.ask(tr("Delete {name}?", "name", agents.Name(ag)), tr("Conversations with it are kept."), tr("Delete"), true, func() {
+				                    for i, x := range a.agents {
+					                    if x == ag {
+						                    a.agents = append(a.agents[:i], a.agents[i+1:]...)
+						                    break
+					                    }
+				                    }
+				                    a.st.SaveAgents(a.agents)
+				                    a.back()
+			                    })
+		                    }} />)
 	}
 	kids = append(kids, <widgets.Button props={k+"start", tr("Start a task with {name}", "name", agents.Name(ag)), "play", widgets.BtnPrimary, func() {
-		a.saveAgent(ag)
-		a.newChat(store.ModeAgent, ag.ID)
-	}, widgets.St{Width: -1}} />)
+		                    a.saveAgent(ag)
+		                    a.newChat(store.ModeAgent, ag.ID)
+	                    }, widgets.St{Width: -1}} />)
 	return <stack style={widgets.St{Gap: 18, Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

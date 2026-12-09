@@ -32,7 +32,7 @@ func SelectRow(key, label, hint string, options []string, selected int, onChange
 		return head
 	}
 	return <stack style={St{Gap: 4, Width: -1}}>
-		{head}
-		{Text(hint, theme.SizeCaption, theme.T.Muted)}
-	</stack>
+		       {head}
+		       {Text(hint, theme.SizeCaption, theme.T.Muted)}
+	       </stack>
 }

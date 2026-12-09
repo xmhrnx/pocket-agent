@@ -14,12 +14,12 @@ import (
 // dir, a conversation's workspace ("" for none).
 func (a *App) markdownIn(_, text string, size float32, dir string) widgets.El {
 	return <giode.Markdown props={text, giode.MarkdownOptions{
-		LoadImage:      func(src string) (image.Image, error) { return loadMarkdownImage(src, dir) },
-		Styles:         widgets.St{FontSize: unit.Sp(size), LineHeight: pr.LineHeight(size * 1.5), Color: theme.T.Text},
-		CodeFont:       theme.FontMono,
-		CodeBackground: theme.T.CodeBg,
-		LinkColor:      theme.T.PrimaryText,
-		OnLink:         a.openLink,
-		Gap:            12,
-	}} />
+		       LoadImage:      func(src string) (image.Image, error) { return loadMarkdownImage(src, dir) },
+		       Styles:         widgets.St{FontSize: unit.Sp(size), LineHeight: pr.LineHeight(size * 1.5), Color: theme.T.Text},
+		       CodeFont:       theme.FontMono,
+		       CodeBackground: theme.T.CodeBg,
+		       LinkColor:      theme.T.PrimaryText,
+		       OnLink:         a.openLink,
+		       Gap:            12,
+	       }} />
 }

@@ -6,6 +6,6 @@ import (
 
 func (c *composer) chipView() widgets.El {
 	return <widgets.Row style={widgets.St{Gap: 6}}>
-		{...c.chipEls}
-	</widgets.Row>
+		       {...c.chipEls}
+	       </widgets.Row>
 }

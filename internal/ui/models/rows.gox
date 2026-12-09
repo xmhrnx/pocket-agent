@@ -5,5 +5,7 @@ import (
 )
 
 func modelPickerRows(rows []widgets.El) widgets.El {
-	return <stack style={{Gap: 2, Width: "fill"}}>{...rows}</stack>
+	return <stack style={{Gap: 2, Width: "fill"}}>
+		       {...rows}
+	       </stack>
 }

@@ -31,22 +31,22 @@ func (a *App) downloadRows(dls map[string]local.Download) []widgets.El {
 		if d.Err != nil {
 			detail = d.Err.Error()
 			action = <widgets.Row style={widgets.St{Gap: 4}}>
-				<widgets.Button props={"dl/retry/"+file, tr("Retry"), "", widgets.BtnSecondary, func() { a.retryDownload(file) }} />
-				<widgets.IconButton props={"dl/dismiss/"+file, "x", tr("Dismiss"), 16, theme.T.Muted, func() { a.models.Dismiss(file) }} />
-			</widgets.Row>
+				         <widgets.Button props={"dl/retry/"+file, tr("Retry"), "", widgets.BtnSecondary, func() { a.retryDownload(file) }} />
+				         <widgets.IconButton props={"dl/dismiss/"+file, "x", tr("Dismiss"), 16, theme.T.Muted, func() { a.models.Dismiss(file) }} />
+			         </widgets.Row>
 			bar = <box style={widgets.St{}} />
 		}
 		rows = append(rows, <stack style={widgets.St{Gap: 8, Padding: giode.UniformInset(12), Width: -1}}>
-			<widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
-				<widgets.Icon props={"cloud-download", 18, "#34d399"} />
-				<stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
-					<widgets.Line props={d.Name, theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
-					<widgets.Line props={detail, theme.SizeCaption, ifStr(d.Err != nil, theme.T.Danger, theme.T.Muted)} />
-				</stack>
-				{action}
-			</widgets.Row>
-			{bar}
-		</stack>)
+			                    <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+				                    <widgets.Icon props={"cloud-download", 18, "#34d399"} />
+				                    <stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
+					                    <widgets.Line props={d.Name, theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
+					                    <widgets.Line props={detail, theme.SizeCaption, ifStr(d.Err != nil, theme.T.Danger, theme.T.Muted)} />
+				                    </stack>
+				                    {action}
+			                    </widgets.Row>
+			                    {bar}
+		                    </stack>)
 	}
 	return rows
 }

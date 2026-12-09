@@ -9,28 +9,28 @@ import (
 func (a *App) openAttachSheet() {
 	a.openSheet("attach", tr("Add to message"), func() widgets.El {
 		return <stack style={widgets.St{Gap: 12, Width: -1}}>
-			<widgets.Group>
-				<widgets.ListRow props={"attach/photos", "image", "#38bdf8", tr("Photo library"), tr("Send images to vision models"), nil, func() {
-					a.closeSheet()
-					a.pickPhoto(files.PhotoLibrary)
-				}} />
-				{widgets.When(isMobile(), func() widgets.El {
-					return <widgets.ListRow props={"attach/camera", "camera", "#f472b6", tr("Take a photo"), tr("Use the camera"), nil, func() {
-						a.closeSheet()
-						a.pickPhoto(files.Camera)
-					}} />
-				})}
-				<widgets.ListRow props={"attach/files", "file-text", "#a78bfa", tr("Files"), tr("PDF, Word, Excel, PowerPoint, text, code, CSV…"), nil, func() {
-					a.closeSheet()
-					a.pickFiles()
-				}} />
-				<widgets.ListRow props={"attach/paste", "copy", "#34d399", tr("Paste from clipboard"), tr("Insert copied text"), nil, func() {
-					a.closeSheet()
-					a.win.ReadClipboard(func(text string) {
-						a.composer.in.SetText(a.composer.in.Text() + text)
-					})
-				}} />
-			</widgets.Group>
-		</stack>
+			       <widgets.Group>
+				       <widgets.ListRow props={"attach/photos", "image", "#38bdf8", tr("Photo library"), tr("Send images to vision models"), nil, func() {
+					       a.closeSheet()
+					       a.pickPhoto(files.PhotoLibrary)
+				       }} />
+				       {widgets.When(isMobile(), func() widgets.El {
+					       return <widgets.ListRow props={"attach/camera", "camera", "#f472b6", tr("Take a photo"), tr("Use the camera"), nil, func() {
+						              a.closeSheet()
+						              a.pickPhoto(files.Camera)
+					              }} />
+				       })}
+				       <widgets.ListRow props={"attach/files", "file-text", "#a78bfa", tr("Files"), tr("PDF, Word, Excel, PowerPoint, text, code, CSV…"), nil, func() {
+					       a.closeSheet()
+					       a.pickFiles()
+				       }} />
+				       <widgets.ListRow props={"attach/paste", "copy", "#34d399", tr("Paste from clipboard"), tr("Insert copied text"), nil, func() {
+					       a.closeSheet()
+					       a.win.ReadClipboard(func(text string) {
+						       a.composer.in.SetText(a.composer.in.Text() + text)
+					       })
+				       }} />
+			       </widgets.Group>
+		       </stack>
 	})
 }

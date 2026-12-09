@@ -92,7 +92,7 @@ func (a *App) hostEditor(id string, compact bool) widgets.El {
 	}
 	return a.pageScaffold("terminal/host/"+id, ifStr(creating, tr("Add a host"), h.Name), compact, nil, func() widgets.El {
 		return <stack style={widgets.St{Gap: 14, Width: -1}}>
-			{...kids}
-		</stack>
+			       {...kids}
+		       </stack>
 	})
 }

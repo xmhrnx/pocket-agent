@@ -14,20 +14,20 @@ func (a *App) contextPicker(ls *store.LocalSettings) widgets.El {
 	var chips []widgets.El
 	for _, o := range contextOptions {
 		chips = append(chips, <widgets.Chip props={fmt.Sprintf("eng/ctx/%d", o.tokens), tr(o.label), "", ls.ContextSize == o.tokens, func() {
-			ls.ContextSize = o.tokens
-			a.saveSettings()
-			a.engine.Unload()
-		}} />)
+			                      ls.ContextSize = o.tokens
+			                      a.saveSettings()
+			                      a.engine.Unload()
+		                      }} />)
 	}
 	hint := tr("Longer context remembers more of the chat but needs more memory and a slower first reply.")
 	if ls.ContextSize > 16384 || ls.ContextSize < 0 {
 		hint = tr("Large windows take a lot of memory - several GB at 64K and up. If a model fails to load or the app closes, pick a smaller window. Models never go past the context they were trained for.")
 	}
 	return <stack style={widgets.St{Gap: 8, Width: -1}}>
-		<widgets.Text props={tr("Context window"), theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
-		<row style={widgets.St{Gap: 8, Wrap: giode.WrapWrap, Width: -1}}>
-			{...chips}
-		</row>
-		<widgets.Text props={hint, theme.SizeCaption, theme.T.Muted} />
-	</stack>
+		       <widgets.Text props={tr("Context window"), theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
+		       <row style={widgets.St{Gap: 8, Wrap: giode.WrapWrap, Width: -1}}>
+			       {...chips}
+		       </row>
+		       <widgets.Text props={hint, theme.SizeCaption, theme.T.Muted} />
+	       </stack>
 }

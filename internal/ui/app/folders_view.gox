@@ -36,15 +36,15 @@ func (a *App) openFolderName(f *store.Folder, done func(*store.Folder)) {
 	in.Submit(func(string) { save() })
 	sh := a.openSheet("foldername", title, func() widgets.El {
 		return <stack style={widgets.St{Gap: 14, Width: -1}}>
-			{in}
-		</stack>
+			       {in}
+		       </stack>
 	})
 	sh.footer = func() widgets.El {
 		return <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
-			<widgets.Spacer />
-			<widgets.Button props={"folder/cancel", tr("Cancel"), "", widgets.BtnSecondary, a.closeSheet} />
-			<widgets.Button props={"folder/save", ifStr(f == nil, tr("Create"), tr("Save")), "", widgets.BtnPrimary, save} />
-		</widgets.Row>
+			       <widgets.Spacer />
+			       <widgets.Button props={"folder/cancel", tr("Cancel"), "", widgets.BtnSecondary, a.closeSheet} />
+			       <widgets.Button props={"folder/save", ifStr(f == nil, tr("Create"), tr("Save")), "", widgets.BtnPrimary, save} />
+		       </widgets.Row>
 	}
 	in.Focus()
 }

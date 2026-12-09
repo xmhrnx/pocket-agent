@@ -12,16 +12,16 @@ func (a *App) hfSearch() widgets.El {
 	in.Submit(func(q string) { a.runHFSearch(q) })
 	var kids []widgets.El
 	kids = append(kids, <widgets.Row style={widgets.St{Gap: 8, Width: -1}}>
-		<box style={widgets.St{FlexGrow: 1}}>
-			{in}
-		</box>
-		<widgets.Button props={"hf/go", tr("Search"), "search", widgets.BtnSecondary, func() { a.runHFSearch(in.Text()) }} />
-	</widgets.Row>)
+		                    <box style={widgets.St{FlexGrow: 1}}>
+			                    {in}
+		                    </box>
+		                    <widgets.Button props={"hf/go", tr("Search"), "search", widgets.BtnSecondary, func() { a.runHFSearch(in.Text()) }} />
+	                    </widgets.Row>)
 	if a.hfBusy {
 		kids = append(kids, <widgets.Row style={widgets.St{Gap: 8}}>
-			<giode.Spinner style={widgets.St{Width: 14, Height: 14, Color: theme.T.Primary}} />
-			<widgets.Text props={tr("Searching…"), theme.SizeFootnote, theme.T.Muted} />
-		</widgets.Row>)
+			                    <giode.Spinner style={widgets.St{Width: 14, Height: 14, Color: theme.T.Primary}} />
+			                    <widgets.Text props={tr("Searching…"), theme.SizeFootnote, theme.T.Muted} />
+		                    </widgets.Row>)
 	}
 	if a.hfErr != "" {
 		kids = append(kids, <widgets.Text props={a.hfErr, theme.SizeFootnote, theme.T.Danger} />)
@@ -32,11 +32,11 @@ func (a *App) hfSearch() widgets.El {
 	}
 	if len(rows) > 0 {
 		kids = append(kids, <widgets.Group>
-			{...rows}
-		</widgets.Group>)
+			                    {...rows}
+		                    </widgets.Group>)
 	}
 	kids = append(kids, <widgets.Text props={tr("Pick small instruction-tuned models (≤4B parameters, Q4_K_M) for phones. Split and vision-projector files aren't supported."), theme.SizeCaption, theme.T.Muted} />)
 	return <stack style={widgets.St{Gap: 10, Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

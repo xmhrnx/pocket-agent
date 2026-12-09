@@ -10,26 +10,26 @@ import (
 
 func card(ag *store.Agent, edit, start func(string)) widgets.El {
 	return <widgets.Tap props={"agent/"+ag.ID, Name(ag), func(s giode.PressState) widgets.El {
-	return <stack style={widgets.St{
-		Gap: 10, Padding: giode.UniformInset(16), BorderRadius: 16, Width: -1,
-		Background: widgets.HoverBg(s, theme.T.Surface), BorderWidth: 1, BorderColor: theme.T.Border,
-	}}>
-		<widgets.Row style={widgets.St{Gap: 12, Width: -1}}>
-			<widgets.IconTile props={ag.Icon, ag.Color, 42} />
-			<stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
-				<widgets.Row style={widgets.St{Gap: 8}}>
-					<widgets.Text props={Name(ag), theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold} />
-					{widgets.When(ag.Builtin, func() widgets.El { return <widgets.Badge props={i18n.T("Built-in"), theme.T.Muted, theme.T.Surface2} /> })}
-				</widgets.Row>
-				<widgets.Text props={i18n.N("{n} tools", len(ag.Tools))+stepsNote(ag.MaxSteps), theme.SizeCaption, theme.T.Muted} />
-			</stack>
-			<widgets.IconButton props={"agent/edit/"+ag.ID, "sliders-horizontal", i18n.T("Edit agent"), 17, theme.T.Muted, func() { edit(ag.ID) }} />
-		</widgets.Row>
-		<widgets.Text props={Description(ag), theme.SizeFootnote, theme.T.Text2} />
-		<widgets.Row style={widgets.St{Gap: 6}}>
-			<widgets.Text props={i18n.T("Start a task"), theme.SizeFootnote, ag.Color, giode.FontWeightMedium} />
-			<widgets.Icon props={"arrow-up", 14, ag.Color} />
-		</widgets.Row>
-	</stack>
-}, func() { start(ag.ID) }} />
+		       return <stack style={widgets.St{
+			              Gap: 10, Padding: giode.UniformInset(16), BorderRadius: 16, Width: -1,
+			              Background: widgets.HoverBg(s, theme.T.Surface), BorderWidth: 1, BorderColor: theme.T.Border,
+		              }}>
+			              <widgets.Row style={widgets.St{Gap: 12, Width: -1}}>
+				              <widgets.IconTile props={ag.Icon, ag.Color, 42} />
+				              <stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
+					              <widgets.Row style={widgets.St{Gap: 8}}>
+						              <widgets.Text props={Name(ag), theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold} />
+						              {widgets.When(ag.Builtin, func() widgets.El { return <widgets.Badge props={i18n.T("Built-in"), theme.T.Muted, theme.T.Surface2} /> })}
+					              </widgets.Row>
+					              <widgets.Text props={i18n.N("{n} tools", len(ag.Tools))+stepsNote(ag.MaxSteps), theme.SizeCaption, theme.T.Muted} />
+				              </stack>
+				              <widgets.IconButton props={"agent/edit/"+ag.ID, "sliders-horizontal", i18n.T("Edit agent"), 17, theme.T.Muted, func() { edit(ag.ID) }} />
+			              </widgets.Row>
+			              <widgets.Text props={Description(ag), theme.SizeFootnote, theme.T.Text2} />
+			              <widgets.Row style={widgets.St{Gap: 6}}>
+				              <widgets.Text props={i18n.T("Start a task"), theme.SizeFootnote, ag.Color, giode.FontWeightMedium} />
+				              <widgets.Icon props={"arrow-up", 14, ag.Color} />
+			              </widgets.Row>
+		              </stack>
+	       }, func() { start(ag.ID) }} />
 }

@@ -18,12 +18,12 @@ func (a *App) engineCard() widgets.El {
 			action = <box style={widgets.St{}} />
 		}
 		return <widgets.Row style={widgets.St{Gap: 10, Padding: giode.UniformInset(12), BorderRadius: 12, Background: bg, Width: -1}}>
-			<widgets.Icon props={icon, 18, color} />
-			<box style={widgets.St{FlexGrow: 1}}>
-				<widgets.Text props={text, theme.SizeFootnote, theme.T.Text} />
-			</box>
-			{action}
-		</widgets.Row>
+			       <widgets.Icon props={icon, 18, color} />
+			       <box style={widgets.St{FlexGrow: 1}}>
+				       <widgets.Text props={text, theme.SizeFootnote, theme.T.Text} />
+			       </box>
+			       {action}
+		       </widgets.Row>
 	}
 	switch {
 	case s.Builtin:
@@ -40,16 +40,16 @@ func (a *App) engineCard() widgets.El {
 			p = float32(s.Done) / float32(s.Size)
 		}
 		return <widgets.Card style={widgets.St{Gap: 10}}>
-			<widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
-				<widgets.IconTile props={"cpu", "#34d399", 34} />
-				<stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
-					<widgets.Text props={title, theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
-					<widgets.Text props={fmt.Sprintf(tr("%s of %s"), tools.HumanBytes(s.Done), tools.HumanBytes(s.Size)), theme.SizeFootnote, theme.T.Muted} />
-				</stack>
-				<widgets.IconButton props={"engine/cancel", "x", tr("Cancel"), 16, theme.T.Muted, a.runtime.Cancel} />
-			</widgets.Row>
-			<giode.Progress props={p, widgets.St{Color: "#34d399", Background: theme.T.Surface2, Height: 5}} />
-		</widgets.Card>
+			       <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+				       <widgets.IconTile props={"cpu", "#34d399", 34} />
+				       <stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
+					       <widgets.Text props={title, theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
+					       <widgets.Text props={fmt.Sprintf(tr("%s of %s"), tools.HumanBytes(s.Done), tools.HumanBytes(s.Size)), theme.SizeFootnote, theme.T.Muted} />
+				       </stack>
+				       <widgets.IconButton props={"engine/cancel", "x", tr("Cancel"), 16, theme.T.Muted, a.runtime.Cancel} />
+			       </widgets.Row>
+			       <giode.Progress props={p, widgets.St{Color: "#34d399", Background: theme.T.Surface2, Height: 5}} />
+		       </widgets.Card>
 	case s.Installed == "":
 		sub := ifStr(isMobile(), tr("llama.cpp runs models privately on this device. It's a one-time download; updates install automatically."), tr("llama.cpp runs models privately on this computer. It's a one-time download; updates install automatically."))
 		label := tr("Download engine")
@@ -60,16 +60,16 @@ func (a *App) engineCard() widgets.El {
 			return <widgets.Text props={s.Err, theme.SizeFootnote, theme.T.Danger} />
 		})
 		return <widgets.Card style={widgets.St{Gap: 12}}>
-			<widgets.Row style={widgets.St{Gap: 12, Width: -1}}>
-				<widgets.IconTile props={"cpu", "#34d399", 40} />
-				<stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
-					<widgets.Text props={tr("Install the on-device engine"), theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold} />
-					<widgets.Text props={sub, theme.SizeFootnote, theme.T.Text2} />
-				</stack>
-			</widgets.Row>
-			{errRow}
-			<widgets.Button props={"engine/install", label, "download", widgets.BtnPrimary, a.installEngine, widgets.St{Width: -1}} />
-		</widgets.Card>
+			       <widgets.Row style={widgets.St{Gap: 12, Width: -1}}>
+				       <widgets.IconTile props={"cpu", "#34d399", 40} />
+				       <stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
+					       <widgets.Text props={tr("Install the on-device engine"), theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold} />
+					       <widgets.Text props={sub, theme.SizeFootnote, theme.T.Text2} />
+				       </stack>
+			       </widgets.Row>
+			       {errRow}
+			       <widgets.Button props={"engine/install", label, "download", widgets.BtnPrimary, a.installEngine, widgets.St{Width: -1}} />
+		       </widgets.Card>
 	case s.RestartPending():
 		return note("refresh-cw", theme.T.Primary, theme.T.PrimarySoft, tr("The engine was updated to {version}. Restart Pocket Agent to use it.", "version", s.Installed), nil)
 	case s.Err != "" && s.UpdateAvailable():

@@ -13,10 +13,10 @@ func (c *composer) micButton() widgets.El {
 		color = theme.T.Danger
 	}
 	return <widgets.IconButton props={"composer/mic", "mic", tr("Dictate"), 20, color, func() {
-		if on {
-			c.stopDictation()
-			return
-		}
-		c.startDictation()
-	}} />
+		       if on {
+			       c.stopDictation()
+			       return
+		       }
+		       c.startDictation()
+	       }} />
 }

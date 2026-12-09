@@ -62,20 +62,20 @@ func (a *App) providerBody(id string) widgets.El {
 	var statusEl widgets.El = <box style={widgets.St{}} />
 	if a.refresh[id] {
 		statusEl = <widgets.Row style={widgets.St{Gap: 8}}>
-			<giode.Spinner style={widgets.St{Width: 14, Height: 14, Color: theme.T.Primary}} />
-			<widgets.Text props={tr("Connecting…"), theme.SizeFootnote, theme.T.Muted} />
-		</widgets.Row>
+			           <giode.Spinner style={widgets.St{Width: 14, Height: 14, Color: theme.T.Primary}} />
+			           <widgets.Text props={tr("Connecting…"), theme.SizeFootnote, theme.T.Muted} />
+		           </widgets.Row>
 	} else if status != "" {
 		color, icon := theme.T.Success, "circle-check"
 		if !a.providerOK[id] {
 			color, icon = theme.T.Danger, "triangle-alert"
 		}
 		statusEl = <widgets.Row style={widgets.St{Gap: 8, Align: giode.AlignStart}}>
-			<widgets.Icon props={icon, 16, color} />
-			<box style={widgets.St{FlexGrow: 1}}>
-				<widgets.Text props={status, theme.SizeFootnote, color} />
-			</box>
-		</widgets.Row>
+			           <widgets.Icon props={icon, 16, color} />
+			           <box style={widgets.St{FlexGrow: 1}}>
+				           <widgets.Text props={status, theme.SizeFootnote, color} />
+			           </box>
+		           </widgets.Row>
 	}
 	formRow := func(label string, el widgets.El, hint string) widgets.El {
 		kids := []widgets.El{<widgets.Text props={label, theme.SizeFootnote, theme.T.Text2, giode.FontWeightMedium} />, el}
@@ -83,8 +83,8 @@ func (a *App) providerBody(id string) widgets.El {
 			kids = append(kids, <widgets.Text props={hint, theme.SizeCaption, theme.T.Muted} />)
 		}
 		return <stack style={widgets.St{Gap: 6, Width: -1}}>
-			{...kids}
-		</stack>
+			       {...kids}
+		       </stack>
 	}
 	keyHint := pre.KeyHint
 	if pre.KeyOptional {
@@ -121,6 +121,6 @@ func (a *App) providerBody(id string) widgets.El {
 		kids = append(kids, a.providerActions(id, cfg))
 	}
 	return <stack style={widgets.St{Gap: 18, Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

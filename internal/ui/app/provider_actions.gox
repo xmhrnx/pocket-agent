@@ -11,21 +11,21 @@ import (
 // providerActions turns a saved provider on or off, or removes it.
 func (a *App) providerActions(id string, cfg *store.ProviderConfig) widgets.El {
 	return <widgets.Group>
-		<widgets.ListRow props={"prov/enabled/"+id, "zap", theme.T.Primary, tr("Enabled"), tr("Show this provider's models in the picker"), <widgets.Toggle props={"prov/en/"+id, cfg.Enabled, func(v bool) {
-			cfg.Enabled = v
-			a.saveSettings()
-		}} />, nil} />
-		<widgets.ListRow props={"prov/remove/"+id, "trash-2", theme.T.Danger, tr("Remove provider"), tr("Deletes the stored key"), nil, func() {
-			a.ask(tr("Remove {name}?", "name", cfg.Name), tr("The API key is deleted from this device."), tr("Remove"), true, func() {
-				a.settings.Providers = slices.DeleteFunc(a.settings.Providers, func(p *store.ProviderConfig) bool { return p == cfg })
-				if a.settings.DefaultModel.Provider == id {
-					a.settings.DefaultModel = store.ModelRef{}
-					a.ensureDefaultModel()
-				}
-				a.dropInput("prov/key/" + id)
-				a.saveSettings()
-				a.back()
-			})
-		}} />
-	</widgets.Group>
+		       <widgets.ListRow props={"prov/enabled/"+id, "zap", theme.T.Primary, tr("Enabled"), tr("Show this provider's models in the picker"), <widgets.Toggle props={"prov/en/"+id, cfg.Enabled, func(v bool) {
+			                                                                                                                                           cfg.Enabled = v
+			                                                                                                                                           a.saveSettings()
+		                                                                                                                                           }} />, nil} />
+		       <widgets.ListRow props={"prov/remove/"+id, "trash-2", theme.T.Danger, tr("Remove provider"), tr("Deletes the stored key"), nil, func() {
+			       a.ask(tr("Remove {name}?", "name", cfg.Name), tr("The API key is deleted from this device."), tr("Remove"), true, func() {
+				       a.settings.Providers = slices.DeleteFunc(a.settings.Providers, func(p *store.ProviderConfig) bool { return p == cfg })
+				       if a.settings.DefaultModel.Provider == id {
+					       a.settings.DefaultModel = store.ModelRef{}
+					       a.ensureDefaultModel()
+				       }
+				       a.dropInput("prov/key/" + id)
+				       a.saveSettings()
+				       a.back()
+			       })
+		       }} />
+	       </widgets.Group>
 }

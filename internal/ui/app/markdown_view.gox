@@ -24,6 +24,6 @@ func (a *App) markdownDoc(key, text, dir string) widgets.El {
 		kids[i] = giode.Memo("md/"+ckey, func() widgets.El { return a.markdownIn(ckey, chunk, size, dir) }, chunk, size, dir)
 	}
 	return <stack style={widgets.St{Gap: 12, Width: -1}}>
-		{...kids}
-	</stack>
+		       {...kids}
+	       </stack>
 }

@@ -53,13 +53,13 @@ func (picker *Picker) providerSection(p *store.ProviderConfig, q string, cur sto
 	if len(models) > len(rows) {
 		id := p.ID
 		rows = append(rows, <widgets.ListRow props={"models/all/"+id, "list-checks", theme.T.Muted, i18n.N("See all {n} models", len(models)), "", nil, func() {
-			picker.provider = id
-		}} />)
+			                    picker.provider = id
+		                    }} />)
 	}
 	if len(rows) == 0 {
 		rows = append(rows, <box style={widgets.St{Padding: giode.SymmetricInset(12, 8)}}>
-			<widgets.Text props={i18n.T("No models yet - check the provider's settings."), theme.SizeFootnote, theme.T.Muted} />
-		</box>)
+			                    <widgets.Text props={i18n.T("No models yet - check the provider's settings."), theme.SizeFootnote, theme.T.Muted} />
+		                    </box>)
 	}
 	return []widgets.El{
 		providerHeader(ProviderIcon(p.Preset), ProviderColor(p.Preset), p.Name, status),

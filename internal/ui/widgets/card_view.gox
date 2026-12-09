@@ -12,6 +12,6 @@ func Card(st St, kids ...El) El {
 		BorderRadius: 14, BorderWidth: 1, BorderColor: theme.T.Border, Padding: giode.UniformInset(14), Gap: 10,
 	}
 	return <box style={base.With(st)}>
-		{...kids}
-	</box>
+		       {...kids}
+	       </box>
 }

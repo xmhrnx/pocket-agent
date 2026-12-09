@@ -36,8 +36,8 @@ func (picker *Picker) localModelSection(q string, row modelRowFunc) []widgets.El
 			}
 		}
 		rows = append(rows, <widgets.ListRow props={"models/getlocal", "download", "#34d399", i18n.T("Get an on-device model"), sub, nil, func() {
-			picker.OpenLibrary()
-		}} />)
+			                    picker.OpenLibrary()
+		                    }} />)
 	}
 	return []widgets.El{
 		providerHeader("cpu", "#34d399", i18n.T("On this device"), ""),

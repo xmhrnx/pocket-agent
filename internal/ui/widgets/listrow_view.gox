@@ -21,8 +21,8 @@ func ListRow(key, icon, iconColor, title, subtitle string, trailing El, onClick 
 			kids = append(kids, <IconTile props={icon, iconColor, 30} />)
 		}
 		kids = append(kids, <stack style={St{Gap: 2, FlexGrow: 1}}>
-			{...texts}
-		</stack>)
+			                    {...texts}
+		                    </stack>)
 		if trailing != nil {
 			kids = append(kids, trailing)
 		} else if onClick != nil {

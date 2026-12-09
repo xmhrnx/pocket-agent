@@ -35,9 +35,9 @@ func (a *App) openRepo(repo string) {
 		files, ok := a.hfFiles[repo]
 		if !ok {
 			return <widgets.Row style={widgets.St{Gap: 8, Padding: giode.UniformInset(12)}}>
-				<giode.Spinner style={widgets.St{Width: 16, Height: 16, Color: theme.T.Primary}} />
-				<widgets.Text props={tr("Loading files…"), theme.SizeFootnote, theme.T.Muted} />
-			</widgets.Row>
+				       <giode.Spinner style={widgets.St{Width: 16, Height: 16, Color: theme.T.Primary}} />
+				       <widgets.Text props={tr("Loading files…"), theme.SizeFootnote, theme.T.Muted} />
+			       </widgets.Row>
 		}
 		if len(files) == 0 {
 			return <widgets.Text props={tr("This repository has no single-file GGUF models."), theme.SizeFootnote, theme.T.Muted} />
@@ -50,13 +50,13 @@ func (a *App) openRepo(repo string) {
 				fitNote = tr(" · likely too large for this device")
 			}
 			rows = append(rows, <widgets.ListRow props={"repo/f/"+f.Path, "download", "#34d399", name, tools.HumanBytes(f.Size)+fitNote, nil, func() {
-				a.closeSheet()
-				a.models.Start(local.Installed{File: name, Name: strings.TrimSuffix(name, ".gguf"), Repo: repo, Size: f.Size}, local.HFResolveURL(repo, f.Path))
-				a.toast(giode.ToastInfo, tr("Downloading {name}", "name", name))
-			}} />)
+				                    a.closeSheet()
+				                    a.models.Start(local.Installed{File: name, Name: strings.TrimSuffix(name, ".gguf"), Repo: repo, Size: f.Size}, local.HFResolveURL(repo, f.Path))
+				                    a.toast(giode.ToastInfo, tr("Downloading {name}", "name", name))
+			                    }} />)
 		}
 		return <widgets.Group>
-			{...rows}
-		</widgets.Group>
+			       {...rows}
+		       </widgets.Group>
 	})
 }

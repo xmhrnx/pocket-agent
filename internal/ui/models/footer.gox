@@ -7,11 +7,11 @@ import (
 
 func (picker *Picker) Footer() widgets.El {
 	return <widgets.Row style={{Gap: 10, Width: "fill"}}>
-		<widgets.Button props={"models/providers", i18n.T("Providers"), "key-round", widgets.BtnSecondary, func() {
-			picker.OpenProviders()
-		}} />
-		<widgets.Button props={"models/library", i18n.T("On-device"), "hard-drive", widgets.BtnSecondary, func() {
-			picker.OpenLibrary()
-		}} />
-	</widgets.Row>
+		       <widgets.Button props={"models/providers", i18n.T("Providers"), "key-round", widgets.BtnSecondary, func() {
+			       picker.OpenProviders()
+		       }} />
+		       <widgets.Button props={"models/library", i18n.T("On-device"), "hard-drive", widgets.BtnSecondary, func() {
+			       picker.OpenLibrary()
+		       }} />
+	       </widgets.Row>
 }

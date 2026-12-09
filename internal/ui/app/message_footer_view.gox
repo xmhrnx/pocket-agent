@@ -38,6 +38,6 @@ func (a *App) messageFooter(c *store.Conversation, m *store.Message, last bool) 
 	}
 	kids = append(kids, <widgets.Gap props={6, 0} />, <widgets.Line props={strings.Join(meta, " · "), theme.SizeCaption, theme.T.Faint} />)
 	return <widgets.Row style={widgets.St{Gap: 0, Width: -1}}>
-		{...kids}
-	</widgets.Row>
+		       {...kids}
+	       </widgets.Row>
 }

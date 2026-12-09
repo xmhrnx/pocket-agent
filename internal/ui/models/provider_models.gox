@@ -40,8 +40,8 @@ func (picker *Picker) providerModels(p *store.ProviderConfig, q string, kids []w
 	}
 	if len(rows) == 0 {
 		rows = append(rows, <box style={widgets.St{Padding: giode.SymmetricInset(12, 8)}}>
-			<widgets.Text props={i18n.T("No models match."), theme.SizeFootnote, theme.T.Muted} />
-		</box>)
+			                    <widgets.Text props={i18n.T("No models match."), theme.SizeFootnote, theme.T.Muted} />
+		                    </box>)
 	}
 	kids = append(kids, modelPickerRows(rows))
 	return modelPickerList(kids)

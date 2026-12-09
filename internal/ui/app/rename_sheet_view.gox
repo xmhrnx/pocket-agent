@@ -22,15 +22,15 @@ func (a *App) openRename(c *store.Conversation) {
 	in.Submit(func(string) { save() })
 	sh := a.openSheet("rename", tr("Rename conversation"), func() widgets.El {
 		return <stack style={widgets.St{Gap: 14, Width: -1}}>
-			{in}
-		</stack>
+			       {in}
+		       </stack>
 	})
 	sh.footer = func() widgets.El {
 		return <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
-			<widgets.Spacer />
-			<widgets.Button props={"rename/cancel", tr("Cancel"), "", widgets.BtnSecondary, a.closeSheet} />
-			<widgets.Button props={"rename/save", tr("Save"), "", widgets.BtnPrimary, save} />
-		</widgets.Row>
+			       <widgets.Spacer />
+			       <widgets.Button props={"rename/cancel", tr("Cancel"), "", widgets.BtnSecondary, a.closeSheet} />
+			       <widgets.Button props={"rename/save", tr("Save"), "", widgets.BtnPrimary, save} />
+		       </widgets.Row>
 	}
 	in.Focus()
 }

@@ -40,28 +40,28 @@ func PlanCard(plan []tools.PlanItem, live bool) widgets.El {
 			st.TextDecoration = giode.TextDecorationLineThrough
 		}
 		rows = append(rows, <widgets.Row style={widgets.St{Gap: 10, Align: giode.AlignStart, Width: -1}}>
-			<box style={widgets.St{Padding: giode.Inset{Top: 1}}}>
-				{icon}
-			</box>
-			<box style={widgets.St{FlexGrow: 1}}>
-				<text props={p.Step} style={st} />
-			</box>
-		</widgets.Row>)
+			                    <box style={widgets.St{Padding: giode.Inset{Top: 1}}}>
+				                    {icon}
+			                    </box>
+			                    <box style={widgets.St{FlexGrow: 1}}>
+				                    <text props={p.Step} style={st} />
+			                    </box>
+		                    </widgets.Row>)
 	}
 	progress := float32(0)
 	if len(plan) > 0 {
 		progress = float32(done) / float32(len(plan))
 	}
 	return <widgets.Card style={widgets.St{Gap: 12}}>
-		<widgets.Row style={widgets.St{Gap: 8, Width: -1}}>
-			<widgets.Icon props={"list-todo", 16, theme.T.Primary} />
-			<widgets.Text props={i18n.T("Plan"), theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
-			<widgets.Spacer />
-			<widgets.Text props={fmt.Sprintf(i18n.T("%d of %d"), done, len(plan)), theme.SizeFootnote, theme.T.Muted} />
-		</widgets.Row>
-		<giode.Progress props={progress, widgets.St{Color: theme.T.Primary, Background: theme.T.Surface2, Height: 4}} />
-		<stack style={widgets.St{Gap: 8, Width: -1}}>
-			{...rows}
-		</stack>
-	</widgets.Card>
+		       <widgets.Row style={widgets.St{Gap: 8, Width: -1}}>
+			       <widgets.Icon props={"list-todo", 16, theme.T.Primary} />
+			       <widgets.Text props={i18n.T("Plan"), theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
+			       <widgets.Spacer />
+			       <widgets.Text props={fmt.Sprintf(i18n.T("%d of %d"), done, len(plan)), theme.SizeFootnote, theme.T.Muted} />
+		       </widgets.Row>
+		       <giode.Progress props={progress, widgets.St{Color: theme.T.Primary, Background: theme.T.Surface2, Height: 4}} />
+		       <stack style={widgets.St{Gap: 8, Width: -1}}>
+			       {...rows}
+		       </stack>
+	       </widgets.Card>
 }

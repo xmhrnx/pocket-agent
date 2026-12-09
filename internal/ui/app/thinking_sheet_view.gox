@@ -27,14 +27,14 @@ func (a *App) openThinkingSheet() {
 	}
 	a.openSheet("thinking", tr("Thinking"), func() widgets.El {
 		return <stack style={widgets.St{Gap: 10, Width: -1}}>
-			<widgets.Group>
-				{row(llm.ThinkingAuto, tr("The model decides how long to think"))}
-				{row(llm.ThinkingOff, tr("Answer right away - fastest and cheapest"))}
-				{row(llm.ThinkingLow, tr("A little reasoning for everyday questions"))}
-				{row(llm.ThinkingMedium, tr("Balanced depth and speed"))}
-				{row(llm.ThinkingHigh, tr("Thinks longest - for hard problems, math and code"))}
-			</widgets.Group>
-			<widgets.Text props={tr("Applies to models that reason. Some providers only offer some levels; the closest one is used."), theme.SizeFootnote, theme.T.Muted} />
-		</stack>
+			       <widgets.Group>
+				       {row(llm.ThinkingAuto, tr("The model decides how long to think"))}
+				       {row(llm.ThinkingOff, tr("Answer right away - fastest and cheapest"))}
+				       {row(llm.ThinkingLow, tr("A little reasoning for everyday questions"))}
+				       {row(llm.ThinkingMedium, tr("Balanced depth and speed"))}
+				       {row(llm.ThinkingHigh, tr("Thinks longest - for hard problems, math and code"))}
+			       </widgets.Group>
+			       <widgets.Text props={tr("Applies to models that reason. Some providers only offer some levels; the closest one is used."), theme.SizeFootnote, theme.T.Muted} />
+		       </stack>
 	})
 }

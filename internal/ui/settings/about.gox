@@ -8,9 +8,9 @@ import (
 
 func (v Home) settingsAboutSection() widgets.El {
 	return <stack style={widgets.St{Gap: 0, Width: -1}}>
-		<widgets.SectionLabel props={"Pocket Agent"} />
-		<widgets.Group>
-			<widgets.ListRow props={"s/about", "info", theme.T.Muted, i18n.T("About"), i18n.T("Version {version}", "version", v.Version), nil, func() { v.Navigate("settings/about") }} />
-		</widgets.Group>
-	</stack>
+		       <widgets.SectionLabel props={"Pocket Agent"} />
+		       <widgets.Group>
+			       <widgets.ListRow props={"s/about", "info", theme.T.Muted, i18n.T("About"), i18n.T("Version {version}", "version", v.Version), nil, func() { v.Navigate("settings/about") }} />
+		       </widgets.Group>
+	       </stack>
 }
