@@ -1,7 +1,6 @@
 // Command i18nwrap finds user-visible string literals in Go files and,
 // with -w, wraps them in tr(...). It is a helper for translating the
-// UI: review its report before writing. Generated GOX sidecars are
-// report-only. Apply their suggested changes in the .gox sources.
+// UI: review its report before writing. Edit GOX strings in the .gox sources.
 //
 //	go run ./scripts/i18nwrap internal/ui/*.go        # report
 //	go run ./scripts/i18nwrap -w internal/ui/*.go     # rewrite
@@ -88,7 +87,7 @@ func process(path string, write bool) (int, error) {
 		}
 		fmt.Println()
 	}
-	if !write || len(hits) == 0 || strings.HasSuffix(path, "_gox.go") {
+	if !write || len(hits) == 0 {
 		return len(hits), nil
 	}
 	sort.Slice(hits, func(i, j int) bool { return hits[i].pos > hits[j].pos })

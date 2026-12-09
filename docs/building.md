@@ -24,15 +24,12 @@ and iPad, adapting through the app's responsive layouts.
 make run            # the real app
 make dev            # with the offline Demo provider and Giode's MCP server on :7600
 make test vet
-make generate       # after editing a GOX view
 ```
 
 The app's screens, sheets, and shared widgets are authored in GOX under `internal/ui`.
-State, I/O, and custom Gio rendering are in ordinary Go files. Edit the `.gox` files
-for layout changes and run `make generate` using the pinned Giode CLI and Python 3.
-Commit the generated `*_gox.go` sidecars alongside the GOX sources so plain Go builds
-continue to work. CI verifies the sidecars with `make check-generated`. Use
-`giode test ./...` to test the CLI's GOX build path.
+Edit the `.gox` sources directly. Giode compiles them during run, build, and test
+without writing generated Go files into the checkout. Use the Make targets above
+or run `giode test ./...` directly.
 
 `POCKET_AGENT_DATA=/tmp/pa` points the app at a scratch data directory. `make engine` builds the
 on-device engine for this computer into `build/engine/`; `make run` and `make dev` use it. With `make dev`, an

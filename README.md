@@ -74,7 +74,7 @@ Website: [xmhrnx.github.io/pocket-agent](https://xmhrnx.github.io/pocket-agent/)
   French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Norwegian, Polish, Portuguese,
   Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian, following the system
   language or chosen in Settings. Translations live in `locales/`, keyed by the English text;
-  `UPDATE_LOCALES=1 go test ./internal/ui -run TestEnglishMessages` refreshes `en.json` after
+  `UPDATE_LOCALES=1 giode test ./internal/ui -run TestEnglishMessages` refreshes `en.json` after
   UI text changes, and `TestTranslations` reports what each language is missing.
 - A full-screen editor for long messages; folders for conversations (one level).
 - Regenerate, edit and resend, copy, share, export to Markdown, rename, pin, search, per-chat
@@ -110,7 +110,7 @@ Website: [xmhrnx.github.io/pocket-agent](https://xmhrnx.github.io/pocket-agent/)
 ## Quick start (desktop, no keys needed)
 
 ```sh
-make dev   # go run -tags devmock . with an offline "Demo" provider and the Giode MCP server
+make dev   # run with an offline "Demo" provider and the Giode MCP server
 ```
 
 Then *Connect a cloud model → Demo (offline) → Connect*. The demo provider streams scripted

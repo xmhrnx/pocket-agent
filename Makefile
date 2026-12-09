@@ -15,30 +15,23 @@ TAGS := $(strip $(if $(LLAMA),llama,) $(GOTAGS))
 # A locally built engine for desktop runs (make engine).
 HOST_ENGINE = $(firstword $(wildcard $(OUT)/engine/libpocketllama-linux-*.so $(OUT)/engine/libpocketllama-darwin-*.dylib))
 
-.PHONY: run dev generate check-generated test vet desktop android aab ios ios-sim clean engine engine-android llama-ios
+.PHONY: run dev test vet desktop android aab ios ios-sim clean engine engine-android llama-ios
 
 run:            ## run on the desktop
-	POCKET_AGENT_ENGINE=$(HOST_ENGINE) go run .
+	POCKET_AGENT_ENGINE=$(HOST_ENGINE) "$(GIODE)" run desktop
 
 dev:            ## run on the desktop with the offline Demo provider and the Giode MCP server
-	POCKET_AGENT_ENGINE=$(HOST_ENGINE) GIODE_MCP=1 go run -tags devmock .
-
-generate:       ## regenerate checked-in Go for all GOX views
-	python3 scripts/generate-views.py
-
-check-generated: ## verify GOX sidecars without modifying files
-	python3 scripts/generate-views.py --check
+	POCKET_AGENT_ENGINE=$(abspath $(HOST_ENGINE)) "$(GIODE)" run -C dev -mcp desktop
 
 test:
-	go test ./...
+	"$(GIODE)" test ./...
 
 vet:
-	go vet ./...
-	go vet -tags devmock ./...
+	"$(GIODE)" test -vet=all -run '^$$' ./...
+	"$(GIODE)" test -vet=all -run '^$$' -tags devmock ./...
 
 desktop:
-	mkdir -p $(OUT)
-	go build -o $(OUT)/pocket-agent .
+	"$(GIODE)" build desktop
 
 android:        ## APK for arm64 phones and tablets (Android 9+); SIGNKEY/SIGNPASS for a release keystore
 	mkdir -p $(OUT)

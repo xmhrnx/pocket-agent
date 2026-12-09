@@ -48,6 +48,51 @@ var englishOne = map[string]string{ //nolint:gosec // G101: UI phrases ("tokens"
 	"{n} models":                     "{n} model",
 }
 
+// uiSourceFiles includes the Go translations from the same overlay Giode
+// passes to the compiler. They are temporary files, not checked-in sources.
+func uiSourceFiles(t *testing.T) []string {
+	t.Helper()
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	views, err := filepath.Glob("*.gox")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var manifest string
+	words := regexp.MustCompile(`'[^']*'|"[^"]*"|[^[:space:]]+`)
+	for _, word := range words.FindAllString(os.Getenv("GOFLAGS"), -1) {
+		if p, ok := strings.CutPrefix(strings.Trim(word, `'"`), "-overlay="); ok {
+			manifest = p
+		}
+	}
+	if manifest == "" {
+		t.Fatal("GOX overlay missing; run this test with giode test")
+	}
+	data, err := os.ReadFile(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var overlay struct{ Replace map[string]string }
+	if err := json.Unmarshal(data, &overlay); err != nil {
+		t.Fatal(err)
+	}
+	for _, view := range views {
+		name, err := filepath.Abs(strings.TrimSuffix(view, ".gox") + "_gox.go")
+		if err != nil {
+			t.Fatal(err)
+		}
+		backing := overlay.Replace[name]
+		if backing == "" {
+			t.Fatalf("GOX overlay is missing %s", view)
+		}
+		files = append(files, backing)
+	}
+	return files
+}
+
 // uiKeys collects the text the UI translates: tr, trn and key calls in
 // this package, and the built-in content other packages show.
 func uiKeys(t *testing.T) (plain, plural []string) {
@@ -59,12 +104,8 @@ func uiKeys(t *testing.T) (plain, plural []string) {
 			plain = append(plain, s)
 		}
 	}
-	files, err := filepath.Glob("*.go")
-	if err != nil {
-		t.Fatal(err)
-	}
 	fset := token.NewFileSet()
-	for _, f := range files {
+	for _, f := range uiSourceFiles(t) {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
@@ -157,7 +198,7 @@ func TestEnglishMessages(t *testing.T) {
 		t.Fatal(err)
 	}
 	if string(got) != string(want) {
-		t.Fatalf("locales/en.json is out of date; run UPDATE_LOCALES=1 go test ./internal/ui -run TestEnglishMessages")
+		t.Fatalf("locales/en.json is out of date; run UPDATE_LOCALES=1 giode test ./internal/ui -run TestEnglishMessages")
 	}
 }
 

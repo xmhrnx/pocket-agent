@@ -1,0 +1,6 @@
+# Local-only settings for the offline development build.
+[app]
+name = "Pocket Agent Demo"
+id = "com.mehran9675.pocketagent.demo"
+package = ".."
+tags = "devmock"
