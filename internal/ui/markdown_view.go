@@ -2,53 +2,14 @@ package ui
 
 import (
 	"context"
-	"fmt"
 	"image"
 	"strings"
 	"time"
 
 	"github.com/xmhrnx/giode/v2/system/open"
 
-	"gioui.org/unit"
-
 	"github.com/xmhrnx/giode/v2"
-	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
-
-	"github.com/mehran9675/pocket-agent/internal/ui/theme"
-	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 )
-
-// markdownDoc renders a document as Markdown; key identifies its chunks,
-// and relative image paths are files in dir. Put it in a SelectionArea
-// to make it selectable. Long text is rendered in separately memoized
-// chunks (see chunkSize).
-func (a *App) markdownDoc(key, text, dir string) widgets.El {
-	size := a.textSize()
-	chunks := splitMarkdown(text, chunkSize)
-	if len(chunks) == 1 {
-		return a.markdownIn(key, text, size, dir)
-	}
-	kids := make([]widgets.El, len(chunks))
-	for i, chunk := range chunks {
-		ckey := fmt.Sprintf("%s/%d", key, i)
-		kids[i] = giode.Memo("md/"+ckey, func() widgets.El { return a.markdownIn(ckey, chunk, size, dir) }, chunk, size, dir)
-	}
-	return widgets.Col(widgets.St{Gap: 12, Width: -1}, kids...)
-}
-
-// markdownIn renders Markdown whose relative image paths are files in
-// dir, a conversation's workspace ("" for none).
-func (a *App) markdownIn(_, text string, size float32, dir string) widgets.El {
-	return giode.Markdown(text, giode.MarkdownOptions{
-		LoadImage:      func(src string) (image.Image, error) { return loadMarkdownImage(src, dir) },
-		Styles:         widgets.St{FontSize: unit.Sp(size), LineHeight: pr.LineHeight(size * 1.5), Color: theme.T.Text},
-		CodeFont:       theme.FontMono,
-		CodeBackground: theme.T.CodeBg,
-		LinkColor:      theme.T.PrimaryText,
-		OnLink:         a.openLink,
-		Gap:            12,
-	})
-}
 
 // openLink opens url in the browser, or copies it when it can't.
 func (a *App) openLink(u string) {

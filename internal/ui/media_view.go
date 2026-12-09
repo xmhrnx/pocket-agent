@@ -8,9 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	_ "image/gif"  // Registers the GIF decoder for image.Decode.
-	_ "image/jpeg" // Registers the JPEG decoder for image.Decode.
-	_ "image/png"  // Registers the PNG decoder for image.Decode.
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"io"
 	"net/http"
 	"os"
@@ -23,10 +23,8 @@ import (
 	"github.com/xmhrnx/giode/v2/system/open"
 
 	"golang.org/x/image/draw"
-	_ "golang.org/x/image/webp" // Registers the WebP decoder for image.Decode.
+	_ "golang.org/x/image/webp"
 
-	"github.com/mehran9675/pocket-agent/internal/ui/theme"
-	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 	"github.com/xmhrnx/giode/v2"
 )
 
@@ -216,42 +214,6 @@ func shrink(img image.Image, side int) image.Image {
 	return dst
 }
 
-// chatImage shows an image from a reply, fitted to the column; a tap
-// opens it full screen.
-func (a *App) chatImage(key, src, alt, dir string) widgets.El {
-	it := a.image(src, dir)
-	a.images.mu.Lock()
-	img, err, done := it.img, it.err, it.done
-	a.images.mu.Unlock()
-	frame := widgets.St{Width: -1, MaxHeight: 420, BorderRadius: 12, Background: theme.T.Surface, BorderWidth: 1, BorderColor: theme.T.Border}
-	switch {
-	case !done:
-		frame.Height, frame.Justify, frame.Align = 160, giode.JustifyCenter, giode.AlignCenter
-		return giode.Box(frame, giode.Spinner(widgets.St{Width: 20, Height: 20, Color: theme.T.Muted}))
-	case err != nil:
-		return widgets.Row(widgets.St{Gap: 8, Padding: giode.UniformInset(12), BorderRadius: 12, Background: theme.T.Surface, Width: -1},
-			widgets.Icon("image", 16, theme.T.Muted),
-			giode.Box(widgets.St{FlexGrow: 1}, widgets.Text(firstNonEmpty(alt, lastPathElem(src))+" - "+tr("couldn't load the image"), theme.SizeFootnote, theme.T.Muted)))
-	}
-	return widgets.Tap(key, firstNonEmpty(alt, tr("Image")), func(giode.PressState) widgets.El {
-		return giode.Box(widgets.St{Width: -1, MaxHeight: 420, Justify: giode.JustifyStart},
-			giode.Image(img, giode.Styles{BorderRadius: 12, Fit: giode.FitContain}))
-	}, func() { a.openViewer(src, dir, alt) })
-}
-
-// mediaCard stands for a video or audio file: a tap hands it to an app
-// that plays it.
-func (a *App) mediaCard(key, kind, src, alt, dir string) widgets.El {
-	icon, label := "play", tr("Video")
-	if kind == mediaAudio {
-		icon, label = "music", tr("Audio")
-	}
-	title := firstNonEmpty(alt, lastPathElem(strings.SplitN(src, "?", 2)[0]))
-	return widgets.ListRow(key, icon, theme.T.Primary, title, label+" · "+tr("Opens in another app"), widgets.Icon("external-link", 16, theme.T.Faint), func() {
-		a.openMedia(src, dir)
-	})
-}
-
 // openMedia plays video or audio in another app: a link opens in the
 // system's handler for it, a workspace file in the app the system picks
 // for its type.
@@ -286,27 +248,3 @@ func (a *App) openViewer(src, dir, alt string) {
 
 // viewerState is the image the viewer shows.
 type viewerState struct{ src, dir, alt string }
-
-func (a *App) imageViewer(compact bool) widgets.El {
-	v := a.viewer
-	it := a.image(v.src, v.dir)
-	a.images.mu.Lock()
-	img, file := it.img, it.file
-	a.images.mu.Unlock()
-	actions := widgets.Row(widgets.St{Gap: 2},
-		widgets.When(file != "", func() widgets.El {
-			return widgets.IconButton("viewer/share", "share", tr("Share"), 18, theme.T.Text2, func() { a.shareFile(file, mimeOf(file)) })
-		}))
-	return a.pageScaffold("viewer", firstNonEmpty(v.alt, tr("Image")), compact, actions, func() widgets.El {
-		if img == nil {
-			return giode.Box(widgets.St{Width: -1, Height: 200, Justify: giode.JustifyCenter, Align: giode.AlignCenter},
-				giode.Spinner(widgets.St{Width: 22, Height: 22, Color: theme.T.Muted}))
-		}
-		if a.viewerZoom == nil {
-			a.viewerZoom = giode.Zoomable(func() giode.Element {
-				return giode.Image(img, giode.Styles{Width: -1})
-			}).Limits(1, 8)
-		}
-		return giode.Box(widgets.St{Width: -1, Height: 560}, a.viewerZoom)
-	})
-}

@@ -1,0 +1,66 @@
+package ui
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (v *chatView) view(compact bool) widgets.El {
+	a := v.a
+	if a.composer.full {
+		return a.composer.fullView()
+	}
+	header := v.header(compact)
+	if a.current == nil || len(a.current.Messages) == 0 {
+		return <stack style={widgets.St{Width: -1, Height: -1}}>
+			{header}
+			<box style={widgets.St{FlexGrow: 1, Width: -1, FlexDirection: giode.FlexDirectionColumn}}>
+				{v.emptyState(compact)}
+			</box>
+			{a.composer.view(compact)}
+		</stack>
+	}
+	// The composer floats over the messages, which stay visible around
+	// its edges; the list leaves room under its last row to scroll it
+	// clear.
+	a.composer.floating = true
+	composer := widgets.Measure(a.composer.view(compact), func(dp float32) { v.composerH = dp })
+	a.composer.floating = false
+	return <stack style={widgets.St{Width: -1, Height: -1}}>
+		{header}
+		<box style={widgets.St{FlexGrow: 1, Width: -1, FlexDirection: giode.FlexDirectionColumn}}>
+			<box style={widgets.St{FlexGrow: 1, Width: -1, FlexDirection: giode.FlexDirectionColumn}}>
+				{v.listView()}
+			</box>
+			<box style={widgets.St{Position: giode.PositionAbsolute, Left: giode.Flush, Right: giode.Flush, Bottom: giode.Flush}}>
+				{composer}
+			</box>
+		</box>
+	</stack>
+}
+
+// listView lays out the message list. Text across messages selects as
+// one, like a web page.
+func (v *chatView) listView() widgets.El {
+	v.rows = v.messageRows()
+	if v.jumpToBottom {
+		v.jumpToBottom = false
+		v.list.ScrollToBottom()
+	}
+	return <giode.SelectionArea props={"chat/"+v.a.current.ID}>
+		<box style={widgets.St{Width: -1, FlexGrow: 1, FlexDirection: giode.FlexDirectionColumn}}>
+			{v.list}
+		</box>
+	</giode.SelectionArea>
+}
+
+// row lays out row i in the reading column.
+func (v *chatView) row(i int) giode.Element {
+	r := v.rows[i]
+	pad := giode.Inset{Left: 16, Right: 16, Top: r.Gap, Bottom: v.bottomPad(i == len(v.rows)-1)}
+	return <box style={widgets.St{Width: -1, Padding: pad}}>
+		<widgets.Centered props={780}>
+			{r.Build()}
+		</widgets.Centered>
+	</box>
+}

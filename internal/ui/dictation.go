@@ -9,30 +9,11 @@ import (
 	"github.com/xmhrnx/giode/v2/system/haptic"
 
 	"github.com/xmhrnx/giode/v2"
-
-	"github.com/mehran9675/pocket-agent/internal/ui/theme"
-	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 )
 
 // dictationSupported reports whether speech input is available (Giode
 // implements it on Android and iOS).
 func dictationSupported() bool { return isMobile() }
-
-// micButton starts and stops dictation into the composer.
-func (c *composer) micButton() widgets.El {
-	on := c.dictation != nil
-	color := theme.T.Text2
-	if on {
-		color = theme.T.Danger
-	}
-	return widgets.IconButton("composer/mic", "mic", tr("Dictate"), 20, color, func() {
-		if on {
-			c.stopDictation()
-			return
-		}
-		c.startDictation()
-	})
-}
 
 func (c *composer) startDictation() {
 	ctx, cancel := context.WithCancel(context.Background())

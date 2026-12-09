@@ -1,0 +1,25 @@
+package widgets
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// Group wraps settings rows in a rounded container with dividers.
+func Group(rows ...El) El {
+	var kids []El
+	for i, r := range rows {
+		if i > 0 {
+			kids = append(kids, <box style={St{Padding: giode.Inset{Left: 52}}}>
+				<HDivider />
+			</box>)
+		}
+		kids = append(kids, r)
+	}
+	return <box style={St{
+		FlexDirection: giode.FlexDirectionColumn, Background: theme.T.Surface, BorderRadius: 14,
+		BorderWidth: 1, BorderColor: theme.T.Border, Overflow: giode.OverflowHidden,
+	}}>
+		{...kids}
+	</box>
+}

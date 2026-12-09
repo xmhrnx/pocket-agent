@@ -12,7 +12,7 @@ and iPad, adapting through the app's responsive layouts.
 | | |
 | --- | --- |
 | Go | 1.26.6 or later |
-| giode CLI | `go install github.com/xmhrnx/giode-cli/cmd/giode@latest`; `giode doctor` checks the rest |
+| giode CLI | `go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.47-alpha.1`; `giode doctor` checks the rest |
 | Android | Android SDK (platform 35, build-tools), NDK r27+, JDK 17+. Set `ANDROID_HOME` (and `ANDROID_NDK_ROOT` if the NDK lives elsewhere). |
 | iOS / iPadOS | macOS with Xcode 15+, an Apple developer account and a provisioning profile for the app ID. |
 | Desktop (development) | Linux: Wayland/X11/EGL/Vulkan headers ([Gio install guide](https://gioui.org/doc/install)). macOS and Windows need nothing extra. |
@@ -24,7 +24,15 @@ and iPad, adapting through the app's responsive layouts.
 make run            # the real app
 make dev            # with the offline Demo provider and Giode's MCP server on :7600
 make test vet
+make generate       # after editing a GOX view
 ```
+
+The app's screens, sheets, and shared widgets are authored in GOX under `internal/ui`.
+State, I/O, and custom Gio rendering are in ordinary Go files. Edit the `.gox` files
+for layout changes and run `make generate` using the pinned Giode CLI and Python 3.
+Commit the generated `*_gox.go` sidecars alongside the GOX sources so plain Go builds
+continue to work. CI verifies the sidecars with `make check-generated`. Use
+`giode test ./...` to test the CLI's GOX build path.
 
 `POCKET_AGENT_DATA=/tmp/pa` points the app at a scratch data directory. `make engine` builds the
 on-device engine for this computer into `build/engine/`; `make run` and `make dev` use it. With `make dev`, an

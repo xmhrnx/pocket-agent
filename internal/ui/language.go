@@ -3,8 +3,6 @@ package ui
 import (
 	"strings"
 
-	"github.com/mehran9675/pocket-agent/internal/ui/theme"
-	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/ui/i18n"
 )
@@ -68,24 +66,4 @@ func (a *App) setLanguage(code string) {
 	a.saveSettings()
 	ApplyLanguage(code)
 	giode.InvalidateCaches()
-}
-
-func (a *App) openLanguageSheet() {
-	row := func(code, name, sub string) widgets.El {
-		var check widgets.El
-		if a.settings.Language == code {
-			check = widgets.Icon("check", 18, theme.T.Primary)
-		}
-		return widgets.ListRow("lang/"+ifStr(code == "", "system", code), "globe", theme.T.Primary, name, sub, check, func() {
-			a.closeSheet()
-			a.setLanguage(code)
-		})
-	}
-	a.openSheet("language", tr("Language"), func() widgets.El {
-		rows := []widgets.El{row("", tr("System"), tr("Follow the device's language"))}
-		for _, l := range languages {
-			rows = append(rows, row(l.code, l.name, ""))
-		}
-		return widgets.Group(rows...)
-	})
 }

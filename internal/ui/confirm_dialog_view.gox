@@ -1,0 +1,44 @@
+package ui
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+func (a *App) confirmView() widgets.El {
+	if a.confirmPanel == nil {
+		a.confirmPanel = newSheet(&a.confirmOpen, func() widgets.El {
+			c := a.confirm
+			if c == nil {
+				return <box style={widgets.St{}} />
+			}
+			kind := widgets.BtnPrimary
+			if c.danger {
+				kind = widgets.BtnDanger
+			}
+			return <stack style={widgets.St{Gap: 18, Width: -1, Padding: giode.Inset{Bottom: 8}}}>
+				<widgets.Text props={c.message, theme.SizeCallout, theme.T.Text2} />
+				<widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+					<widgets.Spacer />
+					<widgets.Button props={"confirm/no", tr("Cancel"), "", widgets.BtnSecondary, func() { a.confirmOpen = false }} />
+					<widgets.Button props={"confirm/yes", c.action, "", kind, func() {
+						a.confirmOpen = false
+						c.onNo = nil
+						c.onYes()
+					}} />
+				</widgets.Row>
+			</stack>
+		})
+	}
+	if c := a.confirm; c != nil && !a.confirmOpen && c.onNo != nil {
+		no := c.onNo
+		c.onNo = nil
+		no()
+	}
+	if c := a.confirm; c != nil {
+		a.confirmPanel.Title(c.title).Styles(widgets.St{Background: theme.T.Elevated, Color: theme.T.Text})
+	}
+	return a.confirmPanel
+}

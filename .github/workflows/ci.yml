@@ -37,6 +37,10 @@ jobs:
           go-version-file: go.mod
       - name: Gio dependencies
         run: sudo apt-get update && sudo apt-get install -y libwayland-dev libx11-xcb-dev libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libvulkan-dev
+      - name: Verify GOX generation
+        run: |
+          go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.47-alpha.1
+          make check-generated
       - run: go vet ./...
       - run: go vet -tags devmock ./...
       - run: go test ./...
@@ -97,7 +101,7 @@ jobs:
         with:
           packages: 'platforms;android-36 build-tools;36.0.0 ndk;27.0.12077973'
       - name: Install the giode CLI
-        run: go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.44-alpha.1
+        run: go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.47-alpha.1
       - name: Use the release tag as the app version
         run: |
           TAG_VERSION=$(echo "${{ github.ref_name }}" | sed -E 's/^v//')
@@ -161,7 +165,7 @@ jobs:
           go-version-file: go.mod
           cache: true
       - name: Install the giode CLI
-        run: go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.44-alpha.1
+        run: go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.47-alpha.1
       - name: Use the release tag as the app version
         run: |
           TAG_VERSION=$(echo "${{ github.ref_name }}" | sed -E 's/^v//')

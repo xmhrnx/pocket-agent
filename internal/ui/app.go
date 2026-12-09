@@ -26,6 +26,7 @@ import (
 	"github.com/mehran9675/pocket-agent/internal/skills"
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/tools"
+	"github.com/mehran9675/pocket-agent/internal/ui/sheets"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 	"github.com/xmhrnx/giode/v2"
@@ -105,7 +106,7 @@ type App struct {
 	drawer       *drawer.Drawer
 	sheet        *sheetSpec
 	sheetOpen    bool
-	sheetPanel   *sheet.Sheet
+	sheetPanel   *sheets.Sheet
 	confirmOpen  bool
 	confirmPanel *sheet.Sheet
 	confirm      *confirmState
@@ -198,9 +199,7 @@ func New(win *giode.App, st *store.Store) *App {
 	a.composer = newComposer(a)
 	a.chat = newChatView(a)
 	a.sidebar = newSidebar(a)
-	a.drawer = giode.Drawer(&a.drawerOpen, giode.SideLeft, 300, func() giode.Element {
-		return giode.Box(widgets.St{Width: -1, Height: -1, Background: theme.T.Sidebar}, a.sidebar.view(true))
-	}, widgets.St{Background: "transparent", Padding: giode.UniformInset(0)}).
+	a.drawer = giode.Drawer(&a.drawerOpen, giode.SideLeft, 300, a.sidebarDrawerView, widgets.St{Background: "transparent", Padding: giode.UniformInset(0)}).
 		// The left-edge swipe is Android's Back gesture; iOS has none.
 		SwipeToOpen(runtime.GOOS == "ios")
 	a.ensureDefaultModel()

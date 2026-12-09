@@ -1,0 +1,98 @@
+package ui
+
+import (
+	"strings"
+
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+// openFolderName asks for a folder's name: a new folder when f is nil,
+// which done receives.
+func (a *App) openFolderName(f *store.Folder, done func(*store.Folder)) {
+	title, init, key := tr("New folder"), "", "folder/new"
+	if f != nil {
+		title, init, key = tr("Rename folder"), f.Name, "folder/rename/"+f.ID
+	}
+	in := a.input(key, tr("Folder name"), init)
+	in.SetText(init)
+	save := func() {
+		name := strings.TrimSpace(in.Text())
+		if name == "" {
+			return
+		}
+		if f == nil {
+			f = &store.Folder{ID: store.NewID(), Name: name}
+			a.settings.Folders = append(a.settings.Folders, f)
+		} else {
+			f.Name = name
+		}
+		a.saveSettings()
+		a.closeSheet()
+		if done != nil {
+			done(f)
+		}
+	}
+	in.Submit(func(string) { save() })
+	sh := a.openSheet("foldername", title, func() widgets.El {
+		return <stack style={widgets.St{Gap: 14, Width: -1}}>
+			{in}
+		</stack>
+	})
+	sh.footer = func() widgets.El {
+		return <widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
+			<widgets.Spacer />
+			<widgets.Button props={"folder/cancel", tr("Cancel"), "", widgets.BtnSecondary, a.closeSheet} />
+			<widgets.Button props={"folder/save", ifStr(f == nil, tr("Create"), tr("Save")), "", widgets.BtnPrimary, save} />
+		</widgets.Row>
+	}
+	in.Focus()
+}
+
+// openMoveToFolder lets the user pick c's folder.
+func (a *App) openMoveToFolder(c *store.Conversation) {
+	a.openSheet("movefolder", tr("Move to folder"), func() widgets.El {
+		check := func(on bool) widgets.El {
+			if on {
+				return <widgets.Icon props={"check", 18, theme.T.Primary} />
+			}
+			return nil
+		}
+		rows := []widgets.El{
+			<widgets.ListRow props={"move/none", "message-square", theme.T.Muted, tr("No folder"), tr("Show it in the main list"), check(c.Folder == ""), func() {
+				a.closeSheet()
+				a.moveToFolder(c, "")
+			}} />,
+		}
+		for _, f := range a.settings.Folders {
+			rows = append(rows, <widgets.ListRow props={"move/"+f.ID, "folder", theme.T.Primary, f.Name, "", check(c.Folder == f.ID), func() {
+				a.closeSheet()
+				a.moveToFolder(c, f.ID)
+			}} />)
+		}
+		rows = append(rows, <widgets.ListRow props={"move/new", "folder-plus", theme.T.Primary, tr("New folder…"), "", nil, func() {
+			a.openFolderName(nil, func(f *store.Folder) { a.moveToFolder(c, f.ID) })
+		}} />)
+		return <widgets.Group>
+			{...rows}
+		</widgets.Group>
+	})
+}
+
+// openFolderMenu offers a folder's actions.
+func (a *App) openFolderMenu(f *store.Folder) {
+	a.openSheet("foldermenu", f.Name, func() widgets.El {
+		return <stack style={widgets.St{Gap: 12, Width: -1}}>
+			<widgets.Group>
+				<widgets.ListRow props={"fm/rename", "pencil", theme.T.Primary, tr("Rename"), "", nil, func() { a.openFolderName(f, nil) }} />
+			</widgets.Group>
+			<widgets.Group>
+				<widgets.ListRow props={"fm/delete", "trash-2", theme.T.Danger, tr("Delete folder"), tr("Its conversations move back to the list"), nil, func() {
+					a.closeSheet()
+					a.ask(tr("Delete “{name}”?", "name", f.Name), tr("The folder is removed; its conversations stay, in the main list."), tr("Delete folder"), true, func() { a.deleteFolder(f) })
+				}} />
+			</widgets.Group>
+		</stack>
+	})
+}

@@ -1,0 +1,63 @@
+package ui
+
+import (
+	"fmt"
+
+	"github.com/mehran9675/pocket-agent/internal/local"
+	"github.com/mehran9675/pocket-agent/internal/tools"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// catalogCard offers a recommended model; installed says whether it's
+// on the device.
+func (a *App) catalogCard(m local.CatalogModel, installed bool, dls map[string]local.Download) widgets.El {
+	dl, downloading := dls[m.File]
+	fit := local.FitFor(m.MinRAM, a.ram)
+	fitBadge := map[local.Fit]widgets.El{
+		local.FitGreat:   <widgets.Badge props={tr("Runs great"), theme.T.Success, theme.T.SuccessSoft} />,
+		local.FitOK:      <widgets.Badge props={tr("Good fit"), theme.T.PrimaryText, theme.T.PrimarySoft} />,
+		local.FitTight:   <widgets.Badge props={tr("May be slow"), theme.T.Warning, theme.T.WarningSoft} />,
+		local.FitUnknown: <widgets.Badge props={fmt.Sprintf(tr("%.0f GB+ RAM"), m.MinRAM), theme.T.Text2, theme.T.Surface2} />,
+	}[fit]
+	var action widgets.El
+	switch {
+	case installed:
+		action = <widgets.Row style={widgets.St{Gap: 6}}>
+			<widgets.Icon props={"circle-check", 16, theme.T.Success} />
+			<widgets.Text props={tr("Installed"), theme.SizeFootnote, theme.T.Success, giode.FontWeightMedium} />
+		</widgets.Row>
+	case downloading && dl.Err != nil:
+		action = <widgets.Text props={tr("Failed"), theme.SizeFootnote, theme.T.Danger} />
+	case downloading:
+		action = <widgets.Text props={fmt.Sprintf("%.0f%%", dl.Progress()*100), theme.SizeFootnote, theme.T.Muted} />
+	default:
+		action = <widgets.Button props={"cat/dl/"+m.ID, tr("Get"), "download", widgets.BtnSecondary, func() {
+			a.models.Start(local.Installed{File: m.File, Name: m.Name, Repo: m.Repo, Size: m.Size, Context: m.Context, Reasoning: m.Reasoning}, m.URL())
+		}} />
+	}
+	tags := []widgets.El{<widgets.Badge props={m.Params, theme.T.Text2, theme.T.Surface2} />, <widgets.Badge props={m.Quant, theme.T.Text2, theme.T.Surface2} />, fitBadge}
+	if m.Reasoning {
+		tags = append(tags, <widgets.Badge props={tr("Thinking"), theme.T.Text2, theme.T.Surface2} />)
+	}
+	if m.Tools {
+		tags = append(tags, <widgets.Badge props={tr("Tools"), theme.T.Text2, theme.T.Surface2} />)
+	}
+	return <widgets.Card style={widgets.St{Gap: 10}}>
+		<widgets.Row style={widgets.St{Gap: 12, Width: -1, Align: giode.AlignStart}}>
+			<widgets.Avatar props={m.Vendor, 36} />
+			<stack style={widgets.St{Gap: 3, FlexGrow: 1}}>
+				<widgets.Row style={widgets.St{Gap: 8}}>
+					<widgets.Text props={m.Name, theme.SizeCallout, theme.T.Text, giode.FontWeightSemiBold} />
+				</widgets.Row>
+				<widgets.Text props={m.Vendor+" · "+tools.HumanBytes(m.Size)+" · "+m.License, theme.SizeCaption, theme.T.Muted} />
+			</stack>
+			{action}
+		</widgets.Row>
+		<widgets.Text props={tr(m.Description), theme.SizeFootnote, theme.T.Text2} />
+		<row style={widgets.St{Gap: 6, Wrap: giode.WrapWrap, Width: -1}}>
+			{...tags}
+		</row>
+	</widgets.Card>
+}

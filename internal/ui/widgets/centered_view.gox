@@ -1,0 +1,16 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+// Centered lays child out at the full available width up to maxWidth
+// dp, centered horizontally: a readable content column.
+func Centered(maxWidth int, child El) El {
+	return <box style={St{Width: -1, Justify: giode.JustifyCenter}}>
+		<box style={St{Width: -1, MaxWidth: pr.MaxWidth(maxWidth), FlexDirection: giode.FlexDirectionColumn}}>
+			{child}
+		</box>
+	</box>
+}

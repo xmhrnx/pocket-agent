@@ -1,0 +1,22 @@
+package ui
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+)
+
+// micButton starts and stops dictation into the composer.
+func (c *composer) micButton() widgets.El {
+	on := c.dictation != nil
+	color := theme.T.Text2
+	if on {
+		color = theme.T.Danger
+	}
+	return <widgets.IconButton props={"composer/mic", "mic", tr("Dictate"), 20, color, func() {
+		if on {
+			c.stopDictation()
+			return
+		}
+		c.startDictation()
+	}} />
+}

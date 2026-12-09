@@ -1,0 +1,26 @@
+package ui
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/store"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (a *App) filesCard(c *store.Conversation, files []string) widgets.El {
+	var rows []widgets.El
+	for _, f := range files {
+		rows = append(rows, a.fileRow(c, f))
+	}
+	return <widgets.Card style={widgets.St{Gap: 4, Padding: giode.UniformInset(8)}}>
+		<box style={widgets.St{Padding: giode.Inset{Left: 6, Top: 4, Bottom: 4}}}>
+			<widgets.Row style={widgets.St{Gap: 6}}>
+				<widgets.Icon props={"folder", 14, theme.T.Muted} />
+				<widgets.Text props={tr("Workspace files"), theme.SizeFootnote, theme.T.Muted, giode.FontWeightMedium} />
+			</widgets.Row>
+		</box>
+		<stack style={widgets.St{Gap: 0, Width: -1}}>
+			{...rows}
+		</stack>
+	</widgets.Card>
+}

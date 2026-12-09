@@ -4,7 +4,6 @@ import (
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/ui/components/sheet"
 
-	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 )
 
@@ -25,25 +24,6 @@ func (a *App) openSheet(key, title string, body func() widgets.El) *sheetSpec {
 }
 
 func (a *App) closeSheet() { a.sheetOpen = false }
-
-// sheetView is the one Sheet the app shows its sheets in.
-func (a *App) sheetView() widgets.El {
-	if a.sheetPanel == nil {
-		a.sheetPanel = giode.Sheet(&a.sheetOpen, func() widgets.El {
-			if a.sheet == nil {
-				return giode.Box(widgets.St{})
-			}
-			return a.sheet.body()
-		}).Adaptive(true)
-	}
-	s := a.sheet
-	if s == nil {
-		return a.sheetPanel
-	}
-	a.sheetPanel.Title(s.title).Footer(s.footer).
-		Styles(widgets.St{Background: theme.T.Elevated, Color: theme.T.Text})
-	return a.sheetPanel
-}
 
 // newSheet is for sheets with their own open state.
 func newSheet(open *bool, content func() widgets.El) *sheet.Sheet {

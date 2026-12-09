@@ -37,44 +37,6 @@ func newChatView(a *App) *chatView {
 	return v
 }
 
-func (v *chatView) view(compact bool) widgets.El {
-	a := v.a
-	if a.composer.full {
-		return a.composer.fullView()
-	}
-	header := v.header(compact)
-	if a.current == nil || len(a.current.Messages) == 0 {
-		return widgets.Col(widgets.St{Width: -1, Height: -1},
-			header,
-			giode.Box(widgets.St{FlexGrow: 1, Width: -1, FlexDirection: giode.FlexDirectionColumn}, v.emptyState(compact)),
-			a.composer.view(compact),
-		)
-	}
-	// The composer floats over the messages, which stay visible around
-	// its edges; the list leaves room under its last row to scroll it
-	// clear.
-	a.composer.floating = true
-	composer := widgets.Measure(a.composer.view(compact), func(dp float32) { v.composerH = dp })
-	a.composer.floating = false
-	return widgets.Col(widgets.St{Width: -1, Height: -1},
-		header,
-		giode.Box(widgets.St{FlexGrow: 1, Width: -1, FlexDirection: giode.FlexDirectionColumn},
-			giode.Box(widgets.St{FlexGrow: 1, Width: -1, FlexDirection: giode.FlexDirectionColumn}, v.listView()),
-			giode.Box(widgets.St{Position: giode.PositionAbsolute, Left: giode.Flush, Right: giode.Flush, Bottom: giode.Flush}, composer)),
-	)
-}
-
-// listView lays out the message list. Text across messages selects as
-// one, like a web page.
-func (v *chatView) listView() widgets.El {
-	v.rows = v.messageRows()
-	if v.jumpToBottom {
-		v.jumpToBottom = false
-		v.list.ScrollToBottom()
-	}
-	return giode.SelectionArea("chat/"+v.a.current.ID, giode.Box(widgets.St{Width: -1, FlexGrow: 1, FlexDirection: giode.FlexDirectionColumn}, v.list))
-}
-
 // messageRows flattens the conversation into list rows.
 func (v *chatView) messageRows() []msgRow {
 	a := v.a
@@ -92,13 +54,6 @@ func (v *chatView) messageRows() []msgRow {
 	}
 	a.pruneTextParts()
 	return rows
-}
-
-// row lays out row i in the reading column.
-func (v *chatView) row(i int) giode.Element {
-	r := v.rows[i]
-	pad := giode.Inset{Left: 16, Right: 16, Top: r.Gap, Bottom: v.bottomPad(i == len(v.rows)-1)}
-	return giode.Box(widgets.St{Width: -1, Padding: pad}, widgets.Centered(780, r.Build()))
 }
 
 // bottomPad is the room under a row: under the last one, enough to

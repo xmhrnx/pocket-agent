@@ -1,7 +1,7 @@
 # Pocket Agent build targets. See docs/building.md.
 
 # App name, ID, icon, permissions and Info.plist texts are in giode.toml; packaging uses the
-# giode CLI (go install github.com/xmhrnx/giode-cli/cmd/giode@latest).
+# giode CLI (go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.47-alpha.1).
 VERSION ?= 1.0.0.1
 OUT     := build
 export GIODE ?= giode
@@ -15,13 +15,19 @@ TAGS := $(strip $(if $(LLAMA),llama,) $(GOTAGS))
 # A locally built engine for desktop runs (make engine).
 HOST_ENGINE = $(firstword $(wildcard $(OUT)/engine/libpocketllama-linux-*.so $(OUT)/engine/libpocketllama-darwin-*.dylib))
 
-.PHONY: run dev test vet desktop android aab ios ios-sim clean engine engine-android llama-ios
+.PHONY: run dev generate check-generated test vet desktop android aab ios ios-sim clean engine engine-android llama-ios
 
 run:            ## run on the desktop
 	POCKET_AGENT_ENGINE=$(HOST_ENGINE) go run .
 
 dev:            ## run on the desktop with the offline Demo provider and the Giode MCP server
 	POCKET_AGENT_ENGINE=$(HOST_ENGINE) GIODE_MCP=1 go run -tags devmock .
+
+generate:       ## regenerate checked-in Go for all GOX views
+	python3 scripts/generate-views.py
+
+check-generated: ## verify GOX sidecars without modifying files
+	python3 scripts/generate-views.py --check
 
 test:
 	go test ./...
