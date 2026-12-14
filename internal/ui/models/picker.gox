@@ -13,13 +13,13 @@ func (picker *Picker) View(query string) widgets.El {
 	q := strings.ToLower(strings.TrimSpace(query))
 	cur := picker.Current()
 	search := picker.Search
-	kids := []widgets.El{modelPickerSearch(search)}
+	kids := []widgets.El{<modelPickerSearch props={search} />}
 	modelRow := func(ref store.ModelRef, name, sub string, badges ...widgets.El) widgets.El {
-		return picker.modelPickerRow(ref, ref == cur, name, sub, badges)
+		return <picker.modelPickerRow props={ref, ref == cur, name, sub, badges} />
 	}
 	if picker.provider != "" {
 		if p := picker.Settings.Provider(picker.provider); p != nil {
-			return picker.providerModels(p, q, kids, modelRow)
+			return <picker.providerModels props={p, q, kids, modelRow} />
 		}
 		picker.provider = ""
 	}
@@ -31,7 +31,7 @@ func (picker *Picker) View(query string) widgets.El {
 		}
 	}
 	if len(picker.Settings.Providers) == 0 {
-		kids = append(kids, <widgets.Gap props={0, 8} />, picker.modelPickerNoProviders())
+		kids = append(kids, <widgets.Gap props={0, 8} />, <picker.modelPickerNoProviders />)
 	}
-	return modelPickerList(kids)
+	return <modelPickerList props={kids} />
 }

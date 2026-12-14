@@ -1,9 +1,6 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/v2"
-	"github.com/xmhrnx/giode/v2/ui/components/sheet"
-
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 )
 
@@ -24,8 +21,3 @@ func (a *App) openSheet(key, title string, body func() widgets.El) *sheetSpec {
 }
 
 func (a *App) closeSheet() { a.sheetOpen = false }
-
-// newSheet is for sheets with their own open state.
-func newSheet(open *bool, content func() widgets.El) *sheet.Sheet {
-	return giode.Sheet(open, content).Adaptive(true)
-}

@@ -1,0 +1,12 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/sheet"
+)
+
+// newSheet is for sheets with their own open state.
+func newSheet(open *bool, content func() widgets.El) *sheet.Sheet {
+	return <giode.Sheet props={open, content} adaptive />
+}

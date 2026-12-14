@@ -1,0 +1,19 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// scroll returns the scroll container kept under key.
+func (a *App) scroll(key string, content func() widgets.El) widgets.El {
+	s, ok := a.scrolls[key]
+	if !ok {
+		holder := &struct{ fn func() widgets.El }{}
+		s = <giode.Scroll props={func() widgets.El { return holder.fn() }} style={widgets.St{ScrollBar: scrollBar()}} />
+		a.scrolls[key] = s
+		scrollContent[s] = holder
+	}
+	scrollContent[s].fn = content
+	return s
+}

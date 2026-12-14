@@ -1,0 +1,20 @@
+package app
+
+import (
+	"fmt"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// newMessageList follows a streaming reply until the user scrolls away.
+func (v *chatView) newMessageList() *giode.LazyListElement {
+	return <giode.LazyList
+		       props={func() int { return len(v.rows) }, func(i int) any { return v.rows[i].Key }, v.row}
+		       style={widgets.St{ScrollBar: scrollBar()}}
+		       version={func(i int) any {
+			       last := i == len(v.rows)-1
+			       return fmt.Sprint(v.rows[i].Token, "|", v.rows[i].Gap, "|", v.bottomPad(last))
+		       }}
+		       anchor={giode.LazyAnchorBottom}
+	       />
+}

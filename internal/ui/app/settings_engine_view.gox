@@ -16,7 +16,7 @@ func (a *App) engineBody() widgets.El {
 	if p := a.engine.Loaded(); p != "" {
 		status = tr("Loaded: {model}", "model", lastPathElem(p))
 	}
-	card := a.engineCard()
+	card := <a.engineCard />
 	if !a.engine.Available() && card != nil {
 		return card
 	}
@@ -33,11 +33,11 @@ func (a *App) engineBody() widgets.El {
 					       <widgets.Text props={status, theme.SizeFootnote, theme.T.Muted} />
 				       </stack>
 			       </widgets.Row>
-			       {widgets.When(a.engine.Loaded() != "", func() widgets.El {
-				       return <widgets.Button props={"eng/unload", tr("Unload model"), "", widgets.BtnSecondary, unload} />
-			       })}
+			       <visible if={a.engine.Loaded() != ""}>
+				       <widgets.Button props={"eng/unload", tr("Unload model"), "", widgets.BtnSecondary, unload} />
+			       </visible>
 		       </widgets.Card>
-		       {a.contextPicker(ls)}
+		       <a.contextPicker props={ls} />
 		       <widgets.Group>
 			       <widgets.ListRow props={"eng/sampling", "sliders-horizontal", "#f59e0b", tr("Sampling"), samplingSummary(ls), nil, func() { a.navigate("settings/local/sampling") }} />
 			       <widgets.ListRow props={"eng/perf", "gauge", "#34d399", tr("Performance & memory"), perfSummary(ls), nil, func() { a.navigate("settings/local/perf") }} />

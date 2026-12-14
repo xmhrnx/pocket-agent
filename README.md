@@ -120,7 +120,7 @@ or network. Remove `-tags devmock` (`make run`) for the real app.
 ## Building for phones and tablets
 
 ```sh
-go install github.com/xmhrnx/giode-cli/cmd/giode@latest   # packaging; see giode.toml
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1   # packaging; see giode.toml
 make android                 # build/pocket-agent.apk (arm64, Android 9+)
 make engine-android          # build/engine/libpocketllama-android-*.so, the downloadable engine
 make llama-ios && make ios LLAMA=1 SIGNKEY=<profile>   # universal iPhone + iPad app, engine built in

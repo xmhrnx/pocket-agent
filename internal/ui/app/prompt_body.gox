@@ -19,7 +19,8 @@ func (a *App) promptBody(id string) widgets.El {
 		}
 	}
 	key := "prompt/edit/" + id
-	in := a.input(key, "", agent.Prompts(a.settings.Prompts).Get(def.ID), func(i *input.Input) { i.Multiline(true) })
+	prompts := agent.Prompts(a.settings.Prompts)
+	in := <a.input props={key, "", prompts.Get(def.ID), func(i *input.Input) { i.Multiline(true) }} />
 	set := func(text string) {
 		if a.settings.Prompts == nil {
 			a.settings.Prompts = map[string]string{}

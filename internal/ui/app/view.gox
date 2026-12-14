@@ -26,7 +26,7 @@ func (c *composer) view(compact bool) widgets.El {
 		if !p.done {
 			att = store.Attachment{Name: p.name}
 		}
-		atts = append(atts, a.attachmentChip(fmt.Sprintf("pend/%d", p.id), att, !p.done, func() { c.remove(p) }))
+		atts = append(atts, <a.attachmentChip props={fmt.Sprintf("pend/%d", p.id), att, !p.done, func() { c.remove(p) }} />)
 	}
 
 	placeholder, modeLabel, modeIcon := a.modeText(mode, agentID, compact)
@@ -49,11 +49,11 @@ func (c *composer) view(compact bool) widgets.El {
 		tools = append(tools, <widgets.Chip props={"composer/depth", labels[depth], "gauge", false, a.openDepthSheet} />)
 	}
 	if a.modelThinks(a.currentModel()) {
-		tools = append(tools, a.thinkingChip(compact))
+		tools = append(tools, <a.thinkingChip props={compact} />)
 	}
 	canSend := !c.busy() && (c.in.Text() != "" || len(c.pending) > 0)
 	if dictationSupported() && !running {
-		tools = append(tools, c.micButton())
+		tools = append(tools, <c.micButton />)
 	}
 	var action widgets.El
 	if running {

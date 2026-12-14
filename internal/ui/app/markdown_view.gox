@@ -16,12 +16,12 @@ func (a *App) markdownDoc(key, text, dir string) widgets.El {
 	size := a.textSize()
 	chunks := chattext.SplitMarkdown(text, chattext.ChunkSize)
 	if len(chunks) == 1 {
-		return a.markdownIn(key, text, size, dir)
+		return <a.markdownIn props={key, text, size, dir} />
 	}
 	kids := make([]widgets.El, len(chunks))
 	for i, chunk := range chunks {
 		ckey := fmt.Sprintf("%s/%d", key, i)
-		kids[i] = giode.Memo("md/"+ckey, func() widgets.El { return a.markdownIn(ckey, chunk, size, dir) }, chunk, size, dir)
+		kids[i] = <giode.Memo props={"md/"+ckey, func() widgets.El { return <a.markdownIn props={ckey, chunk, size, dir} /> }, chunk, size, dir} />
 	}
 	return <stack style={widgets.St{Gap: 12, Width: -1}}>
 		       {...kids}

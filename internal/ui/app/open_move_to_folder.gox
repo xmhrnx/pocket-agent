@@ -16,13 +16,13 @@ func (a *App) openMoveToFolder(c *store.Conversation) {
 			return nil
 		}
 		rows := []widgets.El{
-			<widgets.ListRow props={"move/none", "message-square", theme.T.Muted, tr("No folder"), tr("Show it in the main list"), check(c.Folder == ""), func() {
+			<widgets.ListRow props={"move/none", "message-square", theme.T.Muted, tr("No folder"), tr("Show it in the main list"), <check props={c.Folder == ""} />, func() {
 				a.closeSheet()
 				a.moveToFolder(c, "")
 			}} />,
 		}
 		for _, f := range a.settings.Folders {
-			rows = append(rows, <widgets.ListRow props={"move/"+f.ID, "folder", theme.T.Primary, f.Name, "", check(c.Folder == f.ID), func() {
+			rows = append(rows, <widgets.ListRow props={"move/"+f.ID, "folder", theme.T.Primary, f.Name, "", <check props={c.Folder == f.ID} />, func() {
 				                    a.closeSheet()
 				                    a.moveToFolder(c, f.ID)
 			                    }} />)

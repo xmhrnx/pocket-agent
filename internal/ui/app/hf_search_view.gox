@@ -8,7 +8,7 @@ import (
 )
 
 func (a *App) hfSearch() widgets.El {
-	in := a.input("hf/q", tr("Search Hugging Face"), "")
+	in := <a.input props={"hf/q", tr("Search Hugging Face"), ""} />
 	in.Submit(func(q string) { a.runHFSearch(q) })
 	var kids []widgets.El
 	kids = append(kids, <widgets.Row style={widgets.St{Gap: 8, Width: -1}}>

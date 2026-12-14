@@ -14,68 +14,68 @@ import (
 
 func (a *App) agentEditorBody(ag *store.Agent) widgets.El {
 	k := "agent/" + ag.ID + "/"
-	name := a.input(k+"name", tr("Name"), ag.Name)
-	desc := a.input(k+"desc", tr("What it's for"), ag.Description)
-	instr := a.input(k+"instr", tr("Instructions"), ag.Instructions, func(i *input.Input) { i.Multiline(true) })
-	steps := a.input(k+"steps", tr("No limit"), stepsText(ag.MaxSteps), func(i *input.Input) { i.Keyboard(giode.KeyboardNumeric) })
-	budget := a.input(k+"budget", strconv.Itoa(store.DefaultTokenBudget), strconv.Itoa(ag.Budget()/1000), func(i *input.Input) { i.Keyboard(giode.KeyboardNumeric) })
-	starters := a.input(k+"starters", tr("One suggestion per line"), strings.Join(ag.Starters, "\n"), func(i *input.Input) { i.Multiline(true) })
+	name := <a.input props={k+"name", tr("Name"), ag.Name} />
+	desc := <a.input props={k+"desc", tr("What it's for"), ag.Description} />
+	instr := <a.input props={k+"instr", tr("Instructions"), ag.Instructions, func(i *input.Input) { i.Multiline(true) }} />
+	steps := <a.input props={k+"steps", tr("No limit"), stepsText(ag.MaxSteps), func(i *input.Input) { i.Keyboard(giode.KeyboardNumeric) }} />
+	budget := <a.input props={k+"budget", strconv.Itoa(store.DefaultTokenBudget), strconv.Itoa(ag.Budget()/1000), func(i *input.Input) { i.Keyboard(giode.KeyboardNumeric) }} />
+	starters := <a.input props={k+"starters", tr("One suggestion per line"), strings.Join(ag.Starters, "\n"), func(i *input.Input) { i.Multiline(true) }} />
 
 	label := func(s string) widgets.El {
 		return <widgets.Text props={s, theme.SizeFootnote, theme.T.Text2, giode.FontWeightMedium} />
 	}
 
 	save := func() { a.st.SaveAgents(a.agents) }
-	icons := agents.Icons(k, ag, agentIcons, save)
-	colors := agents.Colors(k, ag, agentColors, save)
+	icons := <agents.Icons props={k, ag, agentIcons, save} />
+	colors := <agents.Colors props={k, ag, agentColors, save} />
 	toolRows := a.agentToolChoices(k, ag)
 
 	kids := []widgets.El{
 		<widgets.Row style={widgets.St{Gap: 14, Width: -1}}>
 			<widgets.IconTile props={ag.Icon, ag.Color, 56} />
 			<stack style={widgets.St{Gap: 4, FlexGrow: 1}}>
-				{label(tr("Name"))}
+				<label props={tr("Name")} />
 				{name}
 			</stack>
 		</widgets.Row>,
 		<stack style={widgets.St{Gap: 6, Width: -1}}>
-			{label(tr("Description"))}
+			<label props={tr("Description")} />
 			{desc}
 		</stack>,
 		<stack style={widgets.St{Gap: 6, Width: -1}}>
-			{label(tr("Icon"))}
+			<label props={tr("Icon")} />
 			<row style={widgets.St{Gap: 8, Wrap: giode.WrapWrap}}>
 				{...icons}
 			</row>
 		</stack>,
 		<stack style={widgets.St{Gap: 6, Width: -1}}>
-			{label(tr("Color"))}
+			<label props={tr("Color")} />
 			<row style={widgets.St{Gap: 8, Wrap: giode.WrapWrap}}>
 				{...colors}
 			</row>
 		</stack>,
 		<stack style={widgets.St{Gap: 6, Width: -1}}>
-			{label(tr("Instructions"))}
+			<label props={tr("Instructions")} />
 			<widgets.Text props={tr("The agent's system prompt: its role, method and what a finished job looks like."), theme.SizeCaption, theme.T.Muted} />
 			<box style={widgets.St{Width: -1, MinHeight: 160}}>
 				{instr}
 			</box>
 		</stack>,
 		<stack style={widgets.St{Gap: 6, Width: -1}}>
-			{label(tr("Conversation starters"))}
+			<label props={tr("Conversation starters")} />
 			<box style={widgets.St{Width: -1, MinHeight: 90}}>
 				{starters}
 			</box>
 		</stack>,
 		<stack style={widgets.St{Gap: 6, Width: -1}}>
-			{label(tr("Maximum steps"))}
+			<label props={tr("Maximum steps")} />
 			<widgets.Text props={tr("How many model calls the agent may make for one task. Leave it blank for no limit; the token budget still applies."), theme.SizeCaption, theme.T.Muted} />
 			<box style={widgets.St{Width: 120}}>
 				{steps}
 			</box>
 		</stack>,
 		<stack style={widgets.St{Gap: 6, Width: -1}}>
-			{label(tr("Token budget (thousands)"))}
+			<label props={tr("Token budget (thousands)")} />
 			<widgets.Text props={tr("The agent pauses once a task has used this many tokens; Continue resumes it."), theme.SizeCaption, theme.T.Muted} />
 			<box style={widgets.St{Width: 120}}>
 				{budget}

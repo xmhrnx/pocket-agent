@@ -1,0 +1,18 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+// newInput grows from one to eight lines. Enter sends; Shift+Enter starts a new line.
+func (c *composer) newInput() *input.Input {
+	return <giode.Input.Text
+		       props={tr("Message Pocket Agent")}
+		       style={inputStyles(false)}
+		       lines={1, 8}
+		       submitOn={giode.SubmitEnterUnlessShift}
+		       label={tr("Message")}
+		       submit={func(string) { c.submit() }}
+	       />
+}

@@ -1,7 +1,7 @@
 # Pocket Agent build targets. See docs/building.md.
 
 # App name, ID, icon, permissions and Info.plist texts are in giode.toml; packaging uses the
-# giode CLI (go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.47-alpha.1).
+# giode CLI (go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1).
 VERSION ?= 1.0.0.1
 OUT     := build
 export GIODE ?= giode

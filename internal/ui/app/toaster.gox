@@ -1,0 +1,11 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/toaster"
+	"time"
+)
+
+func newToaster() *toaster.Toaster {
+	return <giode.Toaster placement={giode.ToastTopCenter} duration={3 * time.Second} max={2} />
+}

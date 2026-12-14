@@ -16,24 +16,24 @@ import (
 func (a *App) providerBody(id string) widgets.El {
 	pre, _ := llm.PresetByID(id)
 	cfg := a.settings.Provider(id)
-	keyIn := a.input("prov/key/"+id, tr("API key"), func() string {
-		if cfg != nil {
-			return cfg.APIKey
-		}
-		return ""
-	}(), func(i *input.Input) { i.Password(true) })
-	baseIn := a.input("prov/base/"+id, tr("Base URL"), func() string {
-		if cfg != nil && cfg.BaseURL != "" {
-			return cfg.BaseURL
-		}
-		return pre.BaseURL
-	}(), func(i *input.Input) { i.Keyboard(giode.KeyboardURL) })
-	nameIn := a.input("prov/name/"+id, tr("Display name"), func() string {
-		if cfg != nil {
-			return cfg.Name
-		}
-		return pre.Name
-	}())
+	keyIn := <a.input props={"prov/key/"+id, tr("API key"), func() string {
+		         if cfg != nil {
+			         return cfg.APIKey
+		         }
+		         return ""
+	         }(), func(i *input.Input) { i.Password(true) }} />
+	baseIn := <a.input props={"prov/base/"+id, tr("Base URL"), func() string {
+		          if cfg != nil && cfg.BaseURL != "" {
+			          return cfg.BaseURL
+		          }
+		          return pre.BaseURL
+	          }(), func(i *input.Input) { i.Keyboard(giode.KeyboardURL) }} />
+	nameIn := <a.input props={"prov/name/"+id, tr("Display name"), func() string {
+		          if cfg != nil {
+			          return cfg.Name
+		          }
+		          return pre.Name
+	          }()} />
 	showBase := pre.Kind == llm.KindOpenAI
 	save := func() {
 		c := a.settings.Provider(id)
@@ -99,15 +99,15 @@ func (a *App) providerBody(id string) widgets.El {
 			</stack>
 		</widgets.Row>,
 		<widgets.Card style={widgets.St{Gap: 16}}>
-			{formRow(tr("API key"), keyIn, keyHint)}
-			{widgets.When(showBase, func() widgets.El {
+			<formRow props={tr("API key"), keyIn, keyHint} />
+			<widgets.When props={showBase, func() widgets.El {
 				hint := ""
 				if pre.LAN {
 					hint = tr("Use your computer's IP address on the local network, e.g. http://192.168.1.20:11434/v1")
 				}
-				return formRow(tr("Server URL"), baseIn, hint)
-			})}
-			{formRow(tr("Display name"), nameIn, "")}
+				return <formRow props={tr("Server URL"), baseIn, hint} />
+			}} />
+			<formRow props={tr("Display name"), nameIn, ""} />
 			{statusEl}
 			<widgets.Row style={widgets.St{Gap: 10, Width: -1}}>
 				<widgets.Button props={"prov/save/"+id, ifStr(cfg != nil, tr("Save & refresh models"), tr("Connect")), "plug", widgets.BtnPrimary, save, widgets.St{FlexGrow: 1}} />
@@ -116,9 +116,9 @@ func (a *App) providerBody(id string) widgets.El {
 	}
 	if cfg != nil {
 		if len(cfg.Models) > 0 {
-			kids = append(kids, a.providerModelList(id, cfg))
+			kids = append(kids, <a.providerModelList props={id, cfg} />)
 		}
-		kids = append(kids, a.providerActions(id, cfg))
+		kids = append(kids, <a.providerActions props={id, cfg} />)
 	}
 	return <stack style={widgets.St{Gap: 18, Width: -1}}>
 		       {...kids}

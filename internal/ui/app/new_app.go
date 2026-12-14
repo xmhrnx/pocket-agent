@@ -3,14 +3,11 @@ package app
 import (
 	"os"
 	"path/filepath"
-	"runtime"
-	"time"
 
 	"github.com/mehran9675/pocket-agent/internal/local"
 	"github.com/mehran9675/pocket-agent/internal/skills"
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/tools"
-	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/system/device"
 	"github.com/xmhrnx/giode/v2/system/notification"
@@ -67,13 +64,11 @@ func New(win *giode.App, st *store.Store) *App {
 			})
 		},
 	}
-	a.toasts = giode.Toaster().Placement(giode.ToastTopCenter).Duration(3 * time.Second).Max(2)
+	a.toasts = newToaster()
 	a.composer = newComposer(a)
 	a.chat = newChatView(a)
 	a.sidebar = newSidebar(a)
-	a.drawer = giode.Drawer(&a.drawerOpen, giode.SideLeft, 300, a.sidebarDrawerView, widgets.St{Background: "transparent", Padding: giode.UniformInset(0)}).
-		// The left-edge swipe is Android's Back gesture; iOS has none.
-		SwipeToOpen(runtime.GOOS == "ios")
+	a.drawer = a.newDrawer()
 	a.ensureDefaultModel()
 	a.connectMCP()
 	// Before the window runs: a response may be what started the app.

@@ -44,7 +44,7 @@ func (v *chatView) header(compact bool) widgets.El {
 	kids = append(kids, left...)
 	kids = append(kids, <widgets.Spacer />)
 	if !compact && a.current != nil {
-		kids = append(kids, v.modeBadge())
+		kids = append(kids, <v.modeBadge />)
 	}
 	kids = append(kids, right...)
 	return <widgets.Row style={widgets.St{Height: 56, Width: -1, Padding: giode.SymmetricInset(8, 0), Gap: 2}}>

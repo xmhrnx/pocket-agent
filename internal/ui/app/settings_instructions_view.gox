@@ -10,7 +10,7 @@ import (
 )
 
 func (a *App) instructionsBody() widgets.El {
-	in := a.input("instructions", tr("e.g. I'm a product designer in Berlin. Be concise; use metric units; show code in TypeScript."), a.settings.Instructions, func(i *input.Input) { i.Multiline(true) })
+	in := <a.input props={"instructions", tr("e.g. I'm a product designer in Berlin. Be concise; use metric units; show code in TypeScript."), a.settings.Instructions, func(i *input.Input) { i.Multiline(true) }} />
 	return <stack style={widgets.St{Gap: 14, Width: -1}}>
 		       <widgets.Text props={tr("Pocket Agent considers these in every conversation: who you are, how you like answers, what to avoid."), theme.SizeFootnote, theme.T.Muted} />
 		       <box style={widgets.St{Width: -1, MinHeight: 180}}>

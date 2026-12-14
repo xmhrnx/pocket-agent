@@ -1,0 +1,34 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/haptic"
+)
+
+// TapAlt is Tap with a secondary action, run on a right click or a
+// long press.
+func TapAlt(key, label string, content func(s giode.PressState) El, onClick, onAlt func()) El {
+	p := giode.Keyed("tap", key, func() *giode.PressableElement { return <giode.Pressable props={content} /> })
+	p.Content(content)
+	p.Label(label)
+	p.OnClick(func(e giode.ClickEvent) {
+		if e.Button == giode.MouseSecondary {
+			return
+		}
+		if onClick != nil {
+			onClick()
+		}
+	})
+	p.OnSecondaryClick(func(giode.ClickEvent) {
+		if onAlt != nil {
+			onAlt()
+		}
+	})
+	p.OnLongPress(func(giode.ClickEvent) {
+		if onAlt != nil {
+			haptic.Play(haptic.Medium)
+			onAlt()
+		}
+	})
+	return p
+}

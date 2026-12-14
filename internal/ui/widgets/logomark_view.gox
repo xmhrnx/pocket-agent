@@ -13,6 +13,6 @@ func LogoMark(size int) El {
 		       BackgroundGradient: giode.Linear(135, theme.T.Primary, theme.Mix(theme.T.Primary, theme.T.Bg, 0.7)),
 		       Align:              giode.AlignCenter, Justify: giode.JustifyCenter,
 	       }}>
-		       {Icon("sparkles", size*11/20, theme.T.OnPrimary)}
+		       <Icon props={"sparkles", size*11/20, theme.T.OnPrimary} />
 	       </box>
 }

@@ -58,5 +58,5 @@ func (s *sidebarView) convRow(c *store.Conversation) widgets.El {
 	if !isMobile() {
 		return row
 	}
-	return s.swipeRow(c, row)
+	return <s.swipeRow props={c, row} />
 }

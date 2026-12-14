@@ -1,10 +1,11 @@
 package widgets
 
 import (
+	"github.com/xmhrnx/giode/v2"
 	pr "github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // Text renders a text run.
 func Text(s string, size float32, color string, weight ...pr.FontWeight) El {
-	return <text props={s} style={TextStyle(size, color, weight...)} />
+	return <giode.Text props={s} style={TextStyle(size, color, weight...)} />
 }

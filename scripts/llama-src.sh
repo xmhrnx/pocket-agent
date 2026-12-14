@@ -2,9 +2,8 @@
 # pinned commit into third_party/llama.cpp; engine_version names a build.
 
 LLAMA_REPO=${LLAMA_REPO:-https://github.com/ggml-org/llama.cpp}
-# The commit engine/pocketllama.c was written against. Newer commits
-# usually work; llama.h changes occasionally.
-LLAMA_COMMIT=${LLAMA_COMMIT:-aa16847d7c49c1094d076dc8e1cdd2413b485a98}
+# Upstream llama.cpp build b13269.
+LLAMA_COMMIT=${LLAMA_COMMIT:-467be7e230bcba3ba9464fd6b3e594b3c6ed1beb}
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SRC=$ROOT/third_party/llama.cpp

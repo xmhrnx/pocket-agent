@@ -42,13 +42,13 @@ func (s *sidebarView) view(_ bool) widgets.El {
 		       }, onClick} />
 	}
 	navs := <stack style={widgets.St{Gap: 1, Width: -1, Padding: giode.SymmetricInset(8, 4)}}>
-		        {nav("agents", "bot", tr("Agents"), strings.HasPrefix(a.route, "agents"), func() { a.navigateRoot("agents") })}
-		        {nav("research", "telescope", tr("Deep research"), false, func() { a.newChat(store.ModeResearch, "") })}
-		        {nav("library", "hard-drive", tr("On-device models"), a.route == "library", func() { a.navigateRoot("library") })}
-		        {nav("terminal", "square-terminal", tr("Terminal"), strings.HasPrefix(a.route, "terminal"), func() { a.navigateRoot("terminal") })}
+		        <nav props={"agents", "bot", tr("Agents"), strings.HasPrefix(a.route, "agents"), func() { a.navigateRoot("agents") }} />
+		        <nav props={"research", "telescope", tr("Deep research"), false, func() { a.newChat(store.ModeResearch, "") }} />
+		        <nav props={"library", "hard-drive", tr("On-device models"), a.route == "library", func() { a.navigateRoot("library") }} />
+		        <nav props={"terminal", "square-terminal", tr("Terminal"), strings.HasPrefix(a.route, "terminal"), func() { a.navigateRoot("terminal") }} />
 	        </stack>
 
-	list := a.scroll("side/list", func() widgets.El { return s.conversationList() })
+	list := <a.scroll props={"side/list", func() widgets.El { return <s.conversationList /> }} />
 	bottom := <stack style={widgets.St{Width: -1, Padding: giode.SymmetricInset(8, 8)}}>
 		          <widgets.HDivider />
 		          <widgets.Gap props={0, 6} />

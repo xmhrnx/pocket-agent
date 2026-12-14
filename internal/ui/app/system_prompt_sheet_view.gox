@@ -12,7 +12,7 @@ import (
 
 func (a *App) openSystemPrompt(c *store.Conversation) {
 	key := "sys/" + c.ID
-	in := a.input(key, tr("e.g. You are a meticulous editor. Reply in British English."), c.System, func(i *input.Input) { i.Multiline(true) })
+	in := <a.input props={key, tr("e.g. You are a meticulous editor. Reply in British English."), c.System, func(i *input.Input) { i.Multiline(true) }} />
 	sh := a.openSheet("sysprompt", tr("Instructions for this chat"), func() widgets.El {
 		return <stack style={widgets.St{Gap: 10, Width: -1}}>
 			       <widgets.Text props={tr("Replaces the default system prompt in this conversation only. Your global custom instructions and memory still apply."), theme.SizeFootnote, theme.T.Muted} />

@@ -1,0 +1,11 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+)
+
+func (c *composer) newChipScroll() *scroll.Scroll {
+	return <giode.Scroll props={c.chipView} style={widgets.St{ScrollBar: giode.ScrollBar{Hidden: true}}} axis={giode.Horizontal} />
+}

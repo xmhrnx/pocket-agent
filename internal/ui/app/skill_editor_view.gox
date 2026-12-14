@@ -26,7 +26,7 @@ func (a *App) skillEditorBody(name string) widgets.El {
 		if !creating {
 			src, _ = a.skills.Source(name)
 		}
-		in = a.input(key, "SKILL.md", src, func(i *input.Input) { i.Multiline(true) })
+		in = <a.input props={key, "SKILL.md", src, func(i *input.Input) { i.Multiline(true) }} />
 	}
 	save := func() {
 		prev := name

@@ -62,7 +62,7 @@ func (picker *Picker) providerSection(p *store.ProviderConfig, q string, cur sto
 		                    </box>)
 	}
 	return []widgets.El{
-		providerHeader(ProviderIcon(p.Preset), ProviderColor(p.Preset), p.Name, status),
-		modelPickerRows(rows),
+		<providerHeader props={ProviderIcon(p.Preset), ProviderColor(p.Preset), p.Name, status} />,
+		<modelPickerRows props={rows} />,
 	}
 }

@@ -42,7 +42,7 @@ func (a *App) searchBody() widgets.El {
 	case tools.SearchDuckDuckGo:
 		// No settings: it needs no key.
 	case tools.SearchBrave, tools.SearchTavily:
-		in := a.input("search/key/"+string(cfg.Engine), tr("API key"), cfg.APIKey, func(i *input.Input) { i.Password(true) })
+		in := <a.input props={"search/key/"+string(cfg.Engine), tr("API key"), cfg.APIKey, func(i *input.Input) { i.Password(true) }} />
 		kids = append(kids, <widgets.Card style={widgets.St{}}>
 			                    <widgets.Text props={tr("API key"), theme.SizeFootnote, theme.T.Text2, giode.FontWeightMedium} />
 			                    {in}
@@ -53,7 +53,7 @@ func (a *App) searchBody() widgets.El {
 			                    }} />
 		                    </widgets.Card>)
 	case tools.SearchSearXNG:
-		in := a.input("search/base", "https://searx.example.org", cfg.BaseURL, func(i *input.Input) { i.Keyboard(giode.KeyboardURL) })
+		in := <a.input props={"search/base", "https://searx.example.org", cfg.BaseURL, func(i *input.Input) { i.Keyboard(giode.KeyboardURL) }} />
 		kids = append(kids, <widgets.Card style={widgets.St{}}>
 			                    <widgets.Text props={tr("Instance URL"), theme.SizeFootnote, theme.T.Text2, giode.FontWeightMedium} />
 			                    {in}

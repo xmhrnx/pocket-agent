@@ -1,0 +1,4 @@
+package widgets
+
+// Spacer takes up the free space in a row or column.
+func Spacer() El { return <box style={{FlexGrow: 1}} /> }

@@ -1,0 +1,23 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+// input returns the text field under key, created with init text.
+func (a *App) input(key, placeholder, init string, opts ...func(*input.Input)) *input.Input {
+	b, ok := a.inputs[key]
+	if !ok {
+		in := <giode.Input.Text props={placeholder} style={widgets.InputStyles()} />
+		// Options first: a single-line field strips newlines from text.
+		for _, o := range opts {
+			o(in)
+		}
+		in.SetText(init)
+		b = in
+		a.inputs[key] = b
+	}
+	return b
+}

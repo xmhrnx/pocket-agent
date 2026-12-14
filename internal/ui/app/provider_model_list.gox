@@ -24,7 +24,7 @@ func (a *App) providerModelList(id string, cfg *store.ProviderConfig) widgets.El
 	var rows []widgets.El
 	models := append([]llm.ModelInfo(nil), cfg.Models...)
 	sort.SliceStable(models, func(i, j int) bool { return pinned[models[i].ID] && !pinned[models[j].ID] })
-	search := a.input("prov/search/"+id, tr("Search models"), "")
+	search := <a.input props={"prov/search/"+id, tr("Search models"), ""} />
 	q := strings.ToLower(strings.TrimSpace(search.Text()))
 	for _, m := range models {
 		if !modelui.Matches(q, m.Name, m.ID) {
@@ -37,7 +37,9 @@ func (a *App) providerModelList(id string, cfg *store.ProviderConfig) widgets.El
 		rows = append(rows, <widgets.Row style={widgets.St{Gap: 10, Padding: giode.Inset{Left: 14, Right: 6, Top: 4, Bottom: 4}, Width: -1}}>
 			                    <stack style={widgets.St{Gap: 1, FlexGrow: 1}}>
 				                    <widgets.Line props={firstNonEmpty(m.Name, m.ID), theme.SizeCallout, theme.T.Text} />
-				                    {widgets.When(m.Name != "" && m.Name != m.ID, func() widgets.El { return <widgets.Line props={m.ID, theme.SizeCaption, theme.T.Muted} /> })}
+				                    <visible if={m.Name != "" && m.Name != m.ID}>
+					                    <widgets.Line props={m.ID, theme.SizeCaption, theme.T.Muted} />
+				                    </visible>
 			                    </stack>
 			                    <widgets.IconButton props={"pin/"+id+"/"+m.ID, "star", tr("Favorite"), 17, color, func() {
 				                    if pinned[m.ID] {
@@ -55,11 +57,13 @@ func (a *App) providerModelList(id string, cfg *store.ProviderConfig) widgets.El
 		       <widgets.Gap props={0, 8} />
 		       {search}
 		       <widgets.Gap props={0, 8} />
-		       {widgets.When(len(rows) == 0, func() widgets.El { return <widgets.Text props={tr("No models match."), theme.SizeFootnote, theme.T.Muted} /> })}
-		       {widgets.When(len(rows) > 0, func() widgets.El {
-			       return <widgets.Card style={widgets.St{Padding: giode.UniformInset(4), Gap: 0}}>
-				              {...rows}
-			              </widgets.Card>
-		       })}
+		       <visible if={len(rows) == 0}>
+			       <widgets.Text props={tr("No models match."), theme.SizeFootnote, theme.T.Muted} />
+		       </visible>
+		       <visible if={len(rows) > 0}>
+			       <widgets.Card style={widgets.St{Padding: giode.UniformInset(4), Gap: 0}}>
+				       {...rows}
+			       </widgets.Card>
+		       </visible>
 	       </stack>
 }

@@ -13,7 +13,7 @@ import (
 func (s *sidebarView) swipeRow(c *store.Conversation, row widgets.El) widgets.El {
 	a := s.a
 	sw := giode.Keyed("swipe", "conv/"+c.ID, func() *swipeable.Swipeable {
-		return giode.Swipeable(func() widgets.El { return s.current[c.ID] }, nil, nil)
+		return <giode.Swipeable props={func() widgets.El { return s.current[c.ID] }, nil, nil} />
 	})
 	pin := tr("Pin")
 	if c.Pinned {

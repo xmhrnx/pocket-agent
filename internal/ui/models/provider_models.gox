@@ -25,7 +25,7 @@ func (picker *Picker) providerModels(p *store.ProviderConfig, q string, kids []w
 	}
 	ordered := append([]llm.ModelInfo(nil), models...)
 	sort.SliceStable(ordered, func(i, j int) bool { return pinned[ordered[i].ID] && !pinned[ordered[j].ID] })
-	kids = append([]widgets.El{picker.modelPickerProviderHeader(p, len(models))}, kids...)
+	kids = append([]widgets.El{<picker.modelPickerProviderHeader props={p, len(models)} />}, kids...)
 	var rows []widgets.El
 	for _, m := range ordered {
 		name := modelName(m)
@@ -43,6 +43,6 @@ func (picker *Picker) providerModels(p *store.ProviderConfig, q string, kids []w
 			                    <widgets.Text props={i18n.T("No models match."), theme.SizeFootnote, theme.T.Muted} />
 		                    </box>)
 	}
-	kids = append(kids, modelPickerRows(rows))
-	return modelPickerList(kids)
+	kids = append(kids, <modelPickerRows props={rows} />)
+	return <modelPickerList props={kids} />
 }

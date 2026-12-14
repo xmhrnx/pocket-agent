@@ -14,7 +14,7 @@ func (a *App) toolGroup(c *store.Conversation, m *store.Message, runs []*store.T
 		if t.Name == tools.ToolUpdatePlan && t.Status == store.ToolDone {
 			continue // the plan card shows it
 		}
-		rows = append(rows, a.toolRow(c, m, t))
+		rows = append(rows, <a.toolRow props={c, m, t} />)
 	}
 	if len(rows) == 0 {
 		return <box style={widgets.St{}} />

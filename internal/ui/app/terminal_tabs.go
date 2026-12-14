@@ -10,7 +10,6 @@ import (
 
 	"github.com/mehran9675/pocket-agent/internal/store"
 	"github.com/mehran9675/pocket-agent/internal/term"
-	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/giode/v2/system/pty"
 )
@@ -19,13 +18,7 @@ import (
 func (a *App) newTermTab(title string) *termTab {
 	a.nextTerm++
 	tab := &termTab{id: a.nextTerm, title: title}
-	tab.t = giode.Terminal().FontFamily(theme.FontMono).Label(title).
-		OnTitle(func(t string) {
-			if t != "" {
-				tab.title = t
-			}
-		}).
-		OnExit(func(_ int, err error) { tab.ended, tab.err = true, err })
+	tab.t = terminalView(tab, title)
 	return tab
 }
 

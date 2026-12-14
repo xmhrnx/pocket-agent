@@ -1,0 +1,10 @@
+package widgets
+
+import "github.com/xmhrnx/giode/v2"
+
+// Unselectable keeps the text in el out of an enclosing SelectionArea:
+// labels, statuses and other interface text that isn't content.
+func Unselectable(el El) El {
+	u := unselectable{el}
+	return <giode.Raw props={u.Layout} />
+}

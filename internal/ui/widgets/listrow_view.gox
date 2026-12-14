@@ -14,7 +14,7 @@ func ListRow(key, icon, iconColor, title, subtitle string, trailing El, onClick 
 		}
 		texts := []El{<Line props={title, theme.SizeBody, theme.T.Text, giode.FontWeightMedium} />}
 		if subtitle != "" {
-			texts = append(texts, Text(subtitle, theme.SizeFootnote, theme.T.Muted))
+			texts = append(texts, <Text props={subtitle, theme.SizeFootnote, theme.T.Muted} />)
 		}
 		kids := []El{}
 		if icon != "" {
@@ -26,12 +26,12 @@ func ListRow(key, icon, iconColor, title, subtitle string, trailing El, onClick 
 		if trailing != nil {
 			kids = append(kids, trailing)
 		} else if onClick != nil {
-			kids = append(kids, Icon("chevron-right", 18, theme.T.Faint))
+			kids = append(kids, <Icon props={"chevron-right", 18, theme.T.Faint} />)
 		}
-		return Row(St{Gap: 12, Padding: giode.SymmetricInset(12, 11), Background: bg, Width: -1}, kids...)
+		return <Row props={St{Gap: 12, Padding: giode.SymmetricInset(12, 11), Background: bg, Width: -1}, kids...} />
 	}
 	if onClick == nil {
-		return build(giode.PressState{})
+		return <build props={giode.PressState{}} />
 	}
 	return <Tap props={key, title, build, onClick} />
 }

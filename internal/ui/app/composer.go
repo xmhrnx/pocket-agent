@@ -45,14 +45,8 @@ type composer struct {
 
 func newComposer(a *App) *composer {
 	c := &composer{a: a, thumbs: map[string]image.Image{}}
-	// Grows from one to eight lines. With a hardware keyboard Enter
-	// sends and Shift+Enter starts a new line; phones send with the
-	// button.
-	c.in = giode.Input.Text(tr("Message Pocket Agent"), inputStyles(false)).
-		Lines(1, 8).SubmitOn(giode.SubmitEnterUnlessShift).Label(tr("Message"))
-	c.in.Submit(func(string) { c.submit() })
-	c.chips = giode.Scroll(c.chipView,
-		widgets.St{ScrollBar: giode.ScrollBar{Hidden: true}}).Axis(giode.Horizontal)
+	c.in = c.newInput()
+	c.chips = c.newChipScroll()
 	return c
 }
 

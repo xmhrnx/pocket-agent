@@ -13,7 +13,7 @@ import (
 // icons, when given, name an icon per option.
 func Segmented(key string, options, icons []string, selected int, onChange func(int)) El {
 	c := giode.Keyed("segmented", key+"|"+strings.Join(options, "|"), func() *segmented.Control {
-		return giode.Input.Segmented(options...)
+		return <giode.Input.Segmented props={options...} />
 	})
 	sel := theme.T.Elevated
 	if theme.T.Dark {
@@ -23,7 +23,7 @@ func Segmented(key string, options, icons []string, selected int, onChange func(
 	if len(icons) > 0 {
 		els := make([]El, len(icons))
 		for i, name := range icons {
-			els[i] = Icon(name, 15, theme.T.Text2)
+			els[i] = <Icon props={name, 15, theme.T.Text2} />
 		}
 		c.Icons(els...)
 	}

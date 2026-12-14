@@ -9,7 +9,7 @@ import (
 
 func (a *App) settingsHome() widgets.El {
 	name, provider := a.modelLabel(a.settings.DefaultModel)
-	return settings.Home{
+	home := settings.Home{
 		Config:             a.settings,
 		ModelName:          name,
 		ModelProvider:      provider,
@@ -46,5 +46,6 @@ func (a *App) settingsHome() widgets.El {
 		},
 		Export:    a.exportAll,
 		DeleteAll: a.confirmClearConversations,
-	}.View()
+	}
+	return <home.View />
 }

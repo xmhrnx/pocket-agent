@@ -10,5 +10,5 @@ func Line(s string, size float32, color string, weight ...pr.FontWeight) El {
 	st := TextStyle(size, color, weight...)
 	st.TextOverflow = giode.TextOverflowEllipsis
 	st.MaxLines = 1
-	return <text props={s} style={st} />
+	return <giode.Text props={s} style={st} />
 }

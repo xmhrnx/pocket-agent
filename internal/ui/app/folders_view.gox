@@ -14,7 +14,7 @@ func (a *App) openFolderName(f *store.Folder, done func(*store.Folder)) {
 	if f != nil {
 		title, init, key = tr("Rename folder"), f.Name, "folder/rename/"+f.ID
 	}
-	in := a.input(key, tr("Folder name"), init)
+	in := <a.input props={key, tr("Folder name"), init} />
 	in.SetText(init)
 	save := func() {
 		name := strings.TrimSpace(in.Text())

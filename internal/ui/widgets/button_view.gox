@@ -42,9 +42,9 @@ func Button(key, label, icon string, kind ButtonKind, onClick func(), opts ...St
 		       }
 		       kids := []El{}
 		       if icon != "" {
-			       kids = append(kids, Icon(icon, 17, fg))
+			       kids = append(kids, <Icon props={icon, 17, fg} />)
 		       }
-		       kids = append(kids, Text(label, theme.SizeCallout, fg, giode.FontWeightMedium))
+		       kids = append(kids, <Text props={label, theme.SizeCallout, fg, giode.FontWeightMedium} />)
 		       return <row style={st}>
 			              {...kids}
 		              </row>

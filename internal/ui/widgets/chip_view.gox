@@ -16,14 +16,14 @@ func Chip(key, label, icon string, active bool, onClick func()) El {
 		       }
 		       kids := []El{}
 		       if icon != "" {
-			       kids = append(kids, Icon(icon, 15, fg))
+			       kids = append(kids, <Icon props={icon, 15, fg} />)
 		       }
 		       if label != "" {
-			       kids = append(kids, Text(label, theme.SizeFootnote, fg, giode.FontWeightMedium))
+			       kids = append(kids, <Text props={label, theme.SizeFootnote, fg, giode.FontWeightMedium} />)
 		       }
-		       return Row(St{
-			       Gap: 6, Padding: giode.SymmetricInset(11, 7), BorderRadius: 999,
-			       Background: bg, BorderWidth: 1, BorderColor: border,
-		       }, kids...)
+		       return <Row props={St{
+			              Gap: 6, Padding: giode.SymmetricInset(11, 7), BorderRadius: 999,
+			              Background: bg, BorderWidth: 1, BorderColor: border,
+		              }, kids...} />
 	       }, onClick} />
 }

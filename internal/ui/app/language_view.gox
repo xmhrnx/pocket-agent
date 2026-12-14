@@ -17,9 +17,9 @@ func (a *App) openLanguageSheet() {
 		       }} />
 	}
 	a.openSheet("language", tr("Language"), func() widgets.El {
-		rows := []widgets.El{row("", tr("System"), tr("Follow the device's language"))}
+		rows := []widgets.El{<row props={"", tr("System"), tr("Follow the device's language")} />}
 		for _, l := range languages {
-			rows = append(rows, row(l.code, l.name, ""))
+			rows = append(rows, <row props={l.code, l.name, ""} />)
 		}
 		return <widgets.Group>
 			       {...rows}

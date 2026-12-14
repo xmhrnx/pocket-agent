@@ -14,7 +14,7 @@ func IconButton(key, icon, label string, size int, color string, onClick func())
 			              Background:   HoverBg(s, "transparent"),
 			              Align:        giode.AlignCenter, Justify: giode.JustifyCenter,
 		              }}>
-			              {Icon(icon, size, color)}
+			              <Icon props={icon, size, color} />
 		              </box>
 	       }, onClick} />
 }

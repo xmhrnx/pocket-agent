@@ -44,14 +44,14 @@ func (a *App) compressionBody() widgets.El {
 			<stack style={widgets.St{Gap: 0, Width: -1}}>
 				<widgets.SectionLabel props={tr("Cloud models")} />
 				<widgets.Card style={widgets.St{Gap: 10}}>
-					{chips("cloud", cloudLimits, &cfg.CloudLimit)}
+					<chips props={"cloud", cloudLimits, &cfg.CloudLimit} />
 					<widgets.Text props={tr("Cloud models have large context windows. A higher limit keeps more detail; a lower one saves tokens and money."), theme.SizeFootnote, theme.T.Muted} />
 				</widgets.Card>
 			</stack>,
 			<stack style={widgets.St{Gap: 0, Width: -1}}>
 				<widgets.SectionLabel props={tr("On-device models")} />
 				<widgets.Card style={widgets.St{Gap: 10}}>
-					{chips("local", localLimits, &cfg.LocalLimit)}
+					<chips props={"local", localLimits, &cfg.LocalLimit} />
 					<widgets.Text props={tr("Auto summarizes at 60% of the loaded model's context window. A set limit never goes past that."), theme.SizeFootnote, theme.T.Muted} />
 				</widgets.Card>
 			</stack>)

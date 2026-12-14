@@ -13,18 +13,17 @@ import (
 func PlainText(key, text string, st widgets.St, selectable bool) widgets.El {
 	chunks := chattext.SplitPlain(text, chattext.ChunkSize)
 	render := func(i int, s string) widgets.El {
-		t := <text props={s} style={st} />
 		if selectable {
-			t = t.Selectable(fmt.Sprintf("%s/%d", key, i))
+			return <text props={s} style={st} selectable={fmt.Sprintf("%s/%d", key, i)} />
 		}
-		return t
+		return <text props={s} style={st} />
 	}
 	if len(chunks) == 1 {
-		return render(0, text)
+		return <render props={0, text} />
 	}
 	kids := make([]widgets.El, len(chunks))
 	for i, chunk := range chunks {
-		kids[i] = giode.Memo(fmt.Sprintf("txt/%s/%d", key, i), func() widgets.El { return render(i, chunk) }, chunk)
+		kids[i] = <giode.Memo props={fmt.Sprintf("txt/%s/%d", key, i), func() widgets.El { return <render props={i, chunk} /> }, chunk} />
 	}
 	return <stack style={widgets.St{Width: -1}}>
 		       {...kids}

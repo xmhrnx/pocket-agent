@@ -9,7 +9,7 @@ import (
 func (a *App) sourcesRow(id string, sources []tools.Source) widgets.El {
 	key := id + "/sources"
 	open := a.expanded[key]
-	return conversation.Sources(key, sources, open, a.openLink, func() {
-		a.expanded[key] = !open
-	})
+	return <conversation.Sources props={key, sources, open, a.openLink, func() {
+		       a.expanded[key] = !open
+	       }} />
 }

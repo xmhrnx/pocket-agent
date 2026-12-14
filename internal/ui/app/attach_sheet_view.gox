@@ -14,12 +14,12 @@ func (a *App) openAttachSheet() {
 					       a.closeSheet()
 					       a.pickPhoto(files.PhotoLibrary)
 				       }} />
-				       {widgets.When(isMobile(), func() widgets.El {
-					       return <widgets.ListRow props={"attach/camera", "camera", "#f472b6", tr("Take a photo"), tr("Use the camera"), nil, func() {
-						              a.closeSheet()
-						              a.pickPhoto(files.Camera)
-					              }} />
-				       })}
+				       <visible if={isMobile()}>
+					       <widgets.ListRow props={"attach/camera", "camera", "#f472b6", tr("Take a photo"), tr("Use the camera"), nil, func() {
+						       a.closeSheet()
+						       a.pickPhoto(files.Camera)
+					       }} />
+				       </visible>
 				       <widgets.ListRow props={"attach/files", "file-text", "#a78bfa", tr("Files"), tr("PDF, Word, Excel, PowerPoint, text, code, CSV…"), nil, func() {
 					       a.closeSheet()
 					       a.pickFiles()

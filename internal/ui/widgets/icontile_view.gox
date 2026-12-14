@@ -15,6 +15,6 @@ func IconTile(icon, color string, size int) El {
 		       Width: pr.Width(size), Height: pr.Height(size), BorderRadius: pr.BorderRadius(size / 4),
 		       Background: theme.Tint(color, 0.16), Align: giode.AlignCenter, Justify: giode.JustifyCenter,
 	       }}>
-		       {Icon(icon, size*3/5, color)}
+		       <Icon props={icon, size*3/5, color} />
 	       </box>
 }

@@ -40,7 +40,7 @@ func (picker *Picker) localModelSection(q string, row modelRowFunc) []widgets.El
 		                    }} />)
 	}
 	return []widgets.El{
-		providerHeader("cpu", "#34d399", i18n.T("On this device"), ""),
-		modelPickerRows(rows),
+		<providerHeader props={"cpu", "#34d399", i18n.T("On this device"), ""} />,
+		<modelPickerRows props={rows} />,
 	}
 }

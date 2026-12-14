@@ -21,11 +21,11 @@ func (a *App) hostEditor(id string, compact bool) widgets.El {
 		}
 	}
 	k := "host/" + id + "/"
-	name := a.input(k+"name", tr("Name, e.g. Home server"), h.Name)
-	addr := a.input(k+"addr", tr("Address, e.g. 192.168.1.20 or example.com"), h.Addr, func(i *input.Input) { i.Keyboard(giode.KeyboardURL) })
-	port := a.input(k+"port", "22", portText(h.Port), func(i *input.Input) { i.Keyboard(giode.KeyboardNumeric) })
-	user := a.input(k+"user", tr("User name"), h.User)
-	pass := a.input(k+"pass", tr("Password (optional with a key)"), "", func(i *input.Input) { i.Password(true) })
+	name := <a.input props={k+"name", tr("Name, e.g. Home server"), h.Name} />
+	addr := <a.input props={k+"addr", tr("Address, e.g. 192.168.1.20 or example.com"), h.Addr, func(i *input.Input) { i.Keyboard(giode.KeyboardURL) }} />
+	port := <a.input props={k+"port", "22", portText(h.Port), func(i *input.Input) { i.Keyboard(giode.KeyboardNumeric) }} />
+	user := <a.input props={k+"user", tr("User name"), h.User} />
+	pass := <a.input props={k+"pass", tr("Password (optional with a key)"), "", func(i *input.Input) { i.Password(true) }} />
 	useKey := a.hostUseKey(k, h.UseKey)
 	save := func() {
 		h.Name = strings.TrimSpace(name.Text())
@@ -73,7 +73,9 @@ func (a *App) hostEditor(id string, compact bool) widgets.El {
 	if !creating {
 		kids = append(kids,
 			<widgets.Button props={k+"forget", tr("Forget its key fingerprint"), "rotate-ccw", widgets.BtnSecondary, func() {
-				a.knownHosts().Forget(term.Host{Addr: h.Addr, Port: h.Port}.Address())
+				known := a.knownHosts()
+				host := term.Host{Addr: h.Addr, Port: h.Port}
+				known.Forget(host.Address())
 				a.toast(giode.ToastSuccess, tr("You'll be asked to check its key on the next connection"))
 			}} />,
 			<widgets.Button props={k+"delete", tr("Remove host"), "trash-2", widgets.BtnDanger, func() {
@@ -90,9 +92,9 @@ func (a *App) hostEditor(id string, compact bool) widgets.El {
 				})
 			}} />)
 	}
-	return a.pageScaffold("terminal/host/"+id, ifStr(creating, tr("Add a host"), h.Name), compact, nil, func() widgets.El {
-		return <stack style={widgets.St{Gap: 14, Width: -1}}>
-			       {...kids}
-		       </stack>
-	})
+	return <a.pageScaffold props={"terminal/host/"+id, ifStr(creating, tr("Add a host"), h.Name), compact, nil, func() widgets.El {
+		       return <stack style={widgets.St{Gap: 14, Width: -1}}>
+			              {...kids}
+		              </stack>
+	       }} />
 }

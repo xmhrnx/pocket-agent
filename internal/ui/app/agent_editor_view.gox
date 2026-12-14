@@ -8,9 +8,9 @@ import (
 func (a *App) agentEditor(id string, compact bool) widgets.El {
 	ag := a.agentByID(id)
 	if ag == nil {
-		return a.agentsPage(compact)
+		return <a.agentsPage props={compact} />
 	}
-	return a.pageScaffold("agentedit/"+id, agents.Name(ag), compact,
-		<widgets.Button props={"agentedit/save/"+id, tr("Save"), "check", widgets.BtnPrimary, func() { a.saveAgent(ag) }} />,
-		func() widgets.El { return a.agentEditorBody(ag) })
+	return <a.pageScaffold props={"agentedit/"+id, agents.Name(ag), compact,
+		       <widgets.Button props={"agentedit/save/"+id, tr("Save"), "check", widgets.BtnPrimary, func() { a.saveAgent(ag) }} />,
+		       func() widgets.El { return <a.agentEditorBody props={ag} /> }} />
 }

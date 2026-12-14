@@ -10,7 +10,7 @@ import (
 func (a *App) filesCard(c *store.Conversation, files []string) widgets.El {
 	var rows []widgets.El
 	for _, f := range files {
-		rows = append(rows, a.fileRow(c, f))
+		rows = append(rows, <a.fileRow props={c, f} />)
 	}
 	return <widgets.Card style={widgets.St{Gap: 4, Padding: giode.UniformInset(8)}}>
 		       <box style={widgets.St{Padding: giode.Inset{Left: 6, Top: 4, Bottom: 4}}}>

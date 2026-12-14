@@ -13,5 +13,5 @@ func Row(st St, kids ...El) El {
 	if st.Wrap == "" {
 		st.Wrap = giode.WrapNoWrap
 	}
-	return giode.Row(st, kids...)
+	return <giode.Row style={st}>{...kids}</giode.Row>
 }

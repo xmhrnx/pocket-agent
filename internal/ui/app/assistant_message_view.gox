@@ -40,10 +40,10 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 		})
 	}
 	if m.Research != nil {
-		add("research", state, func() widgets.El { return a.researchCard(m) })
+		add("research", state, func() widgets.El { return <a.researchCard props={m} /> })
 	}
 	if len(m.Plan) > 0 {
-		add("plan", state, func() widgets.El { return conversation.PlanCard(m.Plan, m.Streaming) })
+		add("plan", state, func() widgets.El { return <conversation.PlanCard props={m.Plan, m.Streaming} /> })
 	}
 	size := a.textSize()
 	env := a.textEnv()
@@ -66,12 +66,12 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 				key := part.key
 				switch part.Kind {
 				case "":
-					addText(key, part.token+env, func() widgets.El { return a.markdownIn(m.ID+"/"+key, part.Text, size, dir) })
+					addText(key, part.token+env, func() widgets.El { return <a.markdownIn props={m.ID+"/"+key, part.Text, size, dir} /> })
 				case media.Image:
 					it := a.image(part.Source, dir)
-					add(key, part.Source+it.state(&a.images), func() widgets.El { return a.chatImage(m.ID+"/"+key, part.Source, part.Alt, dir) })
+					add(key, part.Source+it.state(&a.images), func() widgets.El { return <a.chatImage props={m.ID+"/"+key, part.Source, part.Alt, dir} /> })
 				default:
-					add(key, part.Source, func() widgets.El { return a.mediaCard(m.ID+"/"+key, part.Kind, part.Source, part.Alt, dir) })
+					add(key, part.Source, func() widgets.El { return <a.mediaCard props={m.ID+"/"+key, part.Kind, part.Source, part.Alt, dir} /> })
 				}
 			}
 		case store.BlockTool:
@@ -81,7 +81,7 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 				group = append(group, m.Blocks[i].Tool)
 			}
 			i--
-			add(fmt.Sprintf("tools%d", start), state, func() widgets.El { return a.toolGroup(c, m, group) })
+			add(fmt.Sprintf("tools%d", start), state, func() widgets.El { return <a.toolGroup props={c, m, group} /> })
 		}
 	}
 	if m.Streaming && (len(m.Blocks) == 0 || m.Blocks[len(m.Blocks)-1].Kind == store.BlockTool) && m.Research == nil && !awaitingApproval(m) {
@@ -97,13 +97,13 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 		})
 	}
 	if files := m.Files(); len(files) > 0 && !m.Streaming {
-		add("files", state, func() widgets.El { return a.filesCard(c, files) })
+		add("files", state, func() widgets.El { return <a.filesCard props={c, files} /> })
 	}
 	if srcs := m.Sources(); len(srcs) > 0 && !m.Streaming {
-		add("sources", state, func() widgets.El { return a.sourcesRow(m.ID, srcs) })
+		add("sources", state, func() widgets.El { return <a.sourcesRow props={m.ID, srcs} /> })
 	}
 	if m.Error != "" {
-		add("error", state, func() widgets.El { return a.replyError(c, m, last, running) })
+		add("error", state, func() widgets.El { return <a.replyError props={c, m, last, running} /> })
 	}
 	if m.Stopped {
 		add("stopped", state, func() widgets.El {
@@ -114,7 +114,7 @@ func (a *App) assistantRows(c *store.Conversation, m *store.Message, last bool) 
 		})
 	}
 	if !m.Streaming {
-		add("footer", state, func() widgets.El { return a.messageFooter(c, m, last) })
+		add("footer", state, func() widgets.El { return <a.messageFooter props={c, m, last} /> })
 	}
 	return rows
 }

@@ -37,10 +37,10 @@ func (a *App) memoryBody() widgets.El {
 				       {...rows}
 			       </widgets.Card>
 		       </stack>
-		       {widgets.When(len(facts) > 0, func() widgets.El {
-			       return <widgets.Button props={"mem/clear", tr("Clear all memories"), "trash-2", widgets.BtnDanger, func() {
-				              a.ask(tr("Clear all memories?"), tr("Pocket Agent will forget everything it saved about you."), tr("Clear"), true, a.st.ClearMemory)
-			              }} />
-		       })}
+		       <visible if={len(facts) > 0}>
+			       <widgets.Button props={"mem/clear", tr("Clear all memories"), "trash-2", widgets.BtnDanger, func() {
+				       a.ask(tr("Clear all memories?"), tr("Pocket Agent will forget everything it saved about you."), tr("Clear"), true, a.st.ClearMemory)
+			       }} />
+		       </visible>
 	       </stack>
 }

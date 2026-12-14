@@ -9,7 +9,7 @@ import (
 
 func (a *App) openRename(c *store.Conversation) {
 	key := "rename/" + c.ID
-	in := a.input(key, tr("Title"), c.Title)
+	in := <a.input props={key, tr("Title"), c.Title} />
 	in.SetText(c.Title)
 	save := func() {
 		if t := strings.TrimSpace(in.Text()); t != "" {

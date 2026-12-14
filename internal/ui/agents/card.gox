@@ -19,7 +19,9 @@ func card(ag *store.Agent, edit, start func(string)) widgets.El {
 				              <stack style={widgets.St{Gap: 2, FlexGrow: 1}}>
 					              <widgets.Row style={widgets.St{Gap: 8}}>
 						              <widgets.Text props={Name(ag), theme.SizeHeadline, theme.T.Text, giode.FontWeightSemiBold} />
-						              {widgets.When(ag.Builtin, func() widgets.El { return <widgets.Badge props={i18n.T("Built-in"), theme.T.Muted, theme.T.Surface2} /> })}
+						              <visible if={ag.Builtin}>
+							              <widgets.Badge props={i18n.T("Built-in"), theme.T.Muted, theme.T.Surface2} />
+						              </visible>
 					              </widgets.Row>
 					              <widgets.Text props={i18n.N("{n} tools", len(ag.Tools))+stepsNote(ag.MaxSteps), theme.SizeCaption, theme.T.Muted} />
 				              </stack>

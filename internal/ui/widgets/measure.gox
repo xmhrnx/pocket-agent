@@ -1,0 +1,10 @@
+package widgets
+
+import "github.com/xmhrnx/giode/v2"
+
+// Measure lays out el and reports its height in dp, for layouts that
+// make room for something drawn over them.
+func Measure(el El, height func(dp float32)) El {
+	m := measure{el, height}
+	return <giode.Raw props={m.Layout} />
+}

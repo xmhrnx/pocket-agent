@@ -62,12 +62,12 @@ func (a *App) inspector() widgets.El {
 			                    <widgets.Text props={status, theme.SizeFootnote, theme.T.Text2} />
 		                    </widgets.Row>)
 		if len(plan) > 0 {
-			kids = append(kids, conversation.PlanCard(plan, running))
+			kids = append(kids, <conversation.PlanCard props={plan, running} />)
 		}
 		if c.Mode == store.ModeAgent {
 			var rows []widgets.El
 			for _, f := range files {
-				rows = append(rows, a.fileRow(c, f))
+				rows = append(rows, <a.fileRow props={c, f} />)
 			}
 			if len(rows) == 0 {
 				rows = append(rows, <box style={widgets.St{Padding: giode.UniformInset(8)}}>
@@ -101,7 +101,7 @@ func (a *App) inspector() widgets.El {
 			       <widgets.Text props={tr("Inspector"), theme.SizeCallout, theme.T.Muted, giode.FontWeightSemiBold} />
 		       </widgets.Row>
 		       <box style={widgets.St{FlexGrow: 1, Width: -1}}>
-			       {a.scroll("inspector", body)}
+			       <a.scroll props={"inspector", body} />
 		       </box>
 	       </stack>
 }

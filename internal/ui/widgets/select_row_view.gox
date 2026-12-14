@@ -15,24 +15,24 @@ func SelectRow(key, label, hint string, options []string, selected int, onChange
 		st := InputStyles()
 		st.Padding = giode.SymmetricInset(12, 8)
 		st.FontSize = theme.SizeFootnote
-		return giode.Input.Select(st, options...).Sheet(giode.SheetCompact)
+		return <giode.Input.Select props={st, options...} sheet={giode.SheetCompact} />
 	})
 	if sel.Selected() != selected {
 		sel.SetSelected(selected)
 	}
 	sel.OnChange(onChange)
-	head := Row(St{Width: -1, Gap: 12},
-		<box style={St{FlexGrow: 1}}>
-			{Text(label, theme.SizeCallout, theme.T.Text, giode.FontWeightMedium)}
-		</box>,
-		<box style={St{Width: 150}}>
-			{sel}
-		</box>)
+	head := <Row props={St{Width: -1, Gap: 12},
+		        <box style={St{FlexGrow: 1}}>
+			        <Text props={label, theme.SizeCallout, theme.T.Text, giode.FontWeightMedium} />
+		        </box>,
+		        <box style={St{Width: 150}}>
+			        {sel}
+		        </box>} />
 	if hint == "" {
 		return head
 	}
 	return <stack style={St{Gap: 4, Width: -1}}>
 		       {head}
-		       {Text(hint, theme.SizeCaption, theme.T.Muted)}
+		       <Text props={hint, theme.SizeCaption, theme.T.Muted} />
 	       </stack>
 }

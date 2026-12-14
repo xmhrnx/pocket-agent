@@ -26,12 +26,12 @@ func (v Home) View() widgets.El {
 		                            }} />)
 	}
 	return <stack style={widgets.St{Gap: 18, Width: -1}}>
-		       {v.settingsModelsSection()}
-		       {v.settingsCapabilitiesSection()}
-		       {v.settingsPersonalizationSection()}
-		       {v.settingsAppearanceSection(swatches)}
-		       {v.settingsLanguageSection()}
-		       {v.settingsDataSection()}
-		       {v.settingsAboutSection()}
+		       <v.settingsModelsSection />
+		       <v.settingsCapabilitiesSection />
+		       <v.settingsPersonalizationSection />
+		       <v.settingsAppearanceSection props={swatches} />
+		       <v.settingsLanguageSection />
+		       <v.settingsDataSection />
+		       <v.settingsAboutSection />
 	       </stack>
 }

@@ -1,9 +1,6 @@
 package app
 
 import (
-	"fmt"
-
-	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 	"github.com/xmhrnx/giode/v2"
 )
 
@@ -21,19 +18,7 @@ type chatView struct {
 
 func newChatView(a *App) *chatView {
 	v := &chatView{a: a}
-	// Anchored to the bottom: follows a streaming reply until the user
-	// scrolls up, and resumes when they scroll back down.
-	v.list = giode.LazyList(
-		func() int { return len(v.rows) },
-		func(i int) any { return v.rows[i].Key },
-		func(i int) giode.Element { return v.row(i) },
-		widgets.St{ScrollBar: scrollBar()},
-	).
-		Version(func(i int) any {
-			last := i == len(v.rows)-1
-			return fmt.Sprint(v.rows[i].Token, "|", v.rows[i].Gap, "|", v.bottomPad(last))
-		}).
-		Anchor(giode.LazyAnchorBottom)
+	v.list = v.newMessageList()
 	return v
 }
 

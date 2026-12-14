@@ -22,7 +22,7 @@ func (a *App) skillsBody() widgets.El {
 			                    <widgets.Toggle props={"skill/t/"+name, on, func(v bool) { a.setSkillEnabled(name, v) }} />,
 			                    func() { a.navigate("settings/skill/" + name) }} />)
 	}
-	urlIn := a.input("skills/url", "https://github.com/…/SKILL.md or a .zip link", "", func(i *input.Input) { i.Keyboard(giode.KeyboardURL) })
+	urlIn := <a.input props={"skills/url", "https://github.com/…/SKILL.md or a .zip link", "", func(i *input.Input) { i.Keyboard(giode.KeyboardURL) }} />
 	kids := []widgets.El{
 		<widgets.Text props={tr("Skills teach models how to do specific tasks: a SKILL.md with a name, a description of when to use it and instructions, plus any files it needs. Chats and agents see the enabled skills and load one when a task calls for it."), theme.SizeFootnote, theme.T.Muted} />,
 	}

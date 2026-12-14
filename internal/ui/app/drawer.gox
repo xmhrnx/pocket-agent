@@ -1,0 +1,17 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/drawer"
+	"runtime"
+)
+
+func (a *App) newDrawer() *drawer.Drawer {
+	// The left-edge swipe is Android's Back gesture; iOS has none.
+	return <giode.Drawer
+		       props={&a.drawerOpen, giode.SideLeft, 300, a.sidebarDrawerView}
+		       style={widgets.St{Background: "transparent", Padding: giode.UniformInset(0)}}
+		       swipeToOpen={runtime.GOOS == "ios"}
+	       />
+}

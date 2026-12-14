@@ -1,0 +1,20 @@
+package app
+
+import (
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/terminal"
+)
+
+func terminalView(tab *termTab, title string) *terminal.Terminal {
+	return <giode.Terminal
+		       fontFamily={theme.FontMono}
+		       label={title}
+		       onTitle={func(t string) {
+			       if t != "" {
+				       tab.title = t
+			       }
+		       }}
+		       onExit={func(_ int, err error) { tab.ended, tab.err = true, err }}
+	       />
+}

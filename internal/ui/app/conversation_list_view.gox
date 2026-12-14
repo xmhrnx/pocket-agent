@@ -31,7 +31,7 @@ func (s *sidebarView) conversationList() widgets.El {
 		for _, f := range a.settings.Folders {
 			inFolder[f.ID] = true
 		}
-		kids = append(kids, header(tr("Folders"), <widgets.IconButton props={"side/newfolder", "folder-plus", tr("New folder"), 16, theme.T.Muted, func() { a.openFolderName(nil, nil) }} />))
+		kids = append(kids, <header props={tr("Folders"), <widgets.IconButton props={"side/newfolder", "folder-plus", tr("New folder"), 16, theme.T.Muted, func() { a.openFolderName(nil, nil) }} />} />)
 		for _, f := range a.settings.Folders {
 			var chats []*store.Conversation
 			for _, c := range a.convs {
@@ -39,11 +39,11 @@ func (s *sidebarView) conversationList() widgets.El {
 					chats = append(chats, c)
 				}
 			}
-			kids = append(kids, s.folderRow(f, len(chats)))
+			kids = append(kids, <s.folderRow props={f, len(chats)} />)
 			if !f.Collapsed {
 				for _, c := range chats {
 					kids = append(kids, <box style={widgets.St{Width: -1, Padding: giode.Inset{Left: 16}}}>
-						                    {s.convRow(c)}
+						                    <s.convRow props={c} />
 					                    </box>)
 				}
 			}
@@ -66,9 +66,9 @@ func (s *sidebarView) conversationList() widgets.El {
 		}
 		if bucket != last {
 			last = bucket
-			kids = append(kids, header(bucket, nil))
+			kids = append(kids, <header props={bucket, nil} />)
 		}
-		kids = append(kids, s.convRow(c))
+		kids = append(kids, <s.convRow props={c} />)
 		count++
 	}
 	if count == 0 {
