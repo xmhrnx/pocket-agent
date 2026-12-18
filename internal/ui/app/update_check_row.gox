@@ -1,0 +1,47 @@
+package app
+
+import (
+	"context"
+	"time"
+
+	"github.com/mehran9675/pocket-agent/internal/appupdate"
+	"github.com/mehran9675/pocket-agent/internal/ui/theme"
+	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	giodeapp "github.com/xmhrnx/giode/v2/app"
+)
+
+func (a *App) updateCheckRow() widgets.El {
+	title := tr("Check for updates")
+	check := a.checkAppUpdate
+	if a.checkingAppUpdate {
+		title = tr("Checking for updates…")
+		check = nil
+	}
+	return <widgets.ListRow props={"about/update", "refresh-cw", theme.T.Primary, title, "", nil, check} />
+}
+
+func (a *App) checkAppUpdate() {
+	if !appupdate.Available || a.checkingAppUpdate {
+		return
+	}
+	a.checkingAppUpdate = true
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		update, err := appupdate.Check(ctx, giodeapp.AppVersion, giodeapp.AppBuild)
+		a.Post(func() {
+			a.checkingAppUpdate = false
+			switch {
+			case err != nil:
+				a.toast(giode.ToastError, tr("Couldn't check for updates. Try again."))
+			case update == nil:
+				a.toast(giode.ToastSuccess, tr("Pocket Agent is up to date."))
+			default:
+				a.ask(tr("Update available"), tr("Pocket Agent {version} is available.", "version", update.Version), tr("Download APK"), false, func() {
+					a.openLink(update.DownloadURL)
+				})
+			}
+		})
+	}()
+}

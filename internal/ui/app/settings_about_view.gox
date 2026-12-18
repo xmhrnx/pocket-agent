@@ -1,6 +1,7 @@
 package app
 
 import (
+	"github.com/mehran9675/pocket-agent/internal/appupdate"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
 	"github.com/xmhrnx/giode/v2"
@@ -11,7 +12,12 @@ func (a *App) aboutBody() widgets.El {
 		       <widgets.Gap props={0, 8} />
 		       <widgets.LogoMark props={64} />
 		       <widgets.Text props={"Pocket Agent", theme.SizeDisplay, theme.T.Text, giode.FontWeightSemiBold} />
-		       <widgets.Text props={tr("Version {version}", "version", Version), theme.SizeFootnote, theme.T.Muted} />
+		       <widgets.Text props={tr("Version {version}", "version", appVersion()), theme.SizeFootnote, theme.T.Muted} />
+		       <visible if={appupdate.Available}>
+			       <widgets.Group>
+				       <a.updateCheckRow />
+			       </widgets.Group>
+		       </visible>
 		       <text props={tr("Private AI chat, research and agents for iPhone, iPad and Android - on-device or with the cloud models you choose.")} style={widgets.St{FontSize: theme.SizeCallout, Color: theme.T.Text2, TextAlign: giode.TextAlignCenter}} />
 		       <widgets.Group>
 			       <widgets.ListRow props={"about/giode", "layers", theme.T.Primary, tr("Built with Giode"), tr("Native Go UI on Gio"), nil, func() { a.openLink("https://github.com/xmhrnx/giode") }} />

@@ -24,9 +24,6 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/components/zoom"
 )
 
-// Version is the app version shown in About.
-const Version = "1.0.0"
-
 // App is the whole application state. Everything here is read and
 // written on the UI goroutine; background work hands results back with
 // Post.
@@ -95,6 +92,8 @@ type App struct {
 	confirmPanel *sheet.Sheet
 	confirm      *confirmState
 	toasts       *giode.ToasterElement
+
+	checkingAppUpdate bool
 
 	composer *composer
 	chat     *chatView

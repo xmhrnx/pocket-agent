@@ -17,7 +17,7 @@ func (a *App) settingsHome() widgets.El {
 		SkillsSummary:      skillsSummary(a),
 		CompressionSummary: compressionSummary(a),
 		Language:           languageName(a.settings.Language),
-		Version:            Version,
+		Version:            appVersion(),
 		InstalledModels:    len(a.models.Installed()),
 		AgentCount:         len(a.agents),
 		MemoryCount:        len(a.st.All()),
