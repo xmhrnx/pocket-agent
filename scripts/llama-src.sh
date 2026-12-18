@@ -2,8 +2,8 @@
 # pinned commit into third_party/llama.cpp; engine_version names a build.
 
 LLAMA_REPO=${LLAMA_REPO:-https://github.com/ggml-org/llama.cpp}
-# Upstream llama.cpp build b13269.
-LLAMA_COMMIT=${LLAMA_COMMIT:-467be7e230bcba3ba9464fd6b3e594b3c6ed1beb}
+# Upstream llama.cpp build b13465.
+LLAMA_COMMIT=${LLAMA_COMMIT:-42d85ab2dbb15e92b62028d8a2857da30c64ce54}
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SRC=$ROOT/third_party/llama.cpp
