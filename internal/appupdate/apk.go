@@ -2,5 +2,7 @@
 
 package appupdate
 
+import "github.com/xmhrnx/giode/autoupdate"
+
 // Available reports whether this build can offer GitHub APK updates.
-const Available = true
+func Available() bool { return !autoupdate.Managed() }

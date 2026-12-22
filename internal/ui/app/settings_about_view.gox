@@ -13,7 +13,7 @@ func (a *App) aboutBody() widgets.El {
 		       <widgets.LogoMark props={64} />
 		       <widgets.Text props={"Pocket Agent", theme.SizeDisplay, theme.T.Text, giode.FontWeightSemiBold} />
 		       <widgets.Text props={tr("Version {version}", "version", appVersion()), theme.SizeFootnote, theme.T.Muted} />
-		       <visible if={appupdate.Available}>
+		       <visible if={appupdate.Available()}>
 			       <widgets.Group>
 				       <a.updateCheckRow />
 			       </widgets.Group>

@@ -84,6 +84,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Embed release tag for automatic updates
+        shell: bash
+        env:
+          UPDATE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: printf '%s\n' "$UPDATE_TAG" > internal/selfupdate/release.txt
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -129,7 +134,7 @@ jobs:
       - name: Build APK
         env:
           SIGNPASS: ${{ secrets.GIODE_KEYSTORE_PASS }}
-        run: make android SIGNKEY="$SIGNKEY" SIGNPASS="$SIGNPASS"
+        run: go run github.com/xmhrnx/giode/autoupdate/cmd/directapk make android SIGNKEY="$SIGNKEY" SIGNPASS="$SIGNPASS"
       - name: Build the Google Play bundle
         env:
           SIGNPASS: ${{ secrets.GIODE_KEYSTORE_PASS }}
@@ -155,6 +160,11 @@ jobs:
       IOS_SHARE_PROFILE_BASE64: ${{ secrets.IOS_SHARE_PROFILE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
+      - name: Embed release tag for automatic updates
+        shell: bash
+        env:
+          UPDATE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: printf '%s\n' "$UPDATE_TAG" > internal/selfupdate/release.txt
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod

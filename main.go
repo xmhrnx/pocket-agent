@@ -5,6 +5,7 @@ package main
 
 import (
 	"embed"
+	"github.com/mehran9675/pocket-agent/internal/selfupdate"
 	"image"
 	"log"
 	"os"
@@ -88,6 +89,7 @@ func main() {
 	})
 	ui.ApplyLanguage(settings.Language)
 	pa = ui.New(win, st)
+	defer selfupdate.Config().Start().Stop()
 	if err := win.Run(pa.View); err != nil {
 		log.Fatal(err)
 	}

@@ -22,7 +22,7 @@ func (a *App) updateCheckRow() widgets.El {
 }
 
 func (a *App) checkAppUpdate() {
-	if !appupdate.Available || a.checkingAppUpdate {
+	if !appupdate.Available() || a.checkingAppUpdate {
 		return
 	}
 	a.checkingAppUpdate = true
