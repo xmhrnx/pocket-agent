@@ -89,7 +89,8 @@ func main() {
 	})
 	ui.ApplyLanguage(settings.Language)
 	pa = ui.New(win, st)
-	defer selfupdate.Config().Start().Stop()
+	selfupdate.Updates.SetEnabled(true)
+	defer selfupdate.Updates.Stop()
 	if err := win.Run(pa.View); err != nil {
 		log.Fatal(err)
 	}
