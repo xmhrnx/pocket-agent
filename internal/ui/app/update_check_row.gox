@@ -6,17 +6,25 @@ import (
 	"github.com/mehran9675/pocket-agent/internal/selfupdate"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
 	"github.com/mehran9675/pocket-agent/internal/ui/widgets"
+	"github.com/xmhrnx/giode/autoupdate"
 	"github.com/xmhrnx/giode/v2"
 )
 
 func (a *App) updateCheckRow() widgets.El {
-	title := tr("Check for updates")
-	check := a.checkAppUpdate
-	if a.checkingAppUpdate {
+	title, detail := tr("Check for updates"), ""
+	step := a.checkAppUpdate
+	if state := selfupdate.Updates.Status(); state.Action != autoupdate.Check {
+		// A release is waiting: downloading and installing are separate clicks.
+		title, detail = state.Action.Label(), state.Message
+		step = func() { selfupdate.Updates.Begin(state.Action) }
+		if state.Busy || state.Action == autoupdate.Done {
+			step = nil
+		}
+	} else if a.checkingAppUpdate {
 		title = tr("Checking for updates…")
-		check = nil
+		step = nil
 	}
-	return <widgets.ListRow props={"about/update", "refresh-cw", theme.T.Primary, title, "", nil, check} />
+	return <widgets.ListRow props={"about/update", "refresh-cw", theme.T.Primary, title, detail, nil, step} />
 }
 
 func (a *App) checkAppUpdate() {

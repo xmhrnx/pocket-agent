@@ -5,7 +5,6 @@ package main
 
 import (
 	"embed"
-	"github.com/mehran9675/pocket-agent/internal/selfupdate"
 	"image"
 	"log"
 	"os"
@@ -20,6 +19,7 @@ import (
 
 	"github.com/xmhrnx/giode/v2"
 
+	"github.com/mehran9675/pocket-agent/internal/selfupdate"
 	"github.com/mehran9675/pocket-agent/internal/store"
 	ui "github.com/mehran9675/pocket-agent/internal/ui/app"
 	"github.com/mehran9675/pocket-agent/internal/ui/theme"
@@ -89,9 +89,7 @@ func main() {
 	})
 	ui.ApplyLanguage(settings.Language)
 	pa = ui.New(win, st)
-	selfupdate.Updates.SetEnabled(true)
-	defer selfupdate.Updates.Stop()
-	if err := win.Run(pa.View); err != nil {
+	if err := selfupdate.Updates.Run(win, pa.View); err != nil {
 		log.Fatal(err)
 	}
 }
